@@ -127,3 +127,41 @@ export const Flammes: React.FC<{frame: number; echelle?: number}> = ({frame, ech
     })}
   </g>
 );
+
+/** Avocat entier (repère : bas du fruit) ; mur = 0 (vert foncé, dur) → 1 (bien mûr) */
+export const AvocatFruit: React.FC<{mur?: number; echelle?: number; tige?: boolean}> = ({mur = 0, echelle = 1, tige = true}) => {
+  const c1 = mur < 0.5 ? '#3f7a2a' : '#2f4a1f';
+  return (
+    <g transform={`scale(${echelle})`}>
+      <path d="M0,0 C-48,0 -52,-60 -30,-90 C-20,-110 -14,-130 0,-132 C14,-130 20,-110 30,-90 C52,-60 48,0 0,0 Z" fill={c1} />
+      <ellipse cx={-14} cy={-60} rx={10} ry={22} fill="#ffffff" opacity={0.15} />
+      {tige && <rect x={-4} y={-144} width={8} height={14} rx={3} fill="#6b4a2a" />}
+    </g>
+  );
+};
+
+/** Banane (repère : centre) */
+export const Banane: React.FC<{echelle?: number}> = ({echelle = 1}) => (
+  <g transform={`scale(${echelle})`}>
+    <path d="M-70,-10 Q0,50 70,-20 Q60,10 0,26 Q-50,26 -70,-10 Z" fill="#ffd23f" stroke="#c9a21a" strokeWidth={3} />
+    <rect x={64} y={-28} width={12} height={12} rx={3} fill="#6b4a2a" />
+    {[-30, 0, 30].map((x) => <circle key={x} cx={x} cy={14} r={3} fill="#8a6a1a" opacity={0.6} />)}
+  </g>
+);
+
+/** Sac en papier kraft (repère : fond du sac) */
+export const SacPapier: React.FC<{echelle?: number; plein?: boolean}> = ({echelle = 1, plein}) => (
+  <g transform={`scale(${echelle})`}>
+    {plein && (
+      <g>
+        {[['🍎', -50, -250], ['🍊', 10, -270], ['🍐', 50, -240], ['🍇', -20, -290], ['📱', 30, -300]].map(([e, x, y], i) => (
+          <text key={i} x={x as number} y={y as number} fontSize={60} textAnchor="middle">{e as string}</text>
+        ))}
+      </g>
+    )}
+    <path d="M-90,0 L90,0 L80,-220 L-80,-220 Z" fill="#c8945a" />
+    <path d="M-80,-220 L-70,-240 L-40,-222 L-10,-242 L20,-222 L50,-242 L80,-220 Z" fill="#b07e4a" />
+    <path d="M-60,-30 L60,-30" stroke="#a87444" strokeWidth={4} />
+    <text x={0} y={-110} textAnchor="middle" fontSize={50}>🥑</text>
+  </g>
+);

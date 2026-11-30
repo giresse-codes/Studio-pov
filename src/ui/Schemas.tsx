@@ -839,3 +839,108 @@ export const SchemaClassement: React.FC<{debut: number; fin: number; titre: stri
     </Panneau>
   );
 };
+
+/**
+ * L'éthylène : la banane libère un gaz (points verts) ; dans le sac en papier il reste autour de l'avocat,
+ * qui mûrit ; le papier respire, le plastique ferait moisir.
+ */
+export const SchemaEthylene: React.FC<{
+  debut: number; fin: number; aGaz: number; aSignal: number; aBeaucoup: number; aSac: number; aMurit: number; aRespire: number; aPlastique: number;
+}> = (p) => {
+  const f = useCurrentFrame();
+  const v = (a: number, d = 10) => interpolate(f, [a, a + d], [0, 1], clamp);
+  const sac = v(p.aSac, 14);
+  const murit = v(p.aMurit, 40);
+  const n = Math.round(6 + v(p.aBeaucoup, 20) * 18);
+  const bananeX = 260, avocatX = 580, base = 540;
+  const couleurAvocat = interpolateCouleur('#5a9a2a', '#2f3a1a', murit);
+  return (
+    <Panneau debut={p.debut} fin={p.fin} titre={f < p.aSac ? 'L’ÉTHYLÈNE 💨' : 'LE SAC EN PAPIER 🛍️'} top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        {/* sac */}
+        <g opacity={sac}>
+          <path d={`M90,${base + 30} L750,${base + 30} L720,${base - 380} L120,${base - 380} Z`} fill="#c8945a" opacity={0.35} stroke="#c8945a" strokeWidth={10} />
+          {f >= p.aRespire && f < p.aPlastique + 40 && [0, 1, 2, 3].map((i) => (
+            <g key={i} opacity={v(p.aRespire)}>
+              <circle cx={180 + i * 160} cy={base - 300} r={8} fill="#141a33" />
+              <path d={`M${180 + i * 160},${base - 320} q-10,-30 0,-60`} stroke="#bfe8ff" strokeWidth={6} fill="none" strokeLinecap="round" />
+            </g>
+          ))}
+        </g>
+        {/* banane */}
+        <g transform={`translate(${bananeX},${base - 40})`}>
+          <path d="M-110,-20 Q0,80 110,-30 Q95,20 0,40 Q-80,40 -110,-20 Z" fill="#ffd23f" stroke="#c9a21a" strokeWidth={5} />
+          <rect x={100} y={-44} width={18} height={18} rx={4} fill="#6b4a2a" />
+        </g>
+        <text x={bananeX} y={base + 90} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.jaune}>banane mûre</text>
+        {/* avocat */}
+        <g transform={`translate(${avocatX},${base})`}>
+          <path d="M0,0 C-90,0 -96,-110 -56,-170 C-38,-205 -26,-245 0,-248 C26,-245 38,-205 56,-170 C96,-110 90,0 0,0 Z" fill={couleurAvocat} />
+          <ellipse cx={-26} cy={-110} rx={16} ry={40} fill="#fff" opacity={0.15} />
+        </g>
+        <text x={avocatX} y={base + 90} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#9be36b">avocat</text>
+        {/* gaz éthylène */}
+        {f >= p.aGaz && Array.from({length: n}).map((_, i) => {
+          const t = ((f - p.aGaz) * 0.012 + i / n) % 1;
+          // trajectoire banane → avocat (ou dispersion hors du sac avant le sac)
+          const x = bananeX + (avocatX - bananeX) * t + Math.sin(f / 8 + i) * 30;
+          const yBase = base - 80 - Math.sin(t * Math.PI) * (sac > 0.5 ? 180 : 320);
+          const fuite = sac > 0.5 ? 0 : t * 120;
+          return <circle key={i} cx={x} cy={yBase - fuite} r={12} fill="#7dff8a" opacity={0.85 * (1 - (sac > 0.5 ? 0 : t * 0.7))} />;
+        })}
+        <text x={420} y={60} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill="#7dff8a" opacity={v(p.aGaz)}>
+          {f < p.aSac ? (f < p.aSignal ? '● = éthylène (gaz invisible)' : '« C’est l’heure de mûrir ! »') : f < p.aRespire ? 'Le gaz reste autour de l’avocat' : ''}
+        </text>
+        {f >= p.aMurit && f < p.aRespire && (
+          <g opacity={v(p.aMurit)}>
+            <rect x={240} y={base + 130} width={360} height={40} rx={20} fill="rgba(255,255,255,0.15)" />
+            <rect x={240} y={base + 130} width={360 * murit} height={40} rx={20} fill={C.vert} />
+            <text x={420} y={base + 210} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#fff">mûr en 1 à 2 jours</text>
+          </g>
+        )}
+        {f >= p.aRespire && (
+          <text x={420} y={60} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill="#bfe8ff">✅ Le papier respire</text>
+        )}
+        {f >= p.aPlastique && (
+          <g opacity={v(p.aPlastique)}>
+            <rect x={160} y={base + 120} width={520} height={90} rx={20} fill="rgba(255,71,87,0.2)" stroke={C.rouge} strokeWidth={5} />
+            <text x={420} y={base + 180} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill={C.rouge}>❌ Plastique = moisi 🦠</text>
+          </g>
+        )}
+      </svg>
+    </Panneau>
+  );
+};
+
+/** Test de la tige de l'avocat : vert = parfait, marron = trop tard */
+export const SchemaTige: React.FC<{debut: number; fin: number; aEnleve: number; aVert: number; aMarron: number}> = ({debut, fin, aEnleve, aVert, aMarron}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const v = (a: number, d = 10) => interpolate(f, [a, a + d], [0, 1], clamp);
+  const avocat = (x: number, dessous: string, montre: number, label: string, ok: boolean, a: number) => {
+    const s = spring({frame: f - a, fps, config: {damping: 10}});
+    const tigeVole = v(aEnleve, 12);
+    return (
+      <g transform={`translate(${x},620)`}>
+        <path d="M0,0 C-110,0 -118,-140 -70,-210 C-48,-250 -32,-300 0,-304 C32,-300 48,-250 70,-210 C118,-140 110,0 0,0 Z" fill="#2f4a1f" />
+        <ellipse cx={0} cy={-300} rx={22 * montre + 4} ry={12 * montre + 2} fill={dessous} opacity={montre} />
+        <rect x={-8} y={-332 - tigeVole * 140} width={16} height={34} rx={5} fill="#6b4a2a" transform={`rotate(${tigeVole * 60},0,${-316 - tigeVole * 140})`} opacity={1 - tigeVole * 0.3} />
+        {f >= a && (
+          <g transform={`scale(${s})`}>
+            <rect x={-140} y={60} width={280} height={80} rx={20} fill={ok ? C.vert : C.rouge} />
+            <text x={0} y={112} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={34} fill={ok ? C.noir : '#fff'}>{label}</text>
+          </g>
+        )}
+      </g>
+    );
+  };
+  return (
+    <Panneau debut={debut} fin={fin} titre="LE TEST DE LA TIGE" top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        <text x={420} y={70} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill="#fff" opacity={v(aEnleve)}>Enlève le petit bout de tige ☝️</text>
+        {avocat(230, '#9be36b', v(aVert), '✅ PARFAIT', true, aVert)}
+        {avocat(610, '#7a4a20', v(aMarron), '❌ TROP TARD', false, aMarron)}
+      </svg>
+    </Panneau>
+  );
+};
