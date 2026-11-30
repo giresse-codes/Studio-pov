@@ -21,7 +21,7 @@ export type NomIcone =
   | 'cadenas' | 'carton' | 'livre' | 'enceinte' | 'anneaux' | 'gateau' | 'mixage' | 'micro' | 'bulle'
   | 'distributeur' | 'pin' | 'haltere' | 'canette' | 'tournevis' | 'batterie' | 'eclair' | 'banque'
   | 'canape' | 'aspirateur' | 'nettoyeur' | 'flacon' | 'bidon'
-  | 'alerte' | 'bouclier' | 'hopital' | 'basket';
+  | 'alerte' | 'bouclier' | 'hopital' | 'basket' | 'imprimante' | 'poisson';
 
 const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair']);
 
@@ -593,6 +593,22 @@ export const IconeNeon: React.FC<Props> = ({
         <path d="M6 70 V44 C18 44 28 34 32 24 H52 C54 36 66 46 84 52 C92 54 96 60 96 70 Z" {...t} {...f} />
         <path d="M4 80 H96 V70 H4 Z" {...t} />
         <path d="M40 36 L48 42 M38 46 L48 52 M36 56 L48 60" {...t} strokeOpacity={0.6} />
+      </>
+    ),
+    imprimante: (
+      <>
+        <rect x={6} y={34} width={88} height={40} rx={8} {...t} {...f} />
+        <path d="M24 34 V8 H76 V34" {...t} />
+        <path d="M24 62 H76 V94 H24 Z" {...t} />
+        <path d="M34 74 H66 M34 84 H58" {...t} strokeOpacity={0.6} />
+        <circle cx={80} cy={46} r={3} {...plein} />
+      </>
+    ),
+    poisson: (
+      <>
+        <path d="M8 50 C24 24 60 20 78 50 C60 80 24 76 8 50 Z" {...t} {...f} />
+        <path d="M78 50 L96 34 V66 Z" {...t} />
+        <circle cx={26} cy={46} r={3.5} {...plein} />
       </>
     ),
   };
