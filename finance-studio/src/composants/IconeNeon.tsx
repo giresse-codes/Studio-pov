@@ -21,9 +21,10 @@ export type NomIcone =
   | 'cadenas' | 'carton' | 'livre' | 'enceinte' | 'anneaux' | 'gateau' | 'mixage' | 'micro' | 'bulle'
   | 'distributeur' | 'pin' | 'haltere' | 'canette' | 'tournevis' | 'batterie' | 'eclair' | 'banque'
   | 'canape' | 'aspirateur' | 'nettoyeur' | 'flacon' | 'bidon'
-  | 'alerte' | 'bouclier' | 'hopital' | 'basket' | 'imprimante' | 'poisson' | 'tasse' | 'etoile';
+  | 'alerte' | 'bouclier' | 'hopital' | 'basket' | 'imprimante' | 'poisson' | 'tasse' | 'etoile'
+  | 'stand' | 'cone' | 'train' | 'donut' | 'sandwich' | 'oeuf' | 'thermos' | 'plaque' | 'gobelet';
 
-const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse']);
+const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut']);
 
 type Props = {
   nom: NomIcone;
@@ -619,6 +620,74 @@ export const IconeNeon: React.FC<Props> = ({
       </>
     ),
     etoile: <path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36 Z" {...t} fill={c} fillOpacity={0.35 * Math.min(1, trace * 1.5)} />,
+    stand: (
+      <>
+        <path d="M6 30 L16 8 H84 L94 30 Z" {...t} {...f} />
+        <path d="M6 30 C12 38 20 38 26 30 C32 38 40 38 46 30 C52 38 60 38 66 30 C72 38 80 38 86 30 C90 36 94 34 94 30" {...t} />
+        <path d="M14 34 V92 M86 34 V92 M6 62 H94" {...t} />
+        <rect x={30} y={48} width={14} height={14} rx={3} {...t} />
+        <rect x={56} y={48} width={14} height={14} rx={3} {...t} />
+      </>
+    ),
+    cone: (
+      <>
+        <path d="M40 8 H60 L80 84 H20 Z" {...t} {...f} />
+        <path d="M33 36 H67 M27 60 H73" {...t} />
+        <path d="M10 92 H90" {...t} />
+      </>
+    ),
+    train: (
+      <>
+        <rect x={16} y={6} width={68} height={74} rx={16} {...t} {...f} />
+        <rect x={26} y={18} width={48} height={26} rx={4} {...t} />
+        <circle cx={32} cy={62} r={5} {...t} />
+        <circle cx={68} cy={62} r={5} {...t} />
+        <path d="M30 80 L18 96 M70 80 L82 96" {...t} />
+      </>
+    ),
+    donut: (
+      <>
+        <circle cx={50} cy={50} r={42} {...t} {...f} />
+        <circle cx={50} cy={50} r={14} {...t} />
+        <path d="M28 30 L32 34 M66 24 L68 30 M72 62 L76 64 M34 70 L30 74" {...t} strokeOpacity={0.7} />
+      </>
+    ),
+    sandwich: (
+      <>
+        <path d="M8 40 C8 20 92 20 92 40 Z" {...t} {...f} />
+        <path d="M6 52 C20 44 30 58 44 50 C58 42 70 58 94 50" {...t} />
+        <path d="M8 64 H92 C92 76 84 80 76 80 H24 C16 80 8 76 8 64 Z" {...t} {...f} />
+      </>
+    ),
+    oeuf: (
+      <>
+        <ellipse cx={50} cy={54} rx={40} ry={34} {...t} {...f} />
+        <circle cx={50} cy={54} r={14} {...t} fill={c} fillOpacity={0.4 * Math.min(1, trace * 1.5)} />
+      </>
+    ),
+    thermos: (
+      <>
+        <rect x={30} y={22} width={40} height={72} rx={10} {...t} {...f} />
+        <rect x={36} y={6} width={28} height={16} rx={4} {...t} />
+        <path d="M30 44 H70 M30 70 H70" {...t} strokeOpacity={0.6} />
+      </>
+    ),
+    plaque: (
+      <>
+        <rect x={4} y={40} width={92} height={40} rx={8} {...t} {...f} />
+        <ellipse cx={30} cy={52} rx={16} ry={5} {...t} />
+        <ellipse cx={70} cy={52} rx={16} ry={5} {...t} />
+        <circle cx={20} cy={70} r={3} {...plein} />
+        <circle cx={80} cy={70} r={3} {...plein} />
+      </>
+    ),
+    gobelet: (
+      <>
+        <path d="M24 20 H76 L68 94 H32 Z" {...t} {...f} />
+        <path d="M20 12 H80 V20 H20 Z" {...t} />
+        <path d="M28 50 H72" {...t} strokeOpacity={0.6} />
+      </>
+    ),
   };
 
   return (
