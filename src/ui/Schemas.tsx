@@ -987,11 +987,11 @@ export const SchemaZone: React.FC<{debut: number; fin: number; aMessage: number;
 };
 
 /** La règle S.T.O.P., lettre par lettre */
-export const SchemaSTOP: React.FC<{debut: number; fin: number; lettres: {a: number; l: string; texte: string}[]}> = ({debut, fin, lettres}) => {
+export const SchemaSTOP: React.FC<{debut: number; fin: number; lettres: {a: number; l: string; texte: string}[]; titre?: string}> = ({debut, fin, lettres, titre = 'RÈGLE : S.T.O.P.'}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   return (
-    <Panneau debut={debut} fin={fin} titre="RÈGLE : S.T.O.P." top={420} bottom={480}>
+    <Panneau debut={debut} fin={fin} titre={titre} top={420} bottom={480}>
       <div style={{display: 'flex', flexDirection: 'column', gap: 26, padding: '40px 50px'}}>
         {lettres.map((x, i) => {
           const s = spring({frame: f - x.a, fps, config: {damping: 12}});
@@ -1005,6 +1005,44 @@ export const SchemaSTOP: React.FC<{debut: number; fin: number; lettres: {a: numb
           );
         })}
       </div>
+    </Panneau>
+  );
+};
+
+/** Pourquoi pas la porte : l'eau dehors appuie dessus avec une force énorme */
+export const SchemaPorte: React.FC<{debut: number; fin: number; aAppuie: number; aForce: number; aImpossible: number}> = ({debut, fin, aAppuie, aForce, aImpossible}) => {
+  const f = useCurrentFrame();
+  const v = (a: number, d = 10) => interpolate(f, [a, a + d], [0, 1], clamp);
+  return (
+    <Panneau debut={debut} fin={fin} titre="PAS LA PORTE !" top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        <rect x={0} y={0} width={840} height={820} rx={30} fill="#0b1a26" />
+        <rect x={420} y={60} width={420} height={700} fill="#1d3f52" />
+        <text x={630} y={120} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#bfe8ff">EAU DEHORS</text>
+        <text x={210} y={120} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#fff">TOI</text>
+        {/* porte */}
+        <rect x={380} y={160} width={50} height={520} rx={10} fill="#c0392b" />
+        <rect x={350} y={400} width={40} height={20} rx={6} fill="#9aa3b5" />
+        {/* flèches de pression */}
+        {Array.from({length: 6}).map((_, i) => {
+          const k = v(aAppuie + i * 3);
+          const pulse = Math.sin(f / 4 + i) * 8;
+          return (
+            <g key={i} opacity={k} transform={`translate(${470 + pulse},${200 + i * 85})`}>
+              <rect x={30} y={-12} width={260 * (0.6 + v(aForce) * 0.4)} height={24} fill={C.jaune} />
+              <path d="M30,-34 L-20,0 L30,34 Z" fill={C.jaune} />
+            </g>
+          );
+        })}
+        {f >= aForce && <text x={630} y={760} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={46} fill={C.jaune} opacity={v(aForce)}>FORCE ÉNORME</text>}
+        {f >= aImpossible && (
+          <g opacity={v(aImpossible)}>
+            <rect x={30} y={580} width={330} height={150} rx={20} fill="rgba(255,71,87,0.2)" stroke={C.rouge} strokeWidth={5} />
+            <text x={195} y={645} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill={C.rouge}>✕ PRESQUE</text>
+            <text x={195} y={695} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill={C.rouge}>IMPOSSIBLE</text>
+          </g>
+        )}
+      </svg>
     </Panneau>
   );
 };
