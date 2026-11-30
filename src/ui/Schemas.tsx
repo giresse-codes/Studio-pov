@@ -944,3 +944,67 @@ export const SchemaTige: React.FC<{debut: number; fin: number; aEnleve: number; 
     </Panneau>
   );
 };
+
+/** Carte vue du dessus : lac, sentier, zone de recherche ; le point Toi reste dedans ou en sort */
+export const SchemaZone: React.FC<{debut: number; fin: number; aMessage: number; aZone: number; aMarche: number; aHors: number}> = ({debut, fin, aMessage, aZone, aMarche, aHors}) => {
+  const f = useCurrentFrame();
+  const v = (a: number, d = 12) => interpolate(f, [a, a + d], [0, 1], clamp);
+  const sort = v(aMarche, 50);
+  const tx = 560 + sort * 230, ty = 430 + sort * 250;
+  return (
+    <Panneau debut={debut} fin={fin} titre="OÙ VONT CHERCHER LES SECOURS ?" top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        <rect x={20} y={20} width={800} height={760} rx={30} fill="#16251c" />
+        {Array.from({length: 40}).map((_, i) => <path key={i} d={`M${40 + ((i * 97) % 760)},${60 + ((i * 61) % 700)} l14,-28 l14,28 Z`} fill="#24402c" />)}
+        <ellipse cx={380} cy={360} rx={190} ry={120} fill="#2a5a8a" />
+        <text x={380} y={370} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={34} fill="#bfe8ff">LAC</text>
+        <ellipse cx={380} cy={360} rx={250} ry={180} fill="none" stroke="#c9a46a" strokeWidth={8} strokeDasharray="18 14" />
+        {f >= aMessage && (
+          <g opacity={v(aMessage)}>
+            <rect x={150} y={70} width={540} height={70} rx={20} fill="#0b0d1f" />
+            <text x={420} y={116} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={32} fill="#fff">📩 « Grand tour du lac, retour 18 h »</text>
+          </g>
+        )}
+        {f >= aZone && (
+          <g opacity={v(aZone)}>
+            <ellipse cx={400} cy={380} rx={330} ry={260} fill="#ff4757" opacity={0.12} />
+            <ellipse cx={400} cy={380} rx={330} ry={260} fill="none" stroke="#ff4757" strokeWidth={8} strokeDasharray="22 14" />
+            <text x={400} y={680} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#ff8a8a">ZONE DE RECHERCHE</text>
+          </g>
+        )}
+        {/* trace de marche hors zone */}
+        {sort > 0 && <path d={`M560,430 L${tx},${ty}`} stroke="#b48cff" strokeWidth={6} strokeDasharray="10 10" fill="none" />}
+        <circle cx={tx} cy={ty} r={22} fill="#8a4fff" stroke="#fff" strokeWidth={5} />
+        <text x={tx} y={ty - 34} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={30} fill="#fff">TOI</text>
+        {f >= aHors && (
+          <g opacity={v(aHors)}>
+            <text x={tx} y={ty + 70} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill={C.rouge}>✕ HORS ZONE</text>
+          </g>
+        )}
+      </svg>
+    </Panneau>
+  );
+};
+
+/** La règle S.T.O.P., lettre par lettre */
+export const SchemaSTOP: React.FC<{debut: number; fin: number; lettres: {a: number; l: string; texte: string}[]}> = ({debut, fin, lettres}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return (
+    <Panneau debut={debut} fin={fin} titre="RÈGLE : S.T.O.P." top={420} bottom={480}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: 26, padding: '40px 50px'}}>
+        {lettres.map((x, i) => {
+          const s = spring({frame: f - x.a, fps, config: {damping: 12}});
+          const rot = interpolate(s, [0, 1], [90, 0]);
+          return (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 30, opacity: f >= x.a ? 1 : 0.15}}>
+              <div style={{width: 150, height: 150, borderRadius: 30, background: f >= x.a ? C.or : '#2a3060', color: C.nuit, fontWeight: 900, fontSize: 110,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `rotateY(${f >= x.a ? rot : 0}deg)`, boxShadow: '0 8px 0 rgba(0,0,0,0.35)'}}>{x.l}</div>
+              <div style={{color: '#fff', fontWeight: 900, fontSize: 60, transform: `translateX(${(1 - s) * 60}px)`}}>{f >= x.a ? x.texte : ''}</div>
+            </div>
+          );
+        })}
+      </div>
+    </Panneau>
+  );
+};

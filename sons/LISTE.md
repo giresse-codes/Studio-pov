@@ -23,6 +23,7 @@
 | gag-boing.mp3 | cartoon boing | Gags (DevsTeach, Astuces) |
 | ding-bonne-reponse.mp3 | correct answer ding | Révélation de la partie 2 |
 | buzzer-erreur.mp3 | wrong answer buzzer | Mauvaise réponse |
+| sifflet.mp3 | whistle blow | Survie : signal de détresse (3 coups) — **MANQUANT** (demandé pour #survie 1) |
 
 ## ambiances/
 | Fichier | Mots-clés Pixabay | Usage |

@@ -12,8 +12,8 @@ export type ReglagesTel = {aLum?: number; aEco?: number; aAvion?: number};
 
 export const TelephoneGeant: React.FC<{
   debut: number; fin: number; batterie: number; mode: 'applis' | 'reglages' | 'batterie'; aFermeture?: number; reglages?: ReglagesTel; x?: number; y?: number;
-  message?: string;
-}> = ({debut, fin, batterie, mode, aFermeture = 0, reglages = {}, x = 250, y = 380, message}) => {
+  message?: string; heure?: string;
+}> = ({debut, fin, batterie, mode, aFermeture = 0, reglages = {}, x = 250, y = 380, message, heure}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   if (f < debut || f > fin + 10) return null;
@@ -32,7 +32,7 @@ export const TelephoneGeant: React.FC<{
         background: mode === 'reglages' ? '#141a33' : 'linear-gradient(160deg, #3a4fd6, #8a4fff)', filter: `brightness(${0.6 + lum * 0.4})`}}>
         {/* barre d'état */}
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '22px 34px', color: '#fff', fontWeight: 900, fontSize: 34}}>
-          <span>19:0{Math.min(9, 2 + Math.floor((f - debut) / 300))}</span>
+          <span>{heure ?? `19:0${Math.min(9, 2 + Math.floor((f - debut) / 300))}`}</span>
           <span style={{display: 'flex', alignItems: 'center', gap: 10}}>
             {v(reglages.aAvion) > 0.5 && <span>✈️</span>}
             <span style={{color: rouge ? C.rouge : '#fff', opacity: clignote ? 0.4 : 1}}>{Math.round(batterie)} %</span>

@@ -165,3 +165,32 @@ export const SacPapier: React.FC<{echelle?: number; plein?: boolean}> = ({echell
     <text x={0} y={-110} textAnchor="middle" fontSize={50}>🥑</text>
   </g>
 );
+
+/** Lampe torche (repère main) avec faisceau ; allume 0..1 */
+export const LampeTorche: React.FC<{allume?: number}> = ({allume = 1}) => (
+  <g transform="rotate(-90)">
+    {allume > 0 && <path d="M30,-10 L520,-170 L520,170 L30,10 Z" fill="#fff6c8" opacity={0.28 * allume} />}
+    <rect x={-30} y={-12} width={60} height={24} rx={6} fill="#2d2d3a" />
+    <rect x={26} y={-16} width={14} height={32} rx={4} fill={allume > 0 ? '#fff6c8' : '#5a5f70'} />
+  </g>
+);
+
+/** Tas de branchages et de feuilles (repère : sol) */
+export const Branchages: React.FC<{k?: number}> = ({k = 1}) => (
+  <g transform={`scale(1,${Math.max(0.05, k)})`}>
+    {Array.from({length: 9}).map((_, i) => (
+      <rect key={i} x={-150 + (i % 3) * 20} y={-14 - i * 7} width={300 - (i % 4) * 30} height={12} rx={6} fill={['#4a2f1a', '#5b3b2a', '#3a2414'][i % 3]}
+        transform={`rotate(${(i % 2 ? 1 : -1) * (3 + i)},0,${-14 - i * 7})`} />
+    ))}
+    {Array.from({length: 16}).map((_, i) => <ellipse key={`f${i}`} cx={-130 + i * 17} cy={-60 - (i % 3) * 8} rx={14} ry={7} fill={['#8a4a1f', '#a8682a', '#6b3a1a'][i % 3]} />)}
+  </g>
+);
+
+/** Sac à dos posé (repère : sol) */
+export const SacADos: React.FC = () => (
+  <g>
+    <rect x={-50} y={-120} width={100} height={120} rx={26} fill="#e8643c" />
+    <rect x={-36} y={-70} width={72} height={46} rx={12} fill="#d4542e" />
+    <path d="M-30,-118 Q0,-150 30,-118" stroke="#2d2d3a" strokeWidth={8} fill="none" />
+  </g>
+);
