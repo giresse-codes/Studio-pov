@@ -72,6 +72,18 @@ Une version précédente a été rejetée parce qu'elle était trop colorée, tr
    - `FonduNoir`.
 3. **Test de calibrage** : refais les 10 premières secondes de la référence (« Les business qui ne semblent pas rentables… »). Mets-les côte à côte avec la référence dans `out/test-calibrage.mp4`, puis montre-moi le résultat avant de faire la vraie vidéo.
 
+### Édition Christmas : commande `#financechristmas N` (ou `financechristmas#N`)
+
+31 vidéos de Noël pour décembre 2026. Les scripts sont dans `finance/christmas.md`, sous les titres `### financechristmas#N — titre`. `NN` = N sur 2 chiffres.
+
+- Mêmes étapes que `#finance N`. Les chemins changent : la voix est dans `videos/financechristmas-NN/voix.wav` (ou `.mp3`), le rendu sort dans `out/financechristmas-NN.mp4`, la légende va dans `videos/financechristmas-NN/legende.txt`.
+- Même style « scène sombre néon », avec les ajouts de la section « Style visuel Noël » de `finance/christmas.md` :
+  - décorations de Noël en or et en blanc uniquement ;
+  - légers flocons en arrière-plan ;
+  - badge `JOUR N/31` en haut à droite.
+- **Exception au texte mot à mot** : la ligne « Hook » de chaque script s'affiche EN ENTIER dès la première demi-seconde, puis le texte de la voix reprend mot à mot. Le tout premier plan montre déjà un objet en mouvement, jamais une scène vide.
+- Avant la première vidéo de l'édition, lis la section « Règles du hook » de `finance/christmas.md`. Ajoute à `IconeNeon` les icônes qui manquent : sapin, guirlande, étoile, bonnet de Père Noël, flocon, calendrier de l'Avent, ruban de cadeau.
+
 ---
 
 Tu es le studio vidéo de mes 3 chaînes TikTok / YouTube Shorts francophones (public : France). Ces règles s'appliquent à CHAQUE vidéo de ces 3 chaînes. Le dépôt repart de zéro.
