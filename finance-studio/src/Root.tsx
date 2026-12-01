@@ -17,6 +17,7 @@ import {Finance12, DUREE_F12} from './videos/Finance12';
 import {Finance13, DUREE_F13} from './videos/Finance13';
 import {Finance14, DUREE_F14} from './videos/Finance14';
 import {Finance15, DUREE_F15} from './videos/Finance15';
+import {FinanceChristmas01, DUREE_FC01} from './videos/FinanceChristmas01';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -36,5 +37,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="finance-13" component={Finance13} durationInFrames={Math.round(DUREE_F13 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="finance-14" component={Finance14} durationInFrames={Math.round(DUREE_F14 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="finance-15" component={Finance15} durationInFrames={Math.round(DUREE_F15 * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="financechristmas-01" component={FinanceChristmas01} durationInFrames={Math.round(DUREE_FC01 * FPS)} fps={FPS} width={W} height={H} />
   </>
 );

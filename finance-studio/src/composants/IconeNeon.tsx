@@ -22,9 +22,10 @@ export type NomIcone =
   | 'distributeur' | 'pin' | 'haltere' | 'canette' | 'tournevis' | 'batterie' | 'eclair' | 'banque'
   | 'canape' | 'aspirateur' | 'nettoyeur' | 'flacon' | 'bidon'
   | 'alerte' | 'bouclier' | 'hopital' | 'basket' | 'imprimante' | 'poisson' | 'tasse' | 'etoile'
-  | 'stand' | 'cone' | 'train' | 'donut' | 'sandwich' | 'oeuf' | 'thermos' | 'plaque' | 'gobelet';
+  | 'stand' | 'cone' | 'train' | 'donut' | 'sandwich' | 'oeuf' | 'thermos' | 'plaque' | 'gobelet'
+  | 'sapin' | 'guirlande' | 'bonnet' | 'flocon' | 'ruban' | 'chocolat' | 'boussole';
 
-const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut']);
+const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut', 'flocon', 'boussole', 'ruban', 'bonnet', 'chocolat']);
 
 type Props = {
   nom: NomIcone;
@@ -686,6 +687,59 @@ export const IconeNeon: React.FC<Props> = ({
         <path d="M24 20 H76 L68 94 H32 Z" {...t} {...f} />
         <path d="M20 12 H80 V20 H20 Z" {...t} />
         <path d="M28 50 H72" {...t} strokeOpacity={0.6} />
+      </>
+    ),
+    sapin: (
+      <>
+        <path d="M50 6 L70 34 H60 L78 58 H64 L86 84 H14 L36 58 H22 L40 34 H30 Z" {...t} {...f} />
+        <path d="M44 84 V96 H56 V84" {...t} />
+        <circle cx={46} cy={46} r={2.5} {...plein} />
+        <circle cx={58} cy={66} r={2.5} {...plein} />
+        <circle cx={38} cy={72} r={2.5} {...plein} />
+      </>
+    ),
+    guirlande: (
+      <>
+        <path d="M4 20 C30 50 70 50 96 20" {...t} />
+        {[16, 33, 50, 67, 84].map((x, i) => {
+          const y = 20 + Math.sin((x / 100) * Math.PI) * 30;
+          return <circle key={i} cx={x} cy={y + 10} r={5} {...t} fill={c} fillOpacity={0.5 * Math.min(1, trace * 1.5)} />;
+        })}
+      </>
+    ),
+    bonnet: (
+      <>
+        <path d="M14 72 C20 40 40 16 70 14 C78 14 84 22 84 30" {...t} />
+        <path d="M14 72 C40 60 70 60 88 72" {...t} />
+        <path d="M30 66 C40 46 56 34 70 30" {...t} strokeOpacity={0.4} />
+        <rect x={8} y={70} width={84} height={18} rx={9} {...t} {...f} />
+        <circle cx={84} cy={30} r={8} {...t} {...f} />
+      </>
+    ),
+    flocon: (
+      <>
+        <path d="M50 6 V94 M12 28 L88 72 M12 72 L88 28" {...t} />
+        <path d="M40 14 L50 22 L60 14 M40 86 L50 78 L60 86 M16 40 L26 36 L22 26 M84 60 L74 64 L78 74 M16 60 L26 64 L22 74 M84 40 L74 36 L78 26" {...t} />
+      </>
+    ),
+    ruban: (
+      <>
+        <path d="M50 50 C30 24 8 30 16 46 C22 58 40 54 50 50 Z M50 50 C70 24 92 30 84 46 C78 58 60 54 50 50 Z" {...t} {...f} />
+        <path d="M50 50 L36 90 M50 50 L64 90" {...t} />
+        <circle cx={50} cy={50} r={5} {...plein} />
+      </>
+    ),
+    chocolat: (
+      <>
+        <rect x={14} y={8} width={72} height={84} rx={6} {...t} {...f} />
+        <path d="M14 36 H86 M14 64 H86 M50 8 V92" {...t} strokeOpacity={0.7} />
+      </>
+    ),
+    boussole: (
+      <>
+        <circle cx={50} cy={50} r={42} {...t} {...f} />
+        <path d="M50 18 L60 50 L50 82 L40 50 Z" {...t} fill={c} fillOpacity={0.35 * Math.min(1, trace * 1.5)} />
+        <path d="M50 8 V14 M50 86 V92 M8 50 H14 M86 50 H92" {...t} />
       </>
     ),
   };

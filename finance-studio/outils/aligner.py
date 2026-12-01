@@ -1,5 +1,6 @@
 """Aligne le texte du script (sans balises) sur le timing mot à mot de whisper.
 Usage : python3 aligner.py <numero> <whisper.json> <sortie.json>
+        python3 aligner.py christmas:<numero> <whisper.json> <sortie.json>   (édition Christmas)
 Le texte affiché vient du script ; les temps viennent de whisper.
 Les mots non reconnus (nombres écrits en lettres…) reçoivent un temps interpolé."""
 import sys, json, re, unicodedata, difflib
@@ -10,8 +11,13 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", '', s)
 
 num, wpath, out = sys.argv[1], sys.argv[2], sys.argv[3]
-readme = open(__file__.rsplit('/', 3)[0] + '/finance/README.md', encoding='utf-8').read()
-m = re.search(r'### Script %s —.*?\*\*Voix off[^*]*\*\*(.*?)\n\n' % num, readme, re.S)
+racine = __file__.rsplit('/', 3)[0]
+if num.startswith('christmas:'):
+    readme = open(racine + '/finance/christmas.md', encoding='utf-8').read()
+    m = re.search(r'### financechristmas#%s —.*?\*\*Voix off[^*]*\*\*(.*?)\n\n' % num.split(':')[1], readme, re.S)
+else:
+    readme = open(racine + '/finance/README.md', encoding='utf-8').read()
+    m = re.search(r'### Script %s —.*?\*\*Voix off[^*]*\*\*(.*?)\n\n' % num, readme, re.S)
 texte = re.sub(r'\\?\[[^\]]*\\?\]', ' ', m.group(1))
 texte = texte.replace('\\', '')
 mots = texte.split()

@@ -74,10 +74,17 @@ export const TexteMotAMot: React.FC<{
         const brut = mots.slice(ph.debut, finIdx);
         // Les ponctuations isolées (« : ») se collent au mot précédent.
         const groupes: {t: string; s: number; i: number}[] = [];
+        let prefixe = '';
         brut.forEach((m, k) => {
-          if (/^[^\p{L}\p{N}]+$/u.test(m.t) && groupes.length) {
-            groupes[groupes.length - 1].t += m.t === ':' ? '' : m.t;
-          } else groupes.push({t: m.t, s: m.s, i: ph.debut + k});
+          if (m.t === '«') {
+            prefixe = '«\u00a0';
+          } else if (/^[^\p{L}\p{N}]+$/u.test(m.t) && groupes.length) {
+            const p = m.t === ':' ? '' : m.t.startsWith('»') ? '\u00a0' + m.t : m.t;
+            groupes[groupes.length - 1].t += p;
+          } else {
+            groupes.push({t: prefixe + m.t, s: m.s, i: ph.debut + k});
+            prefixe = '';
+          }
         });
         const t0 = groupes[0].s - avance;
         const tFin = pi + 1 < phrases.length ? mots[phrases[pi + 1].debut].s - avance - 0.05 : fin ?? 1e9;
