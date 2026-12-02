@@ -1140,12 +1140,15 @@ export const SchemaBaine: React.FC<{
         <circle cx={x} cy={y} r={24} fill="#8a4fff" stroke="#fff" strokeWidth={5} />
         <text x={x + 40} y={y + 12} fontFamily={POLICE} fontWeight={900} fontSize={30} fill="#fff">TOI</text>
         {lutte && f >= aCouloir + 20 && (
-          <text x={420} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.rouge}>✕ nager contre = s’épuiser</text>
+          <g><rect x={150} y={584} width={540} height={52} rx={14} fill="#0b0d1f" opacity={0.85} />
+          <text x={420} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.rouge}>✕ nager contre = s’épuiser</text></g>
         )}
         {!lutte && aCote !== undefined && f < aCote && (
-          <text x={420} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#fff">au large, le courant faiblit</text>
+          <g><rect x={170} y={584} width={500} height={52} rx={14} fill="#0b0d1f" opacity={0.85} />
+          <text x={420} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#fff">au large, le courant faiblit</text></g>
         )}
-        {sorti && <text x={640} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.vert}>✓ sortie sur le côté</text>}
+        {sorti && <rect x={500} y={584} width={300} height={52} rx={14} fill="#0b0d1f" opacity={0.85} />}
+        {sorti && <text x={650} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.vert}>✓ sortie sur le côté</text>}
       </svg>
     </Panneau>
   );
