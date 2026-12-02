@@ -7,3 +7,4 @@ export * from './SalonColoc';
 export * from './Foret';
 export * from './Canal';
 export * from './AppartIncendie';
+export * from './Plage';

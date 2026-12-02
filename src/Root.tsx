@@ -14,6 +14,7 @@ import {Astuce5, DUREE_ASTUCE_5} from './compositions/Astuce5';
 import {Survie1, DUREE_SURVIE_1} from './compositions/Survie1';
 import {Survie2, DUREE_SURVIE_2} from './compositions/Survie2';
 import {Survie3, DUREE_SURVIE_3} from './compositions/Survie3';
+import {Survie4, DUREE_SURVIE_4} from './compositions/Survie4';
 import {chargerPolices} from './lib/polices';
 import {FPS, H, W} from './lib/theme';
 
@@ -36,5 +37,6 @@ export const Racine: React.FC = () => (
     <Composition id="survie-1" component={Survie1} durationInFrames={DUREE_SURVIE_1} fps={FPS} width={W} height={H} />
     <Composition id="survie-2" component={Survie2} durationInFrames={DUREE_SURVIE_2} fps={FPS} width={W} height={H} />
     <Composition id="survie-3" component={Survie3} durationInFrames={DUREE_SURVIE_3} fps={FPS} width={W} height={H} />
+    <Composition id="survie-4" component={Survie4} durationInFrames={DUREE_SURVIE_4} fps={FPS} width={W} height={H} />
   </>
 );

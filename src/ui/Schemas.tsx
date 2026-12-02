@@ -1085,3 +1085,103 @@ export const SchemaFumeeBas: React.FC<{debut: number; fin: number; aBas: number;
     </Panneau>
   );
 };
+
+/**
+ * La baine vue du ciel : plage en bas, couloir de courant qui repart au large (flèches),
+ * le nageur : lutte (ne progresse pas) → planche (dérive, le courant faiblit) → sort sur le côté → les vagues le ramènent.
+ */
+export const SchemaBaine: React.FC<{
+  debut: number; fin: number; aCouloir: number; aLarge: number; aPlanche?: number; aCote?: number; aSorti?: number; titre?: string;
+}> = ({debut, fin, aCouloir, aLarge, aPlanche, aCote, aSorti, titre = 'LA BAINE (VUE DU CIEL)'}) => {
+  const f = useCurrentFrame();
+  const v = (a: number | undefined, d = 12) => (a === undefined ? 0 : interpolate(f, [a, a + d], [0, 1], clamp));
+  // position du nageur
+  let x = 420, y = 470;
+  const lutte = aPlanche === undefined || f < aPlanche;
+  if (lutte) y = 470 - Math.sin(f / 5) * 10 - v(aLarge, 40) * 60;
+  else {
+    const kDerive = v(aPlanche, 50);
+    y = 410 - kDerive * 120;
+    const kCote = v(aCote, 50);
+    x = 420 + kCote * 280;
+    const kRetour = v(aSorti, 60);
+    y = y + kRetour * 390;
+  }
+  const sorti = aCote !== undefined && f >= aCote + 40;
+  return (
+    <Panneau debut={debut} fin={fin} titre={titre} top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        <rect x={20} y={20} width={800} height={780} rx={30} fill="#1f5a70" />
+        {/* vagues qui viennent vers la plage */}
+        {Array.from({length: 7}).map((_, r) => (
+          <path key={r} d={`M20,${120 + r * 80 + ((f * 1.2) % 80)} ${Array.from({length: 12}).map((_, i) => `q35,${i % 2 ? 10 : -10} 70,0`).join(' ')}`} stroke="#bfe8ff" strokeWidth={4}
+            fill="none" opacity={0.5} />
+        ))}
+        {/* plage */}
+        <rect x={20} y={680} width={800} height={120} fill="#d8c08a" />
+        <text x={420} y={760} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill="#5a4020">PLAGE</text>
+        {/* couloir de courant */}
+        <g opacity={v(aCouloir)}>
+          <path d="M320,680 L520,680 L560,60 L280,60 Z" fill="#0a2a3a" opacity={0.75} />
+          {Array.from({length: 4}).map((_, i) => {
+            const yy = 640 - ((f * 3 + i * 150) % 600);
+            return (
+              <g key={i} transform={`translate(420,${yy})`}>
+                <rect x={-12} y={0} width={24} height={60} fill={C.rouge} />
+                <path d="M-34,6 L0,-34 L34,6 Z" fill={C.rouge} />
+              </g>
+            );
+          })}
+          <text x={420} y={50} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={34} fill="#fff" opacity={v(aLarge)}>VERS LE LARGE</text>
+        </g>
+        {/* trajet de sortie */}
+        {aCote !== undefined && f >= aCote && <path d={`M420,${290} L700,290 L700,660`} stroke={C.vert} strokeWidth={6} strokeDasharray="14 10" fill="none" opacity={v(aCote)} />}
+        {/* nageur */}
+        <circle cx={x} cy={y} r={24} fill="#8a4fff" stroke="#fff" strokeWidth={5} />
+        <text x={x + 40} y={y + 12} fontFamily={POLICE} fontWeight={900} fontSize={30} fill="#fff">TOI</text>
+        {lutte && f >= aCouloir + 20 && (
+          <text x={420} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.rouge}>✕ nager contre = s’épuiser</text>
+        )}
+        {!lutte && aCote !== undefined && f < aCote && (
+          <text x={420} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#fff">au large, le courant faiblit</text>
+        )}
+        {sorti && <text x={640} y={620} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill={C.vert}>✓ sortie sur le côté</text>}
+      </svg>
+    </Panneau>
+  );
+};
+
+/** Nager contre le courant = courir sur un tapis roulant plus rapide que toi */
+export const SchemaTapis: React.FC<{debut: number; fin: number; aTapis: number; aEpuise: number; aNoie: number}> = ({debut, fin, aTapis, aEpuise, aNoie}) => {
+  const f = useCurrentFrame();
+  const v = (a: number, d = 12) => interpolate(f, [a, a + d], [0, 1], clamp);
+  const energie = 1 - v(aEpuise, 60) * 0.85;
+  const course = Math.sin(f / 3);
+  return (
+    <Panneau debut={debut} fin={fin} titre="UN TAPIS ROULANT" top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        <g opacity={v(aTapis)}>
+          <rect x={80} y={560} width={680} height={60} rx={30} fill="#2d2d3a" />
+          {Array.from({length: 12}).map((_, i) => <rect key={i} x={100 + ((i * 60 - f * 8) % 660 + 660) % 660} y={575} width={30} height={30} rx={6} fill="#4a4c5e" />)}
+          {[0, 1, 2].map((i) => <path key={i} d={`M${700 - i * 60},500 l-40,20 l40,20`} stroke={C.rouge} strokeWidth={10} fill="none" opacity={0.9} transform={`translate(${-((f * 4) % 60)},0)`} />)}
+          {/* coureur */}
+          <g transform="translate(420,560)">
+            <rect x={-18} y={-230} width={36} height={130} rx={16} fill="#7b4fd6" />
+            <circle cx={0} cy={-268} r={40} fill="#141418" />
+            <ellipse cx={12} cy={-272} rx={8} ry={11} fill="#fff" /><ellipse cx={-8} cy={-272} rx={8} ry={11} fill="#fff" />
+            <path d={`M0,-100 L${course * 40},-40 L${course * 30},0`} stroke="#7d8594" strokeWidth={22} fill="none" strokeLinecap="round" />
+            <path d={`M0,-100 L${-course * 40},-40 L${-course * 30},0`} stroke="#636a78" strokeWidth={22} fill="none" strokeLinecap="round" />
+            {f >= aEpuise && [0, 1].map((i) => <circle key={i} cx={30 + i * 14} cy={-250 + ((f * 2 + i * 12) % 40)} r={6} fill="#7fc6ff" />)}
+          </g>
+        </g>
+        <text x={420} y={120} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={40} fill="#fff" opacity={v(aTapis)}>Tu cours… tu restes sur place</text>
+        <g opacity={v(aEpuise)}>
+          <text x={420} y={700} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={36} fill="#fff">ÉNERGIE</text>
+          <rect x={220} y={720} width={400} height={34} rx={17} fill="rgba(255,255,255,0.12)" />
+          <rect x={220} y={720} width={400 * energie} height={34} rx={17} fill={energie > 0.5 ? C.orange : C.rouge} />
+        </g>
+        {f >= aNoie && <text x={420} y={200} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={46} fill={C.rouge} opacity={v(aNoie)}>C’EST L’ÉPUISEMENT QUI NOIE</text>}
+      </svg>
+    </Panneau>
+  );
+};
