@@ -23,9 +23,10 @@ export type NomIcone =
   | 'canape' | 'aspirateur' | 'nettoyeur' | 'flacon' | 'bidon'
   | 'alerte' | 'bouclier' | 'hopital' | 'basket' | 'imprimante' | 'poisson' | 'tasse' | 'etoile'
   | 'stand' | 'cone' | 'train' | 'donut' | 'sandwich' | 'oeuf' | 'thermos' | 'plaque' | 'gobelet'
-  | 'sapin' | 'guirlande' | 'bonnet' | 'flocon' | 'ruban' | 'chocolat' | 'boussole';
+  | 'sapin' | 'guirlande' | 'bonnet' | 'flocon' | 'ruban' | 'chocolat' | 'boussole'
+  | 'rouleau' | 'scotch' | 'ciseaux' | 'caisse';
 
-const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut', 'flocon', 'boussole', 'ruban', 'bonnet', 'chocolat']);
+const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut', 'flocon', 'boussole', 'ruban', 'bonnet', 'chocolat', 'scotch']);
 
 type Props = {
   nom: NomIcone;
@@ -740,6 +741,36 @@ export const IconeNeon: React.FC<Props> = ({
         <circle cx={50} cy={50} r={42} {...t} {...f} />
         <path d="M50 18 L60 50 L50 82 L40 50 Z" {...t} fill={c} fillOpacity={0.35 * Math.min(1, trace * 1.5)} />
         <path d="M50 8 V14 M50 86 V92 M8 50 H14 M86 50 H92" {...t} />
+      </>
+    ),
+    rouleau: (
+      <>
+        <rect x={10} y={30} width={70} height={40} rx={4} {...t} {...f} />
+        <ellipse cx={80} cy={50} rx={10} ry={20} {...t} />
+        <ellipse cx={80} cy={50} rx={4} ry={8} {...t} />
+        <path d="M26 30 L36 70 M46 30 L56 70" {...t} strokeOpacity={0.5} />
+      </>
+    ),
+    scotch: (
+      <>
+        <circle cx={46} cy={50} r={34} {...t} {...f} />
+        <circle cx={46} cy={50} r={16} {...t} />
+        <path d="M70 74 L96 80 L94 90 L66 82" {...t} />
+      </>
+    ),
+    ciseaux: (
+      <>
+        <circle cx={24} cy={74} r={14} {...t} {...f} />
+        <circle cx={60} cy={82} r={14} {...t} {...f} />
+        <path d="M34 64 L88 10 M50 70 L70 20" {...t} />
+      </>
+    ),
+    caisse: (
+      <>
+        <path d="M10 56 H90 V92 H10 Z" {...t} {...f} />
+        <path d="M22 56 L28 26 H72 L78 56" {...t} />
+        <rect x={36} y={8} width={28} height={18} rx={3} {...t} />
+        <path d="M36 38 H44 M50 38 H58 M36 46 H44 M50 46 H58 M30 74 H70" {...t} strokeOpacity={0.7} />
       </>
     ),
   };
