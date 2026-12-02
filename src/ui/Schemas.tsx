@@ -1046,3 +1046,42 @@ export const SchemaPorte: React.FC<{debut: number; fin: number; aAppuie: number;
     </Panneau>
   );
 };
+
+/** Dans la fumée, reste bas : couche de fumée en haut, air respirable près du sol */
+export const SchemaFumeeBas: React.FC<{debut: number; fin: number; aBas: number; aAir: number}> = ({debut, fin, aBas, aAir}) => {
+  const f = useCurrentFrame();
+  const v = (a: number, d = 12) => interpolate(f, [a, a + d], [0, 1], clamp);
+  const k = v(aBas, 20);
+  return (
+    <Panneau debut={debut} fin={fin} titre="RESTE BAS" top={420} bottom={480}>
+      <svg width={960} height={937} viewBox="0 0 840 820" style={{display: 'block', margin: '0 auto'}}>
+        <rect x={20} y={20} width={800} height={760} rx={30} fill="#1a1c26" />
+        {/* couche de fumée */}
+        <rect x={20} y={20} width={800} height={460} rx={30} fill="#6b6f78" opacity={0.8} />
+        {Array.from({length: 12}).map((_, i) => <circle key={i} cx={40 + i * 70 + Math.sin(f / 15 + i) * 14} cy={480 + Math.sin(f / 10 + i) * 8} r={44} fill="#7a7e88" opacity={0.85} />)}
+        <text x={420} y={200} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={54} fill="#fff">☠️ FUMÉE TOXIQUE</text>
+        <text x={420} y={260} textAnchor="middle" fontFamily={POLICE} fontWeight={800} fontSize={34} fill="#e8e8f0">chaude, elle monte</text>
+        {/* air respirable */}
+        <g opacity={v(aAir)}>
+          <rect x={40} y={560} width={760} height={200} rx={20} fill="rgba(62,224,122,0.15)" stroke={C.vert} strokeWidth={5} strokeDasharray="16 10" />
+          <text x={420} y={740} textAnchor="middle" fontFamily={POLICE} fontWeight={900} fontSize={42} fill={C.vert}>✓ AIR RESPIRABLE PRÈS DU SOL</text>
+        </g>
+        {/* silhouette debout → à quatre pattes */}
+        <g transform={`translate(${260 + k * 160},${700})`}>
+          <g opacity={1 - k}>
+            <rect x={-20} y={-300} width={40} height={220} rx={18} fill="#7b4fd6" />
+            <circle cx={0} cy={-340} r={44} fill="#141418" />
+            <rect x={-20} y={-90} width={40} height={90} rx={14} fill="#7d8594" />
+          </g>
+          <g opacity={k}>
+            <rect x={-110} y={-110} width={200} height={50} rx={24} fill="#7b4fd6" />
+            <circle cx={120} cy={-90} r={40} fill="#141418" />
+            <ellipse cx={136} cy={-96} rx={8} ry={11} fill="#fff" /><ellipse cx={116} cy={-96} rx={8} ry={11} fill="#fff" />
+            <rect x={60} y={-70} width={20} height={70} rx={10} fill="#7b4fd6" />
+            <rect x={-100} y={-70} width={24} height={70} rx={10} fill="#7d8594" />
+          </g>
+        </g>
+      </svg>
+    </Panneau>
+  );
+};

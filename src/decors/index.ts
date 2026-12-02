@@ -6,3 +6,4 @@ export * from './CuisineColoc';
 export * from './SalonColoc';
 export * from './Foret';
 export * from './Canal';
+export * from './AppartIncendie';
