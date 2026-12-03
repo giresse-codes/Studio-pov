@@ -119,7 +119,7 @@ export const Compteur: React.FC<{valeur: number; grand: number; clignote?: boole
       </div>
       {reste > 0 ? (
         <div style={{marginTop: 26, fontSize: 46, color: S.encre, opacity: reste, transform: `translateY(${(1 - reste) * 14}px)`}}>
-          RESTE <span style={{color: S.or}}>475 €</span>
+          RESTE <span style={{color: S.or}}>{Math.round(500 - valeur)} €</span>
         </div>
       ) : null}
     </div>

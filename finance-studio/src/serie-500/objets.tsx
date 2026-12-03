@@ -345,13 +345,13 @@ export const Coffre: React.FC<{position: [number, number, number]; ouverture?: n
 };
 
 /** Chronomètre « 5 MIN ». */
-export const Chrono: React.FC<{position: [number, number, number]; aiguille: number; echelle?: number}> = ({position, aiguille, echelle = 1}) => {
+export const Chrono: React.FC<{position: [number, number, number]; aiguille: number; echelle?: number; texte?: string}> = ({position, aiguille, echelle = 1, texte = '5 MIN'}) => {
   const tex = useTextureCanvas(256, 256, (ctx, l) => {
     ctx.fillStyle = S.encre;
     ctx.font = `800 ${l * 0.2}px ${POLICE}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('5 MIN', l / 2, l * 0.7);
+    ctx.fillText(texte, l / 2, l * 0.7);
   });
   return (
     <group position={position} scale={echelle}>
