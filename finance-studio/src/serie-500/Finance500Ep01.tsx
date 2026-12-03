@@ -72,9 +72,9 @@ const Plan1: React.FC<{t: number}> = ({t}) => {
   const ry = 0.5 * Math.exp(-1.2 * t) * Math.sin(5 * t + 0.6);
   const pousse = p(t, 0, K[1], (x) => x);
   // pièces : jaillissent du bas du téléphone (déjà en vol à la frame 0), tombent sur le sol
-  const pieces = Array.from({length: 46}, (_, i) => {
-    const t0 = i < 22 ? -0.8 + i * 0.11 : 1.62 + (i - 22) * 0.2;
-    return {t0, vx: (random(`vx${i}`) - 0.5) * 1.6, vz: (random(`vz${i}`) - 0.3) * 0.8, vy: 0.4 + random(`vy${i}`) * 0.5};
+  const pieces = Array.from({length: 34}, (_, i) => {
+    const t0 = i < 16 ? -0.8 + i * 0.15 : 1.6 + (i - 16) * 0.28;
+    return {t0, vx: (random(`vx${i}`) - 0.5) * 2.6, vz: (random(`vz${i}`) - 0.3) * 0.8, vy: 0.4 + random(`vy${i}`) * 0.5};
   });
   return (
     <>
@@ -88,9 +88,9 @@ const Plan1: React.FC<{t: number}> = ({t}) => {
         const dd = Math.min(d, tSol);
         const y = Math.max(0.08, bas + vy * dd - 0.5 * g * dd * dd);
         const pose = d > tSol;
-        const disparait = pose ? 1 - p(d - tSol, 0.6, 1.2) : 1;
+        const disparait = pose ? 1 - p(d - tSol, 0.3, 0.8) : 1;
         if (disparait <= 0) return null;
-        return <Piece3D key={i} position={[vx * dd, y, 0.1 + vz * dd]} rot={pose ? Math.PI / 2 + i : d * 9 + i} taille={0.75 * disparait} />;
+        return <Piece3D key={i} position={[vx * dd, y, 0.1 + vz * dd]} rot={pose ? Math.PI / 2 + i : d * 9 + i} taille={0.55 * disparait} />;
       })}
     </>
   );
@@ -152,7 +152,7 @@ const Plan3: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <Camera3D pos={[mix(-0.15, 0.15, p(t, K[2], K[3], (x) => x)), CAM3[1], CAM3[2]]} />
-      <Carte3D position={[-0.75, 0.55, 0.2]} rotation={[0, 0.25, 0]} echelle={0.95 * carte} />
+      <Carte3D position={[-0.5, 0.5, 0.2]} rotation={[0, 0.25, 0]} echelle={0.8 * carte} />
       {APPS.map((a, i) => (
         <Icone3D key={i} position={POSTES[i]} couleur={a.c} symbole={a.s} taille={0.46} rotation={[salut * 0.5, -0.2, 0]} />
       ))}
@@ -162,7 +162,7 @@ const Plan3: React.FC<{t: number}> = ({t}) => {
         if (k <= 0 || k >= 1) return null;
         const dest = POSTES[j % 4];
         return (
-          <Piece3D key={j} position={[mix(-0.4, dest[0] - 0.32, k), mix(0.65, dest[1], k) + Math.sin(k * Math.PI) * 0.45, 0.45]} rot={k * 7} taille={0.5} />
+          <Piece3D key={j} position={[mix(-0.25, dest[0] - 0.32, k), mix(0.6, dest[1], k) + Math.sin(k * Math.PI) * 0.45, 0.45]} rot={k * 7} taille={0.5} />
         );
       })}
     </>
@@ -177,8 +177,8 @@ const Plan4: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <Camera3D pos={[0, 0.6, 6]} />
-      <Bonhomme3D position={[mix(-2.2, -0.45, marche), 0, 0.3]} rotationY={mix(0.9, 0.35, marche)} jambeG={pas} jambeD={-pas} brasG={[-pas * 0.6, 0.15]} brasD={[mix(pas * 0.6, 1.45, pointe), mix(0.15, 0.35, pointe)]} />
-      <Telephone3D position={[0.75, hauteurPour(0.6, 6, 0.6), 0]} rotation={[0, -0.25, 0]} echelle={0.6 * ressort(t, K[3] + 0.2)} ecran={ecranAccueil()} />
+      <Bonhomme3D position={[mix(-1.3, -0.5, marche), 0, 0.3]} rotationY={mix(0.9, 0.35, marche)} jambeG={pas} jambeD={-pas} brasG={[-pas * 0.6, 0.15]} brasD={[mix(pas * 0.6, 1.45, pointe), mix(0.15, 0.35, pointe)]} />
+      <Telephone3D position={[0.75, hauteurPour(0.6, 6, 0.6), 0]} rotation={[0, -0.25, 0]} echelle={0.75 * ressort(t, K[3] + 0.1)} ecran={ecranAccueil()} />
     </>
   );
 };
@@ -238,9 +238,12 @@ const Plan6: React.FC<{t: number}> = ({t}) => {
 const Plan7: React.FC<{t: number}> = ({t}) => (
   <>
     <Camera3D pos={[0, 0.5, mix(6.4, 6.0, p(t, K[6], K[7], (x) => x))]} />
+    {APPS.map((a, i) => (
+      <Icone3D key={i} position={[-0.75 + i * 0.5, hauteurPour(0.5, 6.4, 0.8), 0.3]} couleur={a.c} symbole={a.s} taille={0.36 * ressort(t, K[6] + 0.05 + i * 0.08)} eteinte={1} />
+    ))}
     <BadgeGain position={[0, hauteurPour(0.5, 6.4, 0.42), 0.2]} montant={25} echelle={ressort(t, w(96) - 0.1)} />
     <Etiquette3D position={[0, hauteurPour(0.5, 6.4, 0.56), 0.2]} texte="300 €/AN" couleur={N.or} largeur={1.15} echelle={1.25 * ressort(t, w(99) - 0.1)} />
-    <Chrono3D position={[0, hauteurPour(0.5, 6.4, 0.7), 0.3]} aiguille={p(t, w(103), w(106) + 0.5) * Math.PI * 2} echelle={0.62 * ressort(t, w(103) - 0.1)} />
+    <Chrono3D position={[0, hauteurPour(0.5, 6.4, 0.67), 0.3]} aiguille={p(t, w(103), w(106) + 0.5) * Math.PI * 2} echelle={0.62 * ressort(t, w(103) - 0.1)} />
   </>
 );
 
@@ -285,7 +288,7 @@ export const Finance500Ep01: React.FC = () => {
             <PetitCompteur valeur={0} opacite={petit} />
           </>
         }
-        dessus={<FonduNoir coupes={K.slice(1, -1)} finNoir={FIN_SCENE} />}
+        dessus={<FonduNoir coupes={K.slice(1, -1)} finNoir={FIN_SCENE} ouverture={false} />}
       />
       <BandeSon
         voix="voix/finance500-01.wav"

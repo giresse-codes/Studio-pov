@@ -27,8 +27,9 @@ export const Plan: React.FC<{debut: number; fin: number; fondu?: number; childre
  * Fondu doux par le noir au-dessus de tout (décor compris) autour de chaque
  * coupe, et noir complet après `finNoir` (la vidéo se termine par 1 s de noir).
  */
-export const FonduNoir: React.FC<{coupes: number[]; demi?: number; force?: number; finNoir?: number}> = ({
+export const FonduNoir: React.FC<{coupes: number[]; demi?: number; force?: number; finNoir?: number; ouverture?: boolean}> = ({
   coupes,
+  ouverture = true,
   demi = 0.25,
   force = 0.6,
   finNoir,
@@ -41,7 +42,7 @@ export const FonduNoir: React.FC<{coupes: number[]; demi?: number; force?: numbe
     op = Math.max(op, interpolate(t, [c - demi, c, c + demi], [0, force, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}));
   }
   // Ouverture au tout début
-  op = Math.max(op, interpolate(t, [0, 0.4], [1, 0], {extrapolateRight: 'clamp'}));
+  if (ouverture) op = Math.max(op, interpolate(t, [0, 0.4], [1, 0], {extrapolateRight: 'clamp'}));
   if (finNoir !== undefined) op = Math.max(op, interpolate(t, [finNoir - 0.5, finNoir], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}));
   return <AbsoluteFill style={{background: '#000', opacity: op, pointerEvents: 'none'}} />;
 };

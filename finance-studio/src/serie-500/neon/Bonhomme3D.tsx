@@ -16,7 +16,7 @@ export type PoseBonhomme = {
 const Membre: React.FC<{longueur: number; c: string}> = ({longueur, c}) => (
   <mesh position={[0, -longueur / 2, 0]}>
     <capsuleGeometry args={[0.055, longueur, 3, 8]} />
-    <meshStandardMaterial color={c} emissive={c} emissiveIntensity={c === N.blanc ? 0.9 : 0.25} roughness={0.5} />
+    <meshStandardMaterial color={c} emissive={c} emissiveIntensity={c === N.blanc ? 0.45 : 0.2} roughness={0.5} />
   </mesh>
 );
 
@@ -44,7 +44,7 @@ export const Bonhomme3D: React.FC<PoseBonhomme & {position: V3; rotationY?: numb
       {/* buste */}
       <mesh position={[0, 1.15, 0]}>
         <capsuleGeometry args={[0.065, 0.62, 3, 8]} />
-        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={toi ? 0.9 : 0.25} />
+        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={toi ? 0.45 : 0.2} />
       </mesh>
       {/* bras (pivot aux épaules) */}
       <group position={[-0.08, 1.42, 0]} rotation={[-brasG[0], 0, -brasG[1]]}>
@@ -56,7 +56,7 @@ export const Bonhomme3D: React.FC<PoseBonhomme & {position: V3; rotationY?: numb
       {/* tête pleine */}
       <mesh position={[0, 1.75, 0]} rotation={[0, tete, 0]}>
         <sphereGeometry args={[0.19, 16, 12]} />
-        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={toi ? 0.9 : 0.25} />
+        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={toi ? 0.45 : 0.2} />
       </mesh>
     </group>
   );

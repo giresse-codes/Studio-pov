@@ -49,14 +49,14 @@ export const Compteur500: React.FC<{position: V3; valeur: number; echelle?: numb
     ctx.font = `800 52px ${POLICE}`;
     ctx.fillText('TOTAL RETROUVÉ', l / 2, 90);
     // « X € / 500 € » : X en vert qui défile
-    ctx.font = `800 150px ${POLICE}`;
+    ctx.font = `800 118px ${POLICE}`;
     const unite = ' € / 500 €';
     const wU = ctx.measureText(unite).width;
     const wX = ctx.measureText(String(Math.floor(valeur))).width;
     const x0 = l / 2 - (wU + wX) / 2;
     ctx.textAlign = 'left';
     ctx.shadowColor = N.vert;
-    rouleau(ctx, valeur, x0 + wX / 2, 260, 150, N.vert);
+    rouleau(ctx, valeur, x0 + wX / 2, 260, 118, N.vert);
     ctx.fillStyle = N.blanc;
     ctx.shadowColor = N.blanc;
     ctx.fillText(unite, x0 + wX, 260);
