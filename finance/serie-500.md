@@ -11,6 +11,19 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 3. Une douleur connue + un chiffre précis + une promesse. Compréhensible en une seule lecture.
 4. La promesse est tenue avant la 12e seconde.
 5. Fin de chaque épisode : le compteur mis à jour et une question pour les commentaires.
+6. **Le texte du hook est GRAND** : il occupe au moins 80 % de la largeur, et le chiffre clé est en or et encore plus gros. Un petit texte ne se lit pas en une seconde sur un téléphone.
+7. **Aucun silence avant 3 secondes** : la voix enchaîne sans pause. C'est le moment où les gens décident de rester.
+8. **Premier plan concret** : l'objet du sujet en gros plan (téléphone, carte bancaire, caddie…), jamais un symbole abstrait qu'il faut deviner.
+
+## Règles des légendes et hashtags
+
+TikTok fonctionne de plus en plus comme un moteur de recherche. Les guides spécialisés de 2026 recommandent de mettre le mot-clé principal dans la première ligne de la légende, de le dire à voix haute et de l'afficher à l'écran, et d'utiliser un ou deux hashtags précis, cinq au maximum, en évitant #fyp et #viral.
+
+1. **Première ligne = ce que les gens tapent dans la recherche** : « Comment économiser sur tes abonnements », « Baisser sa facture d'électricité ». Pas une phrase vague.
+2. **Une promesse concrète** avec un chiffre (25 €/mois, 5 minutes).
+3. **Un appel à enregistrer ou à partager** (« Enregistre pour… », « Envoie ça à… ») : les enregistrements et les partages pèsent plus que les likes.
+4. **4 hashtags maximum** : 1 ou 2 hashtags précis du sujet, 1 large (#budget, #économiser ou #argent) et le hashtag de la série **#les500euros**, qui relie tous les épisodes.
+5. Jamais #fyp, #pourtoi, #viral : ils n'aident pas et noient le sujet.
 
 ## Tableau des épisodes
 
@@ -46,9 +59,9 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 **Voix off**
 [intrigué] Il te manque 500 euros par mois. Comme deux Français sur trois. [complice] Alors on va les retrouver. Ensemble. Un euro après l'autre. [sérieux] Première fuite : les abonnements. Streaming, appli de sport, stockage photo, l'essai gratuit de 7 jours… qui dure depuis 2023. [amusé] Chaque mois, ils se servent dans ton compte, poliment, sans faire de bruit. [énergique] Voilà ce que tu fais aujourd'hui : ouvre ton appli bancaire, tape « prélèvement », et liste tout ce qui revient chaque mois. Pour chaque ligne, une seule question : « Je l'ai utilisé ce mois-ci ? » Si la réponse est non, tu résilies. Pas demain, maintenant. [satisfait] Résultat moyen : 25 euros par mois. 300 par an. Pour cinq minutes de ménage. [complice] Premier 25 euros retrouvé. Plus que 475. Et toi, combien d'abonnements t'as trouvés ?
 
-**Prompt spécifique :** hook en entier dès la frame 0 ; compteur à 0 / 500 qui s'allume, quelques pièces dorées qui tombent dans le vide ; téléphone néon bleu, des icônes d'applis en sortent une à une avec des étiquettes rouges « -9,99 € », « -4,99 € », « -13,49 € » ; une icône avec un sablier « ESSAI GRATUIT » recouverte d'une fine toile (touche d'humour discrète) ; les icônes s'éteignent une à une en rouge ; badge « +25 € » vert ; compteur 0 → 25.
+**Prompt spécifique :** hook en entier dès la frame 0 ; gros plan dès la frame 0 sur un téléphone néon bleu (au moins 40 % de la hauteur) dont des pièces dorées s'échappent vers le bas, l'écran affiche « -500 €/MOIS » en rouge ; le compteur 0 / 500 apparaît ensuite en petit en haut, hors du passage des pièces ; le téléphone, des icônes d'applis en sortent une à une avec des étiquettes rouges « -9,99 € », « -4,99 € », « -13,49 € » ; une icône avec un sablier « ESSAI GRATUIT » recouverte d'une fine toile (touche d'humour discrète) ; les icônes s'éteignent une à une en rouge ; badge « +25 € » vert ; compteur 0 → 25.
 
-**Légende :** Il te manque 500 € par mois ? On les retrouve, fuite par fuite. Épisode 1 💸 #argent #budget #économiser #abonnements #financespersonnelles #finmois #astuceargent
+**Légende :** Comment économiser sur tes abonnements : 25 €/mois retrouvés en 5 minutes. Il te manque 500 € par mois ? On les retrouve, fuite par fuite 👇 Enregistre la vidéo et fais le tri ce soir. #abonnements #économiser #budget #les500euros
 
 ### finance500#2 — Le forfait mobile
 
@@ -61,7 +74,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; deux téléphones néon côte à côte sur le sol, étiquettes 30 € (rouge) et 10 € (vert) ; une bannière « PROMO 1re ANNÉE » qui se décolle et tombe lentement ; une jauge de gigas à moitié vide ; le texte « 3179 = CODE RIO » ; badge « +20 € » ; compteur 25 → 45.
 
-**Légende :** Ton forfait mobile te coûte sûrement trop cher. Fuite #2 📱 #forfaitmobile #argent #budget #économiser #astuceargent #financespersonnelles
+**Légende :** Changer de forfait mobile sans perdre ton numéro : jusqu'à 20 €/mois d'économie. Le code RIO, c'est le 3179. Enregistre pour le jour où tu changes. #forfaitmobile #économiser #budget #les500euros
 
 ### finance500#3 — La box internet
 
@@ -74,7 +87,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; box internet néon, de petites étiquettes « +2 € » rouges qui s'empilent dessus ; une petite grenouille en traits néon dans une casserole qui chauffe doucement ; deux étiquettes « ANCIEN CLIENT » et « NOUVEAU CLIENT » côte à côte avec l'écart de prix ; téléphone avec une bulle « J'ENVISAGE DE PARTIR » ; badge « +15 € » ; compteur 45 → 60.
 
-**Légende :** Les nouveaux clients payent moins cher que toi. Fuite #3 📡 #boxinternet #argent #budget #économiser #astuceargent #pouvoirdachat
+**Légende :** Faire baisser le prix de sa box internet : la phrase à dire au service client. Les nouveaux clients payent moins cher que toi. Enregistre avant d'appeler. #boxinternet #économiser #budget #les500euros
 
 ### finance500#4 — Le paiement en 4 fois
 
@@ -87,7 +100,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un billet de 200 € qui se découpe en 4 parts de 50 € ; baskets, console et canapé en néon, chacun avec 4 petites parts ; un calendrier, au 3e mois toutes les parts tombent en même temps sur une carte bancaire qui vacille ; une liste qui se coche ; badge « +30 € » ; compteur 60 → 90.
 
-**Légende :** Le paiement en 4 fois n'est pas aussi gratuit qu'il en a l'air. Fuite #4 💳 #paiementen4fois #argent #budget #dettes #astuceargent #financespersonnelles
+**Légende :** Paiement en 4 fois : le piège qu'on ne voit qu'au 3e mois. Envoie ça à quelqu'un qui paye tout en plusieurs fois. #paiementen4fois #budget #argent #les500euros
 
 ### finance500#5 — Le piège des rayons
 
@@ -100,7 +113,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un rayon de supermarché en néon, un œil stylisé, les produits à hauteur des yeux s'allument en rouge ; la caméra descend lentement vers le bas du rayon, produits moins chers en vert ; une grande étiquette avec « PRIX AU KILO » surligné ; une liste de courses qui se déroule ; badge « +40 € » ; compteur 90 → 130.
 
-**Légende :** Baisse-toi au supermarché. Sérieusement. Fuite #5 🛒 #courses #supermarché #économiser #argent #budget #astucecourses
+**Légende :** Économiser sur les courses au supermarché : regarde le prix au kilo, pas le prix du paquet. 40 €/mois en plus. Enregistre pour tes prochaines courses. #courses #économiser #budget #les500euros
 
 ### finance500#6 — La livraison de repas
 
@@ -113,7 +126,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un burger néon avec une étiquette 12 €, puis s'empilent « LIVRAISON », « SERVICE », « POURBOIRE » jusqu'à 20 € ; un scooter qui file avec quelques billets qui s'envolent derrière ; un téléphone avec un historique qui défile, total en rouge ; badge « +45 € » ; compteur 130 → 175.
 
-**Légende :** Additionne tes livraisons du mois dernier. Je t'attends. Fuite #6 🍔 #livraison #argent #budget #économiser #astuceargent #finmois
+**Légende :** Combien te coûte vraiment la livraison de repas ? Additionne ton historique du mois dernier. Tu vas être surpris. Partage à ton pote qui commande tous les soirs. #livraison #budget #argent #les500euros
 
 ### finance500#7 — L'électricité
 
@@ -126,7 +139,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; une ampoule néon qui clignote, un compteur électrique qui tourne vite ; une facture avec la ligne « CONSOMMATION ANNUELLE » surlignée ; un grand camion qui transporte une seule baguette ; le texte « ENERGIE-INFO.FR » ; badge « +15 € » ; compteur 175 → 190.
 
-**Légende :** Ton compteur est peut-être trop gros pour toi. Fuite #7 ⚡ #électricité #facture #argent #budget #économiser #énergie
+**Légende :** Baisser sa facture d'électricité : vérifie ton contrat et la puissance de ton compteur. Comparateur gratuit : energie-info.fr. Enregistre pour le faire ce week-end. #électricité #facture #économiser #les500euros
 
 ### finance500#8 — Les assurances en double
 
@@ -139,7 +152,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un téléphone néon protégé par deux boucliers identiques qui se gênent ; une carte bancaire qui s'ouvre comme un livre, des garanties en sortent ; une liste avec les doublons qui clignotent en rouge puis disparaissent ; badge « +12 € » ; compteur 190 → 202.
 
-**Légende :** Lis ce que couvre ta carte bancaire avant de payer une autre assurance. Fuite #8 🛡️ #assurance #argent #budget #économiser #astuceargent #financespersonnelles
+**Légende :** Assurances en double : ce que ta carte bancaire couvre déjà. Ne paye pas deux fois pour le même téléphone. Enregistre et vérifie ta carte. #assurance #économiser #budget #les500euros
 
 ### finance500#9 — Les frais bancaires
 
@@ -152,7 +165,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un coffre-fort néon avec un petit compteur « LOYER » dessus ; un relevé bancaire, les lignes « FRAIS » et « COTISATION » en rouge ; des flèches de transfert entre deux banques stylisées ; badge « +10 € » ; compteur 202 → 212.
 
-**Légende :** Combien te coûte ta banque par an ? Regarde bien. Fuite #9 🏦 #banque #fraisbancaires #argent #budget #économiser #astuceargent
+**Légende :** Frais bancaires : combien te coûte ta banque par an ? Le calcul prend 2 minutes. Enregistre et regarde ton relevé ce soir. #fraisbancaires #banque #économiser #les500euros
 
 ### finance500#10 — Le piège des promos
 
@@ -165,7 +178,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; une grande étiquette « 3 POUR 2 » qui tombe sur le sol ; trois pots identiques, deux disparaissent dans un frigo et virent au vert pâle ; un point d'interrogation néon « TU L'AURAIS PRIS SANS LA PROMO ? » ; badge « +20 € » ; compteur 212 → 232, barre proche de la moitié.
 
-**Légende :** Une promo n'est une économie que si tu en avais besoin. Fuite #10 🏷️ #promo #courses #argent #budget #économiser #consommation
+**Légende :** Les promos des supermarchés te font dépenser plus. La seule question à te poser avant chaque « offre spéciale ». Partage à quelqu'un qui craque pour les promos. #promo #courses #budget #les500euros
 
 ### finance500#11 — Le gaspillage alimentaire
 
@@ -178,7 +191,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un caddie néon dont certains produits glissent directement dans une poubelle ; la poubelle avec une petite serviette et une fourchette ; un frigo ouvert, les produits à finir passent devant ; badge « +30 € » ; compteur 232 → 262, la barre passe la moitié avec un léger éclat.
 
-**Légende :** On a passé la moitié des 500 € ! Fuite #11 🥦 #antigaspi #courses #argent #budget #économiser #astucemaison
+**Légende :** Gaspillage alimentaire : 30 €/mois qui finissent à la poubelle. 3 habitudes simples pour arrêter. On a passé la moitié des 500 € ! Enregistre la liste. #antigaspi #courses #économiser #les500euros
 
 ### finance500#12 — Le carburant
 
@@ -191,7 +204,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; deux pompes néon avec deux prix différents ; une carte stylisée avec des points de stations aux prix colorés ; un pied sur une pédale, la jauge de consommation baisse quand le pied se relâche ; badge « +20 € » ; compteur 262 → 282.
 
-**Légende :** Ton pied droit te coûte cher. Fuite #12 ⛽ #carburant #essence #argent #budget #économiser #voiture
+**Légende :** Économiser sur l'essence : comparer les stations et changer ta conduite. Prix en direct sur prix-carburants.gouv.fr. Enregistre pour ton prochain plein. #carburant #essence #économiser #les500euros
 
 ### finance500#13 — Le chauffage
 
@@ -204,7 +217,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un thermostat néon qui passe de 21 à 19 ; le bonhomme en t-shirt qui enfile un pull ; une maison stylisée, les volets se ferment, les pièces vides s'éteignent ; badge « +15 € » ; compteur 282 → 297.
 
-**Légende :** Un pull, c'est le chauffage le moins cher du monde. Fuite #13 🔥 #chauffage #énergie #argent #budget #économiser #hiver
+**Légende :** Baisser sa facture de chauffage : 1 degré de moins, jusqu'à 7 % d'économie. Il fait combien chez toi ? Enregistre pour cet hiver. #chauffage #énergie #économiser #les500euros
 
 ### finance500#14 — Les achats de minuit
 
@@ -217,7 +230,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un lit néon dans le noir, l'écran d'un téléphone éclaire le bonhomme allongé ; un colis qui arrive avec un point d'interrogation au-dessus ; un panier avec un sablier « 48 H », l'article s'efface doucement ; badge « +35 € » ; compteur 297 → 332.
 
-**Légende :** La règle des 48 heures va sauver ton compte. Fuite #14 🌙 #achatimpulsif #argent #budget #économiser #shopping #astuceargent
+**Légende :** Arrêter les achats impulsifs : la règle des 48 heures. Le toi de minuit dépense l'argent du toi du lendemain. Enregistre-la pour ce soir. #achatimpulsif #budget #économiser #les500euros
 
 ### finance500#15 — Les petits achats du quotidien
 
@@ -230,7 +243,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un café néon, puis 20 cafés qui s'alignent sur le sol, le total monte ; une carte de fidélité de boulangerie qui devient « ABONNEMENT » ; un thermos et un snack qui entrent dans un sac ; badge « +40 € » ; compteur 332 → 372.
 
-**Légende :** Ton café quotidien est un abonnement caché. Fuite #15 ☕ #petitesdépenses #argent #budget #économiser #astuceargent #finmois
+**Légende :** Petites dépenses du quotidien : 3 € par jour, c'est plus de 60 € par mois. Ton café est un abonnement caché. Partage à ton collègue de pause café. #petitesdépenses #budget #économiser #les500euros
 
 ### finance500#16 — Les assurances à renégocier
 
@@ -243,7 +256,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; une voiture et une maison néon avec leurs étiquettes de prix ; un calendrier avec « 1 AN » coché, une porte qui s'ouvre ; le bonhomme avachi sur un canapé (« FLEMME ») qui se relève ; trois devis côte à côte ; badge « +20 € » ; compteur 372 → 392.
 
-**Légende :** Après un an, tu peux changer d'assurance quand tu veux. Fuite #16 🚗 #assurance #loihamon #argent #budget #économiser #astuceargent
+**Légende :** Changer d'assurance auto ou habitation quand tu veux : la loi Hamon après 1 an. Ton assureur compte sur ta flemme. Enregistre et compare ce mois-ci. #assurance #loihamon #économiser #les500euros
 
 ### finance500#17 — Les aides non réclamées
 
@@ -256,7 +269,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; une enveloppe dorée posée sur un guichet néon, couverte de poussière ; un formulaire de simulateur qui se remplit tout seul ; une coche verte « TU Y AS DROIT » ; badge « +50 € » ; compteur 392 → 442.
 
-**Légende :** Dix minutes de simulation peuvent te rapporter chaque mois. Fuite #17 📄 #aides #caf #primeactivité #argent #budget #droits
+**Légende :** Aides de la CAF et prime d'activité : tu y as peut-être droit sans le savoir. 10 minutes sur le simulateur officiel. Partage, ça peut aider quelqu'un. #caf #primedactivité #aides #les500euros
 
 ### finance500#18 — Ce qui dort chez toi
 
@@ -269,7 +282,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un placard néon qui s'ouvre, des objets en sortent et flottent avec des étiquettes de prix dorées ; un petit panneau « OUVERTURE PROCHAINE » sur le placard ; un téléphone qui photographie un objet, puis une notification « VENDU » verte ; badge « +25 € » ; compteur 442 → 467.
 
-**Légende :** Ton placard est un magasin qui n'a pas encore ouvert. Fuite #18 👕 #secondemain #revendre #argent #budget #argentenplus #astuceargent
+**Légende :** Revendre ses affaires en seconde main : de l'argent dort dans tes placards. Une pièce par semaine, 25 €/mois. Enregistre et fais le tri dimanche. #secondemain #revendre #argent #les500euros
 
 ### finance500#19 — Les appareils en veille
 
@@ -282,7 +295,7 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un salon néon dans le noir, de petites LED rouges allumées partout ; les appareils grignotent discrètement des pièces dorées ; une multiprise avec interrupteur, un clic, tout s'éteint ; badge « +8 € » ; compteur 467 → 475.
 
-**Légende :** Tes appareils grignotent en cachette. Fuite #19 🔌 #veille #électricité #argent #budget #économiser #astucemaison
+**Légende :** Appareils en veille : ta maison consomme même quand tu dors. La solution à 10 € qui coupe tout. Enregistre et vérifie ton salon ce soir. #veille #électricité #économiser #les500euros
 
 ### finance500#20 — Le planning des repas et le bilan
 
@@ -295,4 +308,4 @@ Indice de production : `finance500#N`. Dans Claude Code, la commande est `#finan
 
 **Prompt spécifique :** hook en entier dès la frame 0 ; un point d'interrogation néon au-dessus d'une assiette vide ; un planning de la semaine qui se remplit ; badge « +25 € » ; compteur 475 → 500, lumière verte, barre pleine ; les objets des 19 épisodes précédents tournent lentement en orbite autour du compteur ; texte final « ET TOI, COMBIEN TU AS RETROUVÉ ? ».
 
-**Légende :** 500 € retrouvés. Et toi, combien ? Fin de la série 🎯 #500euros #argent #budget #économiser #financespersonnelles #défiargent #finmois
+**Légende :** 500 € retrouvés par mois : le bilan des 20 fuites. Abonnements, courses, énergie, assurances, aides. Enregistre la série complète et dis-moi combien toi tu as retrouvé 👇 #budget #économiser #argent #les500euros
