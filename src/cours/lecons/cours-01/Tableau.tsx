@@ -1,8 +1,8 @@
 import React from 'react';
 import {Easing, useCurrentFrame} from 'remotion';
-import {Mat, SALLE} from '../Salle';
-import {cles, rebond} from '../timing';
-import {CercleCraie, CRAIE, FlecheCraie, MotCraie, RectCraie, Trait} from './Craie';
+import {Mat, SALLE} from '../../Salle';
+import {cles, rebond} from '../../anim3d';
+import {CercleCraie, CRAIE, FlecheCraie, MotCraie, RectCraie, Trait} from '../../Craie';
 import {L} from './reperes';
 
 /*

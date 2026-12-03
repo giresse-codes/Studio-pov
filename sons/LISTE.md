@@ -41,3 +41,10 @@
 | documentaire.mp3 | dark documentary ambient | Survie, partie 2 |
 
 > Utilisés aussi par `#astuce 1a` : `ambiances/appartement.mp3`, `musiques/comique.mp3`, `effets/eau-plouf.mp3` (déjà listés ci-dessus).
+
+## Série DevsTeach « Cours en classe » (`#cours N`)
+| Fichier | Mots-clés Pixabay | Usage |
+|---|---|---|
+| ambiances/classe.mp3 | classroom ambience quiet | Ambiance de classe très discrète (10-15 %) |
+| effets/craie.mp3 | chalk writing blackboard | Craie qui écrit au tableau |
+| musiques/douce.mp3 | soft lofi piano calm | Musique douce (8-10 %, ducking sous la voix) |

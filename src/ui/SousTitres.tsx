@@ -32,11 +32,13 @@ export const blocs = (mots: Mot[]) => {
  * Sous-titres mot à mot, police grasse blanche contour noir, mots clés en jaune.
  * Les balises [..] ne sont jamais dans `mots` (retirées par outils/timing.py).
  */
-export const SousTitres: React.FC<{mots: Mot[]; motsCles?: string[]; y?: number; decalage?: number}> = ({
+export const SousTitres: React.FC<{mots: Mot[]; motsCles?: string[]; y?: number; decalage?: number; doux?: boolean; taille?: number}> = ({
   mots,
   motsCles = [],
   y = 1330,
   decalage = 0,
+  doux = false,
+  taille = 92,
 }) => {
   const f = useCurrentFrame();
   const t = f / FPS - decalage;
@@ -74,13 +76,14 @@ export const SousTitres: React.FC<{mots: Mot[]; motsCles?: string[]; y?: number;
           <span
             key={i}
             style={{
-              fontSize: 92,
+              fontSize: taille,
               fontWeight: 700,
               lineHeight: 1.12,
               color: cle ? '#ffe14d' : '#ffffff',
-              WebkitTextStroke: '14px #000',
+              // style « jeu » : gros contour noir ; style « doux » (série Cours) : simple ombre douce
+              WebkitTextStroke: doux ? undefined : '14px #000',
               paintOrder: 'stroke fill',
-              textShadow: '0 8px 0 rgba(0,0,0,0.55)',
+              textShadow: doux ? '0 3px 4px rgba(0,0,0,0.55), 0 6px 22px rgba(0,0,0,0.45)' : '0 8px 0 rgba(0,0,0,0.55)',
               opacity: dit ? 1 : 0,
               transform: `scale(${dit ? (actif ? 1 + 0.12 * Math.sin(k * Math.PI) + 0.04 : 1) : 0.6})`,
               display: 'inline-block',

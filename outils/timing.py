@@ -1,6 +1,7 @@
 """Timing mot à mot de la voix off.
 
 Usage : python3 -I outils/timing.py videos/devsteach-1a/voix.wav scripts/devsteach/1a.md videos/devsteach-1a/mots.json
+        python3 -I outils/timing.py videos/cours-01/voix.mp3 "scripts/cours-classe.md::cours#1" videos/cours-01/mots.json
 1. transcrit la voix avec faster-whisper (mots horodatés) -> <dossier>/whisper.json (cache)
 2. aligne les mots du script (sans les balises [..]) sur ceux de whisper
 3. écrit mots.json : [{"w": mot du script, "s": début, "e": fin, "p": n° de phrase}]
@@ -21,9 +22,17 @@ if not os.path.exists(cache):
     json.dump(ws, open(cache, "w"), ensure_ascii=False, indent=0)
 ws = json.load(open(cache))
 
+# script.md ou script.md::cours#N (une section « ### cours#N — … » d'un fichier qui en contient plusieurs)
+section = None
+if "::" in script:
+    script, section = script.split("::", 1)
 txt = open(script, encoding="utf-8").read()
-m_ = re.search(r"## Voix off\s*```(.*?)```", txt, re.S) or re.search(r"```(.*?)```", txt, re.S)  # sinon : 1er bloc de code
-bloc = m_.group(1)
+if section:
+    txt = re.search(r"^### " + re.escape(section) + r"\b.*?(?=^### |\Z)", txt, re.S | re.M).group(0)
+    bloc = re.search(r"\*\*Voix off\*\*\s*(.*?)(?=\n\*\*|\Z)", txt, re.S).group(1)
+else:
+    m_ = re.search(r"## Voix off\s*```(.*?)```", txt, re.S) or re.search(r"```(.*?)```", txt, re.S)  # sinon : 1er bloc de code
+    bloc = m_.group(1)
 bloc = re.sub(r"\[[^\]]*\]", " ", bloc)
 toks, phr = [], []
 p = 0

@@ -1,7 +1,7 @@
 import React from 'react';
 import {Easing, useCurrentFrame} from 'remotion';
-import {LARGEUR_CAR, TexteCraie} from '../TexteCraie';
-import {cles} from '../timing';
+import {LARGEUR_CAR, TexteCraie} from './TexteCraie';
+import {cles} from './anim3d';
 
 /* Dessin à la craie qui se trace progressivement (coordonnées locales du tableau, z = 0). */
 
