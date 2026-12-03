@@ -19,7 +19,7 @@ import {Finance14, DUREE_F14} from './videos/Finance14';
 import {Finance15, DUREE_F15} from './videos/Finance15';
 import {FinanceChristmas01, DUREE_FC01} from './videos/FinanceChristmas01';
 import {FinanceChristmas02, DUREE_FC02} from './videos/FinanceChristmas02';
-import {Serie500Episode01, DUREE_S500_01} from './serie-500/Episode01';
+import {Finance500Ep01, DUREE_F500_01} from './serie-500/Finance500Ep01';
 import {Serie500Episode02, DUREE_S500_02} from './serie-500/Episode02';
 import {ClasseTest3D, DUREE_CLASSE_TEST} from './test-classe-3d/ClasseTest3D';
 
@@ -44,7 +44,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="financechristmas-01" component={FinanceChristmas01} durationInFrames={Math.round(DUREE_FC01 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="financechristmas-02" component={FinanceChristmas02} durationInFrames={Math.round(DUREE_FC02 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="ClasseTest3D" component={ClasseTest3D} durationInFrames={DUREE_CLASSE_TEST * FPS} fps={FPS} width={W} height={H} />
-    <Composition id="serie500-01" component={Serie500Episode01} durationInFrames={Math.round(DUREE_S500_01 * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="finance500-01" component={Finance500Ep01} durationInFrames={Math.round(DUREE_F500_01 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="serie500-02" component={Serie500Episode02} durationInFrames={Math.round(DUREE_S500_02 * FPS)} fps={FPS} width={W} height={H} />
   </>
 );

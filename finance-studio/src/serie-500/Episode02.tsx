@@ -232,7 +232,7 @@ const PLANS = [Plan1, Plan2, Plan3, Plan4, Plan5, Plan6, Plan7, Plan8];
 
 export const Serie500Episode02: React.FC = () => (
   <Episode
-    voix="voix/serie500-02.mp3"
+    voix="voix/finance500-02.mp3"
     mots={MOTS}
     phrases={PHRASES}
     hook={HOOK}
