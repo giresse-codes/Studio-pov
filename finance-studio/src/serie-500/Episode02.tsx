@@ -24,6 +24,7 @@ const HOOK: Array<Array<[string, string?]>> = [
 
 const PHRASES: Phrase[] = [
   {debut: 13},
+  {debut: 19},
   {debut: 24, couleurs: {33: S.or, 34: S.or, 35: S.or}},
   {debut: 36, couleurs: {41: S.rouge}},
   {debut: 44, couleurs: {47: S.rouge}},
@@ -191,7 +192,7 @@ const Plan5: React.FC<{t: number}> = ({t}) => {
           <Telephone key={i} position={[-0.95 + i * 0.95, 1.25 + leve * 0.3, leve * 0.6]} echelle={0.6 * a * (i === 2 ? 1 : 1 - choix * 0.15)} ecran={ecranForfait(n, prix, c)} />
         );
       })}
-      {choix > 0.01 ? <Etiquette position={[0.95, 0.2, 0.9]} texte="SANS ENGAGEMENT" couleur={S.vert} echelle={0.62 * choix} /> : null}
+      {choix > 0.01 ? <Etiquette position={[0.5, 0.2, 0.7]} texte="SANS ENGAGEMENT" couleur={S.vert} echelle={0.62 * choix} /> : null}
     </>
   );
 };
