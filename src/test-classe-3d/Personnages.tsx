@@ -7,7 +7,7 @@ import {cles, rebond, T} from './timing';
 
 type V3 = [number, number, number];
 
-const Yeux: React.FC<{y: number; z: number; ecart?: number; r?: number}> = ({y, z, ecart = 0.09, r = 0.035}) => (
+export const Yeux: React.FC<{y: number; z: number; ecart?: number; r?: number}> = ({y, z, ecart = 0.09, r = 0.035}) => (
   <group>
     {[-1, 1].map((c) => (
       <mesh key={c} position={[c * ecart, y, z]}>
@@ -33,7 +33,18 @@ const Bras: React.FC<{p: V3; rx: number; rz?: number; c: string; long?: number; 
 );
 
 /** Le prof, debout à côté du tableau : il bouge la tête et montre le tableau du bras */
-export const Prof: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
+/** Pose du prof calculée par la scène (sinon : animation par défaut du test 15 s) */
+export type PoseProf = {
+  corpsY?: number; // rotation du corps (s'ajoute à ry) : ±π = se retourner
+  teteY?: number;
+  teteX?: number;
+  brasZ?: number; // écartement du bras gauche (côté tableau)
+  brasX?: number; // bras gauche vers l'avant (pointer la caméra / la classe)
+  clin?: number; // 0..1 : clin d'œil
+  sourire?: number; // 0..1
+};
+
+export const Prof: React.FC<{p: V3; ry?: number; pose?: PoseProf}> = ({p, ry = 0, pose}) => {
   const f = useCurrentFrame();
   // la tête : léger hochement + regard qui va du tableau aux élèves, puis vers l'élève qui lève la main
   // rotation y négative = vers le tableau (à sa gauche), proche de 0 = vers les élèves
@@ -54,10 +65,16 @@ export const Prof: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
     [T.resultat + 20, 1.0],
     [T.dezoomDebut, 0.3],
   ]);
-  const brasZ = 0.35 + ampl * (0.9 + Math.sin(f * 0.1) * 0.15);
+  const brasZDefaut = 0.35 + ampl * (0.9 + Math.sin(f * 0.1) * 0.15);
   const souffle = Math.sin(f * 0.07) * 0.015;
+  const tY = pose?.teteY ?? teteY;
+  const tX = pose?.teteX ?? teteX;
+  const brasZ = pose?.brasZ ?? brasZDefaut;
+  const brasX = pose?.brasX ?? -0.25;
+  const clin = pose?.clin ?? 0;
+  const sourire = pose?.sourire ?? 0;
   return (
-    <group position={p} rotation={[0, ry, 0]}>
+    <group position={p} rotation={[0, ry + (pose?.corpsY ?? 0), 0]}>
       {/* jambes */}
       {[-0.13, 0.13].map((x) => (
         <mesh key={x} position={[x, 0.42, 0]} castShadow>
@@ -82,7 +99,7 @@ export const Prof: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
         <Mat c="#f4f1de" />
       </mesh>
       {/* tête */}
-      <group position={[0, 1.95, 0]} rotation={[teteX, teteY, 0]}>
+      <group position={[0, 1.95, 0]} rotation={[tX, tY, 0]}>
         <mesh castShadow>
           <sphereGeometry args={[0.27, 10, 8]} />
           <Mat c="#f2c9a0" />
@@ -91,7 +108,13 @@ export const Prof: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
           <sphereGeometry args={[0.27, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.2]} />
           <Mat c="#6b4a3a" />
         </mesh>
-        <Yeux y={0.02} z={0.245} />
+        {/* yeux (l'œil droit peut faire un clin d'œil) */}
+        {[-1, 1].map((c) => (
+          <mesh key={`oeil${c}`} position={[c * 0.09, 0.02, 0.245]} scale={[1, c === 1 ? Math.max(0.12, 1 - clin) : 1, 1]}>
+            <sphereGeometry args={[0.035, 6, 5]} />
+            <Mat c="#2b2b2b" />
+          </mesh>
+        ))}
         {/* lunettes */}
         {[-1, 1].map((c) => (
           <mesh key={c} position={[c * 0.09, 0.02, 0.26]} rotation={[Math.PI / 2, 0, 0]}>
@@ -99,36 +122,49 @@ export const Prof: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
             <Mat c="#3d3d3d" />
           </mesh>
         ))}
-        <mesh position={[0, -0.1, 0.25]}>
+        {/* bouche : trait droit, ou petit sourire (deux coins relevés) */}
+        <mesh position={[0, -0.1, 0.25]} scale={[1 + sourire * 0.3, 1, 1]}>
           <boxGeometry args={[0.1, 0.02, 0.02]} />
           <Mat c="#a05a4a" />
         </mesh>
+        {[-1, 1].map((c) => (
+          <mesh key={`coin${c}`} position={[c * 0.065, -0.09, 0.245]} rotation={[0, 0, c * 0.7]} scale={[sourire, sourire, 1]}>
+            <boxGeometry args={[0.05, 0.018, 0.018]} />
+            <Mat c="#a05a4a" />
+          </mesh>
+        ))}
       </group>
       {/* bras */}
       {/* bras gauche (côté tableau) : il montre le tableau ; bras droit au repos */}
-      <Bras p={[-0.36, 1.55, 0]} rx={-0.25} rz={-brasZ} c="#e07a5f" mainRz={Math.sin(f * 0.2) * 0.3} />
+      <Bras p={[-0.36, 1.55, 0]} rx={brasX} rz={-brasZ} c="#e07a5f" mainRz={Math.sin(f * 0.2) * 0.3} />
       <Bras p={[0.36, 1.55, 0]} rx={0.05} rz={0.12} c="#e07a5f" />
     </group>
   );
 };
 
 /** Un élève assis sur sa chaise, vu de dos / trois-quarts. leveMain : frame où il lève la main */
-export const Eleve: React.FC<{p: V3; ry?: number; couleur: string; cheveux: string; leveMain?: number; tourneTete?: number}> = ({
+export const Eleve: React.FC<{p: V3; ry?: number; couleur: string; cheveux: string; leveMain?: number; baisseMain?: number; tourneTete?: number; tourneTeteFin?: number}> = ({
   p,
   ry = 0,
   couleur,
   cheveux,
   leveMain,
+  baisseMain,
   tourneTete,
+  tourneTeteFin,
 }) => {
   const f = useCurrentFrame();
-  const leve = leveMain !== undefined ? rebond(f, leveMain, 9) : 0;
+  const leve = leveMain !== undefined ? Math.max(0, rebond(f, leveMain, 9) - (baisseMain !== undefined ? rebond(f, baisseMain, 14) : 0)) : 0;
+  const mainEnHaut = leveMain !== undefined && f > leveMain + 12 && (baisseMain === undefined || f < baisseMain);
   // bras droit : posé sur la table (vers l'avant, +1.3) → levé bien haut (π), petite main qui s'agite
   const rxDroit = 1.3 + (Math.PI - 0.15 - 1.3) * leve;
-  const agite = leveMain !== undefined && f > leveMain + 12 ? Math.sin((f - leveMain) * 0.6) * 0.18 : 0;
+  const agite = mainEnHaut && leveMain !== undefined ? Math.sin((f - leveMain) * 0.6) * 0.18 : 0;
   // impatience : petits sautillements sur la chaise
-  const hop = leveMain !== undefined && f > leveMain + 10 ? Math.abs(Math.sin((f - leveMain) * 0.35)) * 0.05 : 0;
-  const teteY = tourneTete !== undefined ? cles(f, [[tourneTete, 0], [tourneTete + 12, 0.7]]) : Math.sin(f * 0.05 + p[0]) * 0.08;
+  const hop = mainEnHaut && leveMain !== undefined ? Math.abs(Math.sin((f - leveMain) * 0.35)) * 0.05 : 0;
+  const teteY =
+    tourneTete !== undefined
+      ? cles(f, tourneTeteFin !== undefined ? [[tourneTete, 0], [tourneTete + 12, 0.7], [tourneTeteFin, 0.7], [tourneTeteFin + 12, 0]] : [[tourneTete, 0], [tourneTete + 12, 0.7]])
+      : Math.sin(f * 0.05 + p[0]) * 0.08;
   const ecrit = Math.sin(f * 0.25 + p[0] * 3) * 0.04;
   return (
     <group position={p} rotation={[0, ry, 0]}>
