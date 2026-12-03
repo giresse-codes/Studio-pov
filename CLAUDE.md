@@ -2,7 +2,7 @@
 
 ## ⚠️ Branche studio-finance : chaîne Finance (À LIRE EN PREMIER)
 
-Sur cette branche, il y a une 4e chaîne, **Finance**, avec son PROPRE style. Pour les commandes `#finance N`, applique UNIQUEMENT les règles de cette section. Ignore tout le reste du fichier : pas de vue subjective, pas de 3D, pas de Max ni de Bobo, pas d'écran « TU FERAIS QUOI ? », pas de partie 1/partie 2. Les règles POV plus bas ne concernent que `#devsteach`, `#astuce` et `#survie`.
+Sur cette branche, il y a une 4e chaîne, **Finance**, avec son PROPRE style. Pour les commandes `#finance N`, `#financechristmas N` et `#finance500 N`, applique UNIQUEMENT les règles de cette section. Ignore tout le reste du fichier : pas de vue subjective, pas de 3D (sauf la série `#finance500`, voir plus bas), pas de Max ni de Bobo, pas d'écran « TU FERAIS QUOI ? », pas de partie 1/partie 2. Les règles POV plus bas ne concernent que `#devsteach`, `#astuce` et `#survie`.
 
 ### Concept
 
@@ -83,6 +83,25 @@ Une version précédente a été rejetée parce qu'elle était trop colorée, tr
   - badge `JOUR N/31` en haut à droite.
 - **Exception au texte mot à mot** : la ligne « Hook » de chaque script s'affiche EN ENTIER dès la première demi-seconde, puis le texte de la voix reprend mot à mot. Le tout premier plan montre déjà un objet en mouvement, jamais une scène vide.
 - Avant la première vidéo de l'édition, lis la section « Règles du hook » de `finance/christmas.md`. Ajoute à `IconeNeon` les icônes qui manquent : sapin, guirlande, étoile, bonnet de Père Noël, flocon, calendrier de l'Avent, ruban de cadeau.
+
+### Série « Les 500 € qui manquent » : commande `#finance500 N` (ou `finance500#N`)
+
+Nouvelle série Finance de 20 épisodes (décembre 2026). Les scripts sont dans `finance/serie-500.md`, sous les titres `### finance500#N — titre`. `NN` = N sur 2 chiffres. Les 45 anciens scripts `#finance N` sont mis de côté : ne les produis plus sauf demande explicite. L'édition Christmas continue normalement.
+
+- Mêmes étapes que `#finance N`. Chemins : voix dans `videos/finance500-NN/voix.wav` (ou `.mp3`), rendu dans `out/finance500-NN.mp4`, légende dans `videos/finance500-NN/legende.txt`.
+- **Exception à « pas de 3D » : cette série est en 3D.** On garde l'ambiance « scène sombre néon » (fond presque noir, halo bleu nuit, vignette, sol brillant à 78 % de la hauteur avec reflets, grain, couleurs rares avec le même code couleur), mais les objets et le bonhomme sont en 3D low-poly avec `@remotion/three` (ThreeCanvas, @react-three/fiber, @react-three/drei), dans `finance-studio/src/serie-500/` :
+  - objets en 3D simple, matériaux sombres avec arêtes et contours lumineux (matériau émissif, léger bloom), pas de couleurs pleines vives ;
+  - sol réfléchissant (MeshReflectorMaterial ou équivalent), reflets discrets ;
+  - caméra lente : léger travelling, rotation douce autour de l'objet, zoom doux entre les idées. Jamais de mouvement brusque ;
+  - le texte reste en 2D par-dessus la scène 3D, exactement comme dans le style Finance (monospace grasse en majuscules, en haut, mot à mot) ;
+  - toutes les animations pilotées par `useCurrentFrame()` + `interpolate`/`spring`, pour un rendu déterministe.
+- **Éléments fixes de la série** :
+  - compteur 3D lumineux `TOTAL RETROUVÉ : X € / 500 €` avec barre de progression, en fin d'épisode : il passe de l'ancien total au nouveau (valeurs dans le script), chiffres qui défilent ;
+  - badge `+X €` vert quand la fuite est trouvée ;
+  - petit badge `FUITE N/20` en haut à droite, en police monospace.
+- **Hook** : même exception que l'édition Christmas, lis la section « Règles du hook » de `finance/serie-500.md`. Le hook s'affiche en entier dès la première demi-seconde et un objet 3D bouge dès la première seconde.
+- **Humour** : les touches d'humour des prompts (grenouille dans la casserole, camion pour une baguette…) restent discrètes et élégantes, en néon, mouvements lents. Pas de gag cartoon ni d'effet « boing ».
+- **Premier épisode** : avant `#finance500 1`, crée les composants 3D réutilisables (`Scene3D`, `Compteur500`, `BadgeGain`, `Bonhomme3D`) et rends un test de 10 s `out/test-serie-500.mp4` pour valider le style. Montre-le-moi avant de continuer.
 
 ---
 
