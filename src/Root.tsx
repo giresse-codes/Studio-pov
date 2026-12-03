@@ -10,6 +10,8 @@ import {Astuce1b, DUREE_ASTUCE_1B} from './episodes/astuce-1b';
 import {Survie1a, DUREE_SURVIE_1A} from './episodes/survie-1a';
 import {Survie1b, DUREE_SURVIE_1B} from './episodes/survie-1b';
 import {DevsTeach2a, DUREE_DEVSTEACH_2A} from './episodes/devsteach-2a';
+import {ClasseTest3D} from './test-classe-3d/ClasseTest3D';
+import {DUREE as DUREE_CLASSE_3D} from './test-classe-3d/timing';
 
 export const Root: React.FC = () => (
   <>
@@ -21,5 +23,6 @@ export const Root: React.FC = () => (
     <Composition id="survie-1a" component={Survie1a} durationInFrames={DUREE_SURVIE_1A} fps={FPS} width={W} height={H} />
     <Composition id="survie-1b" component={Survie1b} durationInFrames={DUREE_SURVIE_1B} fps={FPS} width={W} height={H} />
     <Composition id="devsteach-2a" component={DevsTeach2a} durationInFrames={DUREE_DEVSTEACH_2A} fps={FPS} width={W} height={H} />
+    <Composition id="ClasseTest3D" component={ClasseTest3D} durationInFrames={DUREE_CLASSE_3D} fps={FPS} width={W} height={H} />
   </>
 );

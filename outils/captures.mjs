@@ -12,6 +12,6 @@ const composition = await selectComposition({serveUrl, id});
 for (const sec of secs) {
   const frame = Math.min(composition.durationInFrames - 1, Math.round(Number(sec) * composition.fps));
   const output = path.join(dir, `${id}-${String(sec).replace('.', '_')}.png`);
-  await renderStill({serveUrl, composition, frame, output, scale: 0.5});
+  await renderStill({serveUrl, composition, frame, output, scale: 0.5, onBrowserLog: process.env.LOGS ? (l) => console.log('[navigateur]', l.type, l.text) : undefined, chromiumOptions: process.env.GL ? {gl: process.env.GL} : undefined});
   console.log(output);
 }
