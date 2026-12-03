@@ -1,5 +1,44 @@
 # Studio — règles du studio
 
+## ⚠️ DevsTeach : nouvelle série « Cours en classe » (À LIRE EN PREMIER)
+
+DevsTeach change de format. La commande `#cours N` (ou `cours#N`) produit la leçon N de la série « Cours en classe ». Pour cette commande, applique UNIQUEMENT les règles de cette section : pas de vue subjective avec les mains, pas de Max, pas de SMS, pas de bandeau contexte, pas d'écran « TU FERAIS QUOI ? », pas de partie a / partie b. Les anciens scripts `scripts/devsteach/` sont mis de côté : ne les produis plus sauf demande explicite. Les règles plus bas ne concernent plus que `#astuce` et `#survie`.
+
+### Concept
+
+Une vraie salle de classe en 3D. Le spectateur est assis au fond de la classe et suit le cours comme un élève. Une seule voix off, celle du prof. Deux élèves récurrents, Léo (curieux, lève la main) et Inès (maligne), réagissent sans parler : leurs questions sont rapportées par la voix et affichées dans une petite bulle. Les 20 scripts sont dans `scripts/cours-classe.md`, sous les titres `### cours#N — titre` (hook, voix off, contenu du tableau, prompt de scène, légende et hashtags). Lis aussi la section « Règles du hook » de ce fichier avant la première vidéo.
+
+### Style (validé par le test `ClasseTest3D`)
+
+- **Base** : reprends et améliore les composants du test validé dans `src/test-classe-3d/` (salle, personnages, tableau, texte à la craie, caméra). Range les versions réutilisables dans `src/cours/` et ajoute une composition `Cours` pilotée par un fichier de données par leçon.
+- **Moteur** : Remotion + `@remotion/three` (@react-three/fiber, @react-three/drei), 3D low-poly, formes simples, couleurs douces et chaleureuses, lumière ambiante + directionnelle avec ombres légères. Format 1080x1920, 30 fps, MP4 H.264. La durée suit la voix.
+- **Décor** : salle de classe (sol, mur du fond, fenêtre lumineuse, grand tableau noir central, bureau du prof, tables des élèves). Toujours le même décor, pour qu'on reconnaisse la chaîne.
+- **Personnages** : le prof (narrateur) à côté du tableau, qui écrit, pointe, se retourne vers la classe ; Léo et Inès au premier plan, vus de trois-quarts. Petits mouvements idle lents.
+- **Le tableau est le cœur de la vidéo** : le code et les schémas de la section « Tableau » du script s'écrivent à la craie, ligne par ligne, **au moment où la voix les explique**. Police monospace lisible sur mobile. Mots-clés entourés ou soulignés à la craie de couleur. Quand le script parle du résultat, une petite fenêtre de navigateur dessinée sur le tableau, à droite du code, montre le rendu.
+- **Caméra** : plan large au début, puis zoom doux vers le tableau dès que le code arrive ; le tableau doit remplir l'écran pendant les explications pour que le code soit lisible ; petits plans sur Léo ou Inès quand la voix parle d'eux ; dézoom à la fin. Mouvements lents, jamais brusques.
+- **Texte à l'écran** :
+  - hook affiché EN ENTIER en haut dès la première demi-seconde (ligne « Hook » du script), puis il s'efface ;
+  - sous-titres mot à mot synchronisés à la voix, dans le tiers inférieur, police grasse blanche avec une ombre douce (pas de gros contour noir), mots-clés en jaune ;
+  - petit badge `LEÇON N/20` en haut à droite ;
+  - bulles des élèves : petite bulle blanche au-dessus de leur tête, texte court tiré du prompt ;
+  - fin : le titre de la leçon suivante, tel qu'écrit dans le prompt de scène.
+  - Ne JAMAIS afficher les balises entre crochets de la voix off (`[complice]`, `[rire]`…).
+- **Humour** : léger et visuel uniquement (main levée, petit sourire, élève qui clique douze fois, craie qui barre une erreur). **Pas de cris, pas de bruitages agressifs, pas d'agitation** : le cours doit rester clair et calme. Le contenu passe avant les gags.
+- **Son** : ambiance de classe très discrète (craie, légers bruits de chaise) à 10-15 %, petit son de craie quand le code s'écrit, musique douce à 8-10 % avec ducking. Réutilise `sons/` ; s'il manque un son, ajoute-le à `sons/LISTE.md` et dis-le-moi.
+
+### Commande `#cours N`
+
+`NN` = N sur 2 chiffres.
+
+1. Lis le `### cours#N` dans `scripts/cours-classe.md`.
+2. Récupère la voix dans `videos/cours-NN/voix.wav` (ou `.mp3`). Si elle est absente, arrête-toi et dis-le-moi.
+3. Calcule le timing mot à mot de la voix (whisper si disponible, sinon alignement avec le texte du script, sans les balises entre crochets).
+4. Découpe en scènes en suivant le prompt de scène ; synchronise l'écriture du tableau sur la voix.
+5. Rends `out/cours-NN.mp4` et écris `videos/cours-NN/legende.txt` : hook (1 ligne), légende prête à publier et hashtags du script.
+6. Vérifie le rendu avec une planche de captures : code lisible sur téléphone, tableau qui remplit l'écran pendant les explications, aucune balise affichée, pas d'agitation. Corrige, puis commit et push sur la branche `test-classe-3d`.
+
+---
+
 Tu es le studio vidéo de mes 3 chaînes TikTok / YouTube Shorts francophones (public : France). Ces règles s'appliquent à CHAQUE vidéo.
 
 ## Les 3 chaînes
