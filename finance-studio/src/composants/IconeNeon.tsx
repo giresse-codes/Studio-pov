@@ -24,9 +24,9 @@ export type NomIcone =
   | 'alerte' | 'bouclier' | 'hopital' | 'basket' | 'imprimante' | 'poisson' | 'tasse' | 'etoile'
   | 'stand' | 'cone' | 'train' | 'donut' | 'sandwich' | 'oeuf' | 'thermos' | 'plaque' | 'gobelet'
   | 'sapin' | 'guirlande' | 'bonnet' | 'flocon' | 'ruban' | 'chocolat' | 'boussole'
-  | 'rouleau' | 'scotch' | 'ciseaux' | 'caisse';
+  | 'rouleau' | 'scotch' | 'ciseaux' | 'caisse' | 'enveloppe' | 'assiette';
 
-const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut', 'flocon', 'boussole', 'ruban', 'bonnet', 'chocolat', 'scotch']);
+const RONDES = new Set<NomIcone>(['piece', 'globe', 'horloge', 'coche', 'croix', 'coeur', 'reseau', 'ballon', 'cadeau', 'tirelire', 'personne', 'camembert', 'cible', 'soleil', 'velo', 'haltere', 'eclair', 'etoile', 'tasse', 'donut', 'flocon', 'boussole', 'ruban', 'bonnet', 'chocolat', 'scotch', 'assiette']);
 
 type Props = {
   nom: NomIcone;
@@ -771,6 +771,21 @@ export const IconeNeon: React.FC<Props> = ({
         <path d="M22 56 L28 26 H72 L78 56" {...t} />
         <rect x={36} y={8} width={28} height={18} rx={3} {...t} />
         <path d="M36 38 H44 M50 38 H58 M36 46 H44 M50 46 H58 M30 74 H70" {...t} strokeOpacity={0.7} />
+      </>
+    ),
+    enveloppe: (
+      <>
+        <rect x={6} y={22} width={88} height={60} rx={6} {...t} {...f} />
+        <path d="M8 26 L50 58 L92 26" {...t} />
+        <path d="M8 80 L38 50 M92 80 L62 50" {...t} strokeOpacity={0.6} />
+      </>
+    ),
+    assiette: (
+      <>
+        <ellipse cx={50} cy={56} rx={34} ry={34} {...t} {...f} />
+        <ellipse cx={50} cy={56} rx={20} ry={20} {...t} strokeOpacity={0.6} />
+        <path d="M2 18 V40 M7 18 V40 M12 18 V40 M2 40 H12 M7 40 V94" {...t} />
+        <path d="M96 18 C88 26 88 44 96 50 V94" {...t} />
       </>
     ),
   };
