@@ -235,6 +235,7 @@ const Monde: React.FC = () => {
   const typed = Math.round(interpolate(t, [w(96) - 0.1, w(99) + 0.3], [0, 10], clamp));
   const formulaire = prog(t, w(100) - 0.3, 0.5);
   const nettoyee = prog(t, w(167), 1.2);
+  const sortieA = 1 - prog(t, w(154) - 0.6, 0.5);
   const archives: Array<{x: number; y: number; z: number; nom: NomIcone}> = [];
   for (let k = 0; k < 6; k++) {
     archives.push({x: -520, y: 0, z: 1500 + k * 420, nom: k % 2 ? 'contrat' : 'carton'});
@@ -268,7 +269,7 @@ const Monde: React.FC = () => {
           <Icone nom="banque" couleur="bleu" />
         </Entre>
       </Couche>
-      <Couche x={470} y={-230} z={760} largeur={90} hauteur={90} reflet={0}>
+      <Couche x={470} y={-230} z={760} largeur={90} hauteur={90} reflet={0} opacity={t > w(33) ? 1 : 0}>
         <IconeNeon nom="croix" couleur="rouge" epaisseur={6} trace={prog(t, w(33), 0.4)} />
       </Couche>
       <Couche x={-60} z={1150} largeur={170} hauteur={200}>
@@ -324,7 +325,7 @@ const Monde: React.FC = () => {
           <Icone nom="enveloppe" />
         </Entre>
       </Couche>
-      <Couche x={XE} y={-40} z={5140} largeur={240} hauteur={240} reflet={0}>
+      <Couche x={XE} y={-40} z={5140} largeur={240} hauteur={240} reflet={0} opacity={t > w(84) ? 1 : 0}>
         <IconeNeon nom="croix" couleur="rouge" epaisseur={6} trace={prog(t, w(84), 0.5)} />
       </Couche>
 
@@ -366,18 +367,18 @@ const Monde: React.FC = () => {
       </Couche>
 
       {/* 7. Le panneau : payant = arnaque */}
-      <Couche x={XA + 260} z={9900} largeur={460} hauteur={420}>
+      <Couche x={XA + 260} z={9900} largeur={460} hauteur={420} opacity={sortieA}>
         <Entre a={w(146)}>
           <Panneau />
         </Entre>
       </Couche>
-      <Couche x={XA - 300} z={9950} largeur={300} hauteur={190}>
+      <Couche x={XA - 300} z={9950} largeur={300} hauteur={190} opacity={sortieA}>
         <Entre a={w(144)}>
           <Icone nom="carteBancaire" couleur="rouge" remplissage={0.06} />
         </Entre>
       </Couche>
-      <Couche x={XA - 200} y={-470} z={9940} largeur={520} hauteur={100} reflet={0}>
-        <Entre a={w(134)}>
+      <Couche x={XA - 200} y={-470} z={9940} largeur={520} hauteur={100} reflet={0} opacity={sortieA}>
+        <Entre a={w(132)}>
           <div style={{border: `4px solid ${C.vert}`, borderRadius: 50, padding: '14px 0', textAlign: 'center', boxShadow: `0 0 18px ${C.vert}66`}}>
             <TexteNeon couleur="vert" taille={44}>
               RECHERCHE GRATUITE
