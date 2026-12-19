@@ -173,7 +173,7 @@ export type MorceauHook = {t: string; c?: string; k?: number; barre?: number};
  * Hook en GRAND (64-72 px, ≥ 80 % de la largeur, entre 10 % et 28 % de la hauteur),
  * affiché en entier dès la frame 0, s'efface à `fin`.
  */
-export const HookGrand: React.FC<{lignes: MorceauHook[][]; fin: number; taille?: number}> = ({lignes, fin, taille = 68}) => {
+export const HookGrand: React.FC<{lignes: MorceauHook[][]; fin: number; taille?: number; interligne?: number}> = ({lignes, fin, taille = 68, interligne = 1.3}) => {
   const t = useCurrentFrame() / useVideoConfig().fps;
   if (t > fin + 0.05) return null;
   const op = interpolate(t, [fin - 0.3, fin], [1, 0], clamp);
@@ -189,7 +189,7 @@ export const HookGrand: React.FC<{lignes: MorceauHook[][]; fin: number; taille?:
         fontWeight: 800,
         fontSize: taille,
         letterSpacing: '0.03em',
-        lineHeight: 1.3,
+        lineHeight: interligne,
         textTransform: 'uppercase',
         textAlign: 'center',
         color: C.texte,
