@@ -10,5 +10,9 @@ for d in ../videos/finance-*/ ../videos/financechristmas-*/ ../videos/finance500
     [ -f "$d/voix.$ext" ] && cp -u "$d/voix.$ext" "public/voix/$n.$ext"
   done
 done
+# New Finance : la voix montée (silences coupés) est celle qu'utilise la vidéo
+for d in ../videos/newfinance-*/; do
+  [ -f "$d/voix-montee.wav" ] && cp -u "$d/voix-montee.wav" "public/voix/$(basename "$d").wav"
+done
 cp -ru ../sons/. public/sons/
 ls -R public | head -40

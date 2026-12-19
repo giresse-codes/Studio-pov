@@ -1,6 +1,7 @@
 """Aligne le texte du script (sans balises) sur le timing mot à mot de whisper.
 Usage : python3 aligner.py <numero> <whisper.json> <sortie.json>
         python3 aligner.py christmas:<numero> <whisper.json> <sortie.json>   (édition Christmas)
+        python3 aligner.py newfinance:<numero> <whisper.json> <sortie.json>   (New Finance)
 Le texte affiché vient du script ; les temps viennent de whisper.
 Les mots non reconnus (nombres écrits en lettres…) reçoivent un temps interpolé."""
 import sys, json, re, unicodedata, difflib
@@ -12,7 +13,10 @@ def norm(s):
 
 num, wpath, out = sys.argv[1], sys.argv[2], sys.argv[3]
 racine = __file__.rsplit('/', 3)[0]
-if num.startswith('christmas:'):
+if num.startswith('newfinance:'):
+    readme = open(racine + '/finance/new-finance.md', encoding='utf-8').read()
+    m = re.search(r'### newfinance#%s —.*?\*\*Voix off[^*]*\*\*(.*?)\n\n' % num.split(':')[1], readme, re.S)
+elif num.startswith('christmas:'):
     readme = open(racine + '/finance/christmas.md', encoding='utf-8').read()
     m = re.search(r'### financechristmas#%s —.*?\*\*Voix off[^*]*\*\*(.*?)\n\n' % num.split(':')[1], readme, re.S)
 else:
