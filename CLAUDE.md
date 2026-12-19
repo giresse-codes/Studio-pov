@@ -1,5 +1,14 @@
 # Studio POV — règles du studio
 
+## 🆕 PHASE ACTUELLE : New Finance, commande `#newfinance N` (ou `newfinance#N`)
+
+Nouvelle phase de la chaîne Finance (déc. 2026) : un plan de 45 vidéos qui repart de zéro. **Toutes les règles, le plan, les voix off, les visuels et les légendes sont dans `finance/new-finance.md` : lis ce fichier en entier avant chaque `#newfinance N` et applique-le.** Ne refais aucune ancienne vidéo (`#finance`, `#financechristmas`, `#finance500`) sauf demande explicite.
+
+- Impairs = format **FACE CAMÉRA** (présentateur `finance/presentateur/presentateur.mp4`, jamais statique, changement visuel toutes les 4 s maximum).
+- Pairs = format **2,5D** (couches de profondeur, caméra en parallaxe lente).
+- Univers commun : celui du style Finance « scène sombre néon » ci-dessous (fond presque noir, halo bleu nuit, texte monospace en majuscules en haut, mot à mot, code couleur). Pour tout le reste, `finance/new-finance.md` a la priorité sur les sections plus bas.
+- Voix : `videos/newfinance-NN/voix.wav` (ou `.mp3`). Rendu : `out/newfinance-NN.mp4`. Légende : `videos/newfinance-NN/legende.txt`.
+
 ## ⚠️ Branche studio-finance : chaîne Finance (À LIRE EN PREMIER)
 
 Sur cette branche, il y a une 4e chaîne, **Finance**, avec son PROPRE style. Pour les commandes `#finance N`, `#financechristmas N` et `#finance500 N`, applique UNIQUEMENT les règles de cette section. Ignore tout le reste du fichier : pas de vue subjective, pas de 3D (sauf la série `#finance500`, voir plus bas), pas de Max ni de Bobo, pas d'écran « TU FERAIS QUOI ? », pas de partie 1/partie 2. Les règles POV plus bas ne concernent que `#devsteach`, `#astuce` et `#survie`.
