@@ -1,4 +1,4 @@
-import {useMemo} from 'react';
+import {useEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {hasard} from '../monde/bruit';
@@ -67,10 +67,14 @@ type Props = {
 	/** 1 = lignes bien visibles, 0 = presque transparentes */ lignes?: number;
 	/** charge 0→1 de chaque croisement */ charge?: (i: number, j: number) => number;
 	mouille?: number;
+	/** cache la dalle d'affichage pour voir la puce sous la grille */ sansAffichage?: boolean;
+	/** pose des lignes : décalage [x, y, z] et échelle ; null = pas encore là */ poseH?: (i: number) => [number, number, number] | null; poseV?: (j: number) => [number, number, number] | null;
+	/** isolant déroulé, 0→1 */ deroule?: number; /** isolant visible même en place */ voileIsolant?: number;
+	/** coupe : ne garde que z < coupe */ coupe?: number;
 	/** force des ombres portées sur le verre */ ombreVerre?: number;
 };
 
-export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allume = 1, eclate = FERME, inclinaisonVerre = 0, sansVerre, sansIsolant, lignes = 1, charge, mouille = 0, ombreVerre = 1}) => {
+export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allume = 1, eclate = FERME, inclinaisonVerre = 0, sansVerre, sansIsolant, lignes = 1, charge, mouille = 0, ombreVerre = 1, sansAffichage, poseH, poseV, deroule = 1, coupe, voileIsolant = 0}) => {
 	const G = useMemo(() => ({
 		cadre: dalle(LARG, LONG, 0.83, RAYON, 0.1, {w: LARG - 0.56, l: LONG - 0.56, r: RAYON - 0.28}),
 		fond: dalle(LARG - 0.4, LONG - 0.4, 0.26, RAYON - 0.2, 0.03),
@@ -103,16 +107,21 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 			tranche: new THREE.MeshStandardMaterial({color: 0x1a1e24, roughness: 0.4, metalness: 0.5}),
 			verre: verre(new THREE.Color(0.05, 0.12, 0.13), 0.05, 0.4),
 			verreBord: verre(new THREE.Color(0.10, 0.36, 0.33), 0.5, 0.85, 0.06),
+			rouleau: new THREE.MeshPhysicalMaterial({color: 0xdfe7ef, roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.9}),
 			film: verre(new THREE.Color(0.55, 0.62, 0.70), 0.22, 0.6, 0.25),
 			lH: new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.86, 0.56, 0.25), metalness: 0.75, roughness: 0.24, clearcoat: 0.6, transparent: true}),
 			lV: new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.66, 0.84, 0.95), metalness: 0.75, roughness: 0.24, clearcoat: 0.6, transparent: true}),
 		};
 	}, []);
 
-	const tex = useMemo(() => dessinerEcran(ecran, avancee), [ecran, Math.round(avancee * 30)]);
+	const tex = useMemo(() => dessinerEcran(ecran, avancee), [ecran, Math.round(avancee * 60)]);
+	useEffect(() => () => tex.dispose(), [tex]);
+	const plans = useMemo(() => (coupe === undefined ? null : [new THREE.Plane(new THREE.Vector3(0, 0, -1), coupe)]), [coupe]);
+	Object.values(M).forEach((m) => { m.clippingPlanes = plans; m.clipShadows = false; });
+	const entrailles = eclate.affichage > 0.02 || sansAffichage || coupe !== undefined;
 	M.dalleEcran.emissiveMap = tex;
 	M.dalleEcran.emissiveIntensity = 1.35 * allume;
-	M.film.opacity = 0.02 + 0.2 * Math.min(1, eclate.isolant);
+	M.film.opacity = 0.02 + 0.2 * Math.min(1, Math.max(eclate.isolant, voileIsolant));
 	M.dalleEcran.needsUpdate = true;
 	const visH = 0.05 + 0.95 * lignes;
 	M.lH.opacity = M.lV.opacity = visH;
@@ -135,7 +144,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 		const o = new THREE.Object3D(), c = new THREE.Color();
 		for (let i = 0; i < NH; i++) for (let j = 0; j < NV; j++) {
 			const n = i * NV + j, k = charge(i, j);
-			o.position.set(xV(j), Y.lignesH + 0.03, zH(i));
+			o.position.set(xV(j), Y.lignesH + eclate.lignesH + 0.03, zH(i));
 			o.scale.set(0.022, 0.016, 0.022).multiplyScalar(0.0001 + Math.min(1, k * 1.5));
 			o.updateMatrix(); N.perle.setMatrixAt(n, o.matrix);
 			N.perle.setColorAt(n, c.setRGB(0.75, 2.6, 2.9).multiplyScalar(0.2 + k));
@@ -164,7 +173,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 				<mesh key={x} material={M.joint} position={[x, 0.4, LONG / 2 - 0.02]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.07, 0.07, 0.05, 20]} /></mesh>
 			))}
 			{/* entrailles */}
-			{eclate.affichage > 0.02 ? (
+			{entrailles ? (
 				<group position-y={0.28}>
 					<mesh material={M.batterie} position={[-0.75, 0.13, 1.7]} castShadow receiveShadow><primitive object={new RoundedBoxGeometry(3.6, 0.22, 5.6, 4, 0.09)} attach="geometry" /></mesh>
 					<mesh material={M.joint} position={[-0.75, 0.243, -0.75]}><boxGeometry args={[3.3, 0.01, 0.3]} /></mesh>
@@ -188,13 +197,18 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 					{vis.map(([x, z], i) => <mesh key={i} material={M.blindage} position={[x, 0.06, z]} castShadow><cylinderGeometry args={[0.11, 0.11, 0.12, 6]} /></mesh>)}
 				</group>
 			) : null}
-			<mesh geometry={G.affichage} material={[M.dalleEcran, M.tranche]} position-y={Y.affichage + eclate.affichage} castShadow receiveShadow />
+			{sansAffichage ? null : <mesh geometry={G.affichage} material={[M.dalleEcran, M.tranche]} position-y={Y.affichage + eclate.affichage} castShadow receiveShadow />}
 			<group position-y={Y.lignesV + eclate.lignesV}>
-				{new Array(NV).fill(0).map((_, j) => <mesh key={j} geometry={G.ligneV} material={M.lV} position-x={xV(j)} castShadow={lignes > 0.5} renderOrder={2} />)}
+				{new Array(NV).fill(0).map((_, j) => { const p = poseV ? poseV(j) : [0, 0, 0]; return p ? <mesh key={j} geometry={G.ligneV} material={M.lV} position={[xV(j) + p[0], p[1], p[2]]} castShadow={lignes > 0.5} renderOrder={2} /> : null; })}
 			</group>
-			{sansIsolant ? null : <mesh geometry={G.film} material={M.film} position-y={Y.isolant + eclate.isolant} renderOrder={3} />}
+			{sansIsolant || deroule <= 0 ? null : (
+				<group position-y={Y.isolant + eclate.isolant}>
+					<mesh geometry={G.film} material={M.film} scale={[1, 1, deroule]} position-z={-(LONG / 2 - 0.31) * (1 - deroule)} renderOrder={3} />
+					{deroule < 1 ? <mesh material={M.rouleau} position={[0, 0.1 + 0.3 * (1 - deroule), -(LONG / 2 - 0.31) + (LONG - 0.62) * deroule]} rotation-z={Math.PI / 2} castShadow><cylinderGeometry args={[0.1 + 0.3 * (1 - deroule), 0.1 + 0.3 * (1 - deroule), LARG - 0.7, 40]} /></mesh> : null}
+				</group>
+			)}
 			<group position-y={Y.lignesH + eclate.lignesH}>
-				{new Array(NH).fill(0).map((_, i) => <mesh key={i} geometry={G.ligneH} material={M.lH} position-z={zH(i)} castShadow={lignes > 0.5} renderOrder={4} />)}
+				{new Array(NH).fill(0).map((_, i) => { const p = poseH ? poseH(i) : [0, 0, 0]; return p ? <mesh key={i} geometry={G.ligneH} material={M.lH} position={[p[0], p[1], zH(i) + p[2]]} castShadow={lignes > 0.5} renderOrder={4} /> : null; })}
 			</group>
 			{charge ? <><primitive object={N.perle} /><primitive object={N.halo} /></> : null}
 			{sansVerre ? null : (
@@ -202,7 +216,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 					<mesh geometry={G.cache} material={M.cache} position-y={0.004} castShadow receiveShadow />
 					<mesh geometry={G.verre} material={[M.verre, M.verreBord]} position-y={0.018} renderOrder={7} />
 					{/* ombres portées sur le verre */}
-					<mesh geometry={G.ombre} position-y={0.203} receiveShadow renderOrder={8}><shadowMaterial transparent opacity={0.42 * ombreVerre} depthWrite={false} /></mesh>
+					{coupe !== undefined ? null : <mesh geometry={G.ombre} position-y={0.203} receiveShadow renderOrder={8}><shadowMaterial transparent opacity={0.42 * ombreVerre} depthWrite={false} /></mesh>}
 				</group>
 			)}
 		</group>

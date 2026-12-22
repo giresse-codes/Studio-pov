@@ -4,3 +4,5 @@ node_modules/
 out/captures-tmp/
 # Vidéos de référence d'autres créateurs : jamais dans ce dépôt public
 references/
+out/
+public/*.wav

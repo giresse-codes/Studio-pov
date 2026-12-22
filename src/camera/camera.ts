@@ -16,14 +16,18 @@ const melV = (a: Vue, b: Vue, k: number): Vue => ({
 	flou: mel(a.flou ?? 0, b.flou ?? 0, k),
 });
 
-export const vueA = (plans: Plan[], t: number, fin: number): Vue & {mouvement: number} => {
+export const vueA = (plans: Plan[], t: number, fin: number): Vue & {mouvement: number; dir: [number, number]} => {
 	let i = plans.findIndex((p, k) => t >= p.debut && (k === plans.length - 1 || t < plans[k + 1].debut));
 	if (i < 0) i = 0;
 	const dans = (j: number) => melV(plans[j].de, plans[j].a,
 		interpolate(t, [plans[j].debut, plans[j + 1]?.debut ?? fin], [0, 1], {extrapolateLeft: 'clamp'}));
 	const v = dans(i), k = (t - plans[i].debut) / TRANSITION;
-	if (i === 0 || k >= 1) return {...v, mouvement: 0};
-	return {...melV(dans(i - 1), v, doux(k)), mouvement: Math.sin(Math.PI * k)};
+	if (i === 0 || k >= 1) return {...v, mouvement: 0, dir: [0, 0]};
+	const av = dans(i - 1), m = melV(av, v, doux(k)), c = objetCamera(m, 9 / 16);
+	const p = new THREE.Vector3(...v.cible).project(c), l = Math.hypot(p.x, p.y);
+	// sens du flou : celui du mouvement de la caméra à l'écran
+	const d = l > 0.02 ? l : Math.abs(v.pos[0] - av.pos[0]) > 1 ? -1 : 0;
+	return {...m, mouvement: Math.sin(Math.PI * k), dir: d > 0 ? [p.x / l, p.y / l] : d < 0 ? [1, 0] : [0, 0]};
 };
 
 export const objetCamera = (v: Vue, aspect: number) => {

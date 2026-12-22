@@ -59,10 +59,31 @@ const icone = (x: C, i: number, cx: number, cy: number, s = 1) => {
 	x.restore();
 };
 
-export type Ecran = 'verrou' | 'accueil' | 'fou' | 'fond';
-export const dessinerEcran = (e: Ecran, k = 1) => {
+/** Plan de ville inventé pour la scène GPS. */
+const carte = (x: C) => {
+	x.fillStyle = '#e9ecdf'; x.fillRect(0, 0, W, H);
+	x.save(); x.translate(W / 2, H / 2); x.rotate(0.22); x.translate(-W, -H * 0.75);
+	const pate = ['#f4f1e8', '#efe9dc', '#f7f4ec', '#e6eadb'];
+	for (let i = 0; i < 12; i++) for (let j = 0; j < 17; j++) { x.fillStyle = (i * 5 + j * 3) % 11 === 0 ? '#a9d99a' : pate[(i * 7 + j) % 4]; rr(x, i * 178 + 14, j * 184 + 14, 150, 156, 14); x.fill();
+		if ((i * 5 + j * 3) % 11) { x.fillStyle = 'rgba(120,115,100,.16)'; rr(x, i * 178 + 28, j * 184 + 30, 52 + ((i * j) % 3) * 18, 48, 6); x.fill(); rr(x, i * 178 + 34, j * 184 + 98, 106, 52, 6); x.fill(); } }
+	x.strokeStyle = '#ffd36b'; x.lineWidth = 52; x.beginPath(); x.moveTo(5 * 178, -50); x.lineTo(5 * 178, H * 1.6); x.moveTo(-50, 9 * 184); x.lineTo(W * 2.2, 9 * 184); x.stroke();
+	x.strokeStyle = '#7cc3ea'; x.lineWidth = 150; x.beginPath(); x.moveTo(-60, 480); x.bezierCurveTo(700, 700, 1100, 260, 2300, 760); x.stroke();
+	x.restore();
+	x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 30; rr(x, 70, 110, W - 140, 130, 65); x.fill(); x.shadowColor = 'transparent';
+	x.strokeStyle = '#7a848e'; x.lineWidth = 11; x.beginPath(); x.arc(150, 170, 24, 0, 7); x.moveTo(168, 188); x.lineTo(190, 210); x.stroke();
+	x.fillStyle = '#d5dbe1'; rr(x, 230, 158, 420, 32, 16); x.fill();
+};
+export type Ecran = 'verrou' | 'accueil' | 'fou' | 'fond' | 'deverrouille' | 'glisse' | 'carte';
+const toile = (e: Ecran, k = 1) => {
 	const c = document.createElement('canvas'); c.width = W; c.height = H;
 	const x = c.getContext('2d')!;
+	if (e === 'deverrouille') { // l'écran verrouillé file vers le haut et découvre l'accueil
+		x.drawImage(toile('accueil'), 0, 0);
+		const d = k * k * (3 - 2 * k);
+		if (k < 1) { x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.drawImage(toile('verrou'), 0, -H * d); x.restore(); }
+		return c;
+	}
+	if (e === 'carte') { carte(x); return c; }
 	fond(x, e === 'fond');
 	if (e !== 'fond') barre(x);
 	if (e === 'verrou') {
@@ -70,11 +91,12 @@ export const dessinerEcran = (e: Ecran, k = 1) => {
 		x.fillStyle = '#fff'; x.textAlign = 'center';
 		x.font = `330px ${POLICE}`; x.fillText('10:24', W / 2, 660);
 		x.font = `74px ${POLICE}`; x.fillText('LUNDI 12 JUIN', W / 2, 780);
-		x.lineWidth = 20; x.strokeStyle = '#fff'; x.beginPath(); x.arc(W / 2, 1400, 62, Math.PI, 0); x.lineTo(W / 2 + 62, 1450); x.moveTo(W / 2 - 62, 1400); x.lineTo(W / 2 - 62, 1450); x.stroke();
-		rr(x, W / 2 - 100, 1440, 200, 160, 34); x.fill();
-		x.fillStyle = '#7a3a80'; x.beginPath(); x.arc(W / 2, 1508, 20, 0, 7); x.fill(); x.fillRect(W / 2 - 8, 1508, 16, 48);
+		x.lineWidth = 20; x.strokeStyle = '#fff'; x.beginPath(); x.arc(W / 2, 1040, 62, Math.PI, 0); x.lineTo(W / 2 + 62, 1090); x.moveTo(W / 2 - 62, 1040); x.lineTo(W / 2 - 62, 1090); x.stroke();
+		rr(x, W / 2 - 100, 1080, 200, 160, 34); x.fill();
+		x.fillStyle = '#7a3a80'; x.beginPath(); x.arc(W / 2, 1148, 20, 0, 7); x.fill(); x.fillRect(W / 2 - 8, 1148, 16, 48);
 	} else if (e !== 'fond') {
-		for (let l = 0; l < 6; l++) for (let j = 0; j < 4; j++) icone(x, l * 4 + j, 152 + j * 240, 300 + l * 236);
+		const dec = e === 'glisse' ? k : 0; // pages qui défilent sous la saucisse
+		[-1, 0, 1].forEach((pg) => { for (let l = 0; l < 6; l++) for (let j = 0; j < 4; j++) { const px = 152 + j * 240 + (pg - dec) * W; if (px > -90 && px < W + 90) icone(x, l * 4 + j + (pg + 1) * 7 + 9, px, 300 + l * 236); } });
 		x.fillStyle = 'rgba(255,255,255,.28)'; rr(x, 44, 1730, W - 88, 236, 70); x.fill();
 		[2, 9, 5, 15].forEach((g, j) => icone(x, g, 152 + j * 240, 1848));
 	}
@@ -95,7 +117,10 @@ export const dessinerEcran = (e: Ecran, k = 1) => {
 		f(70, 210, 620, 700, '#e0245e', 3, o(0.0)); f(360, 640, 610, 640, '#0b9a68', 1, o(0.2));
 		f(90, 1080, 640, 720, '#2462e8', 2, o(0.4)); f(430, 1330, 540, 520, '#f2a900', 7, o(0.6)); f(500, 150, 460, 430, '#6a3be0', 4, o(0.8));
 	}
-	const t = new THREE.CanvasTexture(c);
+	return c;
+};
+export const dessinerEcran = (e: Ecran, k = 1) => {
+	const t = new THREE.CanvasTexture(toile(e, k));
 	t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.generateMipmaps = true;
 	return t;
 };

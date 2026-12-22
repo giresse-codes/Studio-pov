@@ -3,6 +3,7 @@ import {cancelRender, continueRender, delayRender, staticFile} from 'remotion';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {POLICE} from '../ui/SousTitres';
+import {ouvrirMain} from '../objets/Mains';
 import type {Matiere, TexLieux} from './Lieu';
 
 /** Charge police, décors, matières et objets avant la première image. */
@@ -30,11 +31,12 @@ export const useLieux = () => {
 			const objet = (n: string) => G.loadAsync(staticFile(`objets/${n}/${n}.gltf`));
 			const police = new FontFace(POLICE, `url(${staticFile('polices/BarlowCondensed-ExtraBold.ttf')})`);
 			(document.fonts as unknown as Set<FontFace>).add(await police.load());
-			const [salon, place, bois, planches, livres, plante] = await Promise.all([
-				decor('salon'), decor('place'), matiere('bureau'), matiere('terrasse'),
+			const bin = async (f: string) => ouvrirMain(await (await fetch(staticFile(`objets/${f}.bin`))).arrayBuffer());
+			const [salon, place, parc, main, gant, bois, planches, livres, plante] = await Promise.all([
+				decor('salon'), decor('place'), decor('parc'), bin('main'), bin('gant'), matiere('bureau'), matiere('terrasse'),
 				objet('book_encyclopedia_set_01'), objet('potted_plant_04'),
 			]);
-			setR({salon, place, bois, planches, livres, plante});
+			setR({salon, place, parc, main, gant, bois, planches, livres, plante});
 			continueRender(h);
 		})().catch(cancelRender);
 	}, []);

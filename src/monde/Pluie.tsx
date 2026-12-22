@@ -41,8 +41,8 @@ export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; s
 		return new Array(E).fill(0).map(() => ({x: al() - 0.5, z: al() - 0.5, p: al(), d: 0.38 + al() * 0.25, s: 0.6 + al() * 0.8, g: al() * 6}));
 	}, []);
 	const {anneaux, gouttes} = useMemo(() => {
-		const anneaux = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.035, 5, 30).rotateX(Math.PI / 2),
-			new THREE.MeshStandardMaterial({color: 0xdfeaf0, roughness: 0.08, transparent: true, opacity: 0.6, envMapIntensity: 1.5}), E);
+		const anneaux = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.028, 5, 36).rotateX(Math.PI / 2),
+			new THREE.MeshStandardMaterial({color: 0xdfeaf0, roughness: 0.08, transparent: true, opacity: 0.32, envMapIntensity: 1.3}), E);
 		const gouttes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12),
 			new THREE.MeshStandardMaterial({color: 0xe8f1f5, roughness: 0.05, transparent: true, opacity: 0.85, envMapIntensity: 1.6}), E * 7);
 		anneaux.frustumCulled = gouttes.frustumCulled = false;

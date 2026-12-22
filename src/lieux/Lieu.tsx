@@ -2,14 +2,15 @@ import {useThree} from '@react-three/fiber';
 import {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {NeigeTable} from './Exterieurs';
 import type {GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** Échelle : 80 unités = 1 m (le téléphone fait 12 unités = 15 cm). */
 export const ECH = 80;
-export type NomLieu = 'bureau' | 'terrasse';
+export type NomLieu = 'bureau' | 'terrasse' | 'hiver';
 export type Matiere = {diff: THREE.Texture; relief: THREE.Texture; rug: THREE.Texture};
 export type TexLieux = {
-	salon: THREE.Texture; place: THREE.Texture; bois: Matiere; planches: Matiere;
+	salon: THREE.Texture; place: THREE.Texture; parc: THREE.Texture; main: THREE.BufferGeometry; gant: THREE.BufferGeometry; bois: Matiere; planches: Matiere;
 	livres: GLTF; plante: GLTF;
 };
 
@@ -139,11 +140,18 @@ export const Lieu: React.FC<{nom: NomLieu; tex: TexLieux; mouille?: number}> = (
 			<Livres g={tex.livres} position={[-32, 0, -23]} tour={0.5} />
 			<Objet g={tex.plante} position={[-8.5, 0, -33]} tour={1} />
 		</>
+	) : nom === 'hiver' ? (
+		<>
+			<Fond tex={tex.parc} rot={0.09} gain={1.15} sol={new THREE.Color(0.42, 0.46, 0.52)} ambiance={0.95} />
+			<Soleil dir={DIR_TERRASSE} force={1.9} doux={7} couleur={[1, 0.96, 0.9]} />
+			<Plateau m={tex.planches} L={96} P={62} z={-8} taille={62} teinte={new THREE.Color(1.5, 1.4, 1.3)} tour />
+			<NeigeTable />
+		</>
 	) : (
 		<>
 			<Fond tex={tex.place} rot={0.12} gain={1.9} sol={new THREE.Color(0.10, 0.09, 0.08)} ambiance={0.95} />
 			<Soleil dir={DIR_TERRASSE} force={1.0} doux={9} couleur={[0.93, 0.97, 1]} />
-			<Plateau m={tex.planches} L={96} P={62} z={-8} taille={62} mouille={mouille} teinte={new THREE.Color(1.75, 1.72, 1.6)} tour />
+			<Plateau m={tex.planches} L={96} P={62} z={-8} taille={62} mouille={mouille} teinte={new THREE.Color(2.1, 1.85, 1.55)} tour />
 			<Tasse position={[-11.5, 0, -9.5]} tour={2.4} />
 		</>
 	);

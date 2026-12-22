@@ -7,3 +7,7 @@
 - `decors/salon.jpg` : Poly Haven, `lythwood_room` (CC0) ; `decors/place.jpg` : `schadowplatz` (CC0)
 - `matieres/bureau_*` : Poly Haven, `oak_veneer_01` (CC0) ; `matieres/terrasse_*` : `weathered_planks` (CC0)
 - `objets/` : Poly Haven, `book_encyclopedia_set_01` et `potted_plant_04` (CC0)
+
+- `decors/parc.jpg` : « Snowy Park 01 », Poly Haven, CC0 (floutée et réduite).
+- `objets/main.bin`, `objets/gant.bin` : calculés par `outils/mains.py`.
+- `mixage-1.mp3` : voix de l'épisode + sons entièrement synthétisés par `outils/sons.py`.
