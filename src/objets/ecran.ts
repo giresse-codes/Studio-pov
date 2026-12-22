@@ -5,9 +5,14 @@ const W = 1024, H = 2048;
 type C = CanvasRenderingContext2D;
 const rr = (x: C, a: number, b: number, w: number, h: number, r: number) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
 
-const fond = (x: C) => {
+const fond = (x: C, nuit = false) => {
 	const g = x.createLinearGradient(0, 0, W * 0.6, H);
 	g.addColorStop(0, '#1b2f7a'); g.addColorStop(0.38, '#7a3fa8'); g.addColorStop(0.7, '#ef6a5a'); g.addColorStop(1, '#ffb84d');
+	if (nuit) { // fond bleu nuit : fait ressortir la charge électrique
+		const n = x.createLinearGradient(0, 0, W, H);
+		n.addColorStop(0, '#2b4a8f'); n.addColorStop(0.5, '#1c2f6b'); n.addColorStop(1, '#141f4a');
+		x.fillStyle = n; x.fillRect(0, 0, W, H); return;
+	}
 	x.fillStyle = g;
 	x.fillRect(0, 0, W, H);
 	const v = (y: number, a: number, c: string) => {
@@ -58,7 +63,7 @@ export type Ecran = 'verrou' | 'accueil' | 'fou' | 'fond';
 export const dessinerEcran = (e: Ecran, k = 1) => {
 	const c = document.createElement('canvas'); c.width = W; c.height = H;
 	const x = c.getContext('2d')!;
-	fond(x);
+	fond(x, e === 'fond');
 	if (e !== 'fond') barre(x);
 	if (e === 'verrou') {
 		x.fillStyle = 'rgba(10,8,40,.30)'; x.fillRect(0, 0, W, H);

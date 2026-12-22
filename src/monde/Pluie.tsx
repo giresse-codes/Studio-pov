@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {hasard} from './bruit';
 
 /** Averse : longues traînées verticales semi-transparentes, à plusieurs profondeurs, plus éclats sur l'objet. */
-export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; surface?: {largeur: number; longueur: number; y: number}}> = ({t, force, camera, surface}) => {
+export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; surface?: {largeur: number; longueur: number; y: number; z?: number}; /** éclats seulement, sans traînées */ sansTrainees?: boolean}> = ({t, force, camera, surface, sansTrainees}) => {
 	const N = 5200, E = 120;
 	const geo = useMemo(() => {
 		const g = new THREE.InstancedBufferGeometry();
@@ -43,7 +43,7 @@ export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; s
 	const {anneaux, gouttes} = useMemo(() => {
 		const anneaux = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.035, 5, 30).rotateX(Math.PI / 2),
 			new THREE.MeshStandardMaterial({color: 0xdfeaf0, roughness: 0.08, transparent: true, opacity: 0.6, envMapIntensity: 1.5}), E);
-		const gouttes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6),
+		const gouttes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12),
 			new THREE.MeshStandardMaterial({color: 0xe8f1f5, roughness: 0.05, transparent: true, opacity: 0.85, envMapIntensity: 1.6}), E * 7);
 		anneaux.frustumCulled = gouttes.frustumCulled = false;
 		return {anneaux, gouttes};
@@ -53,7 +53,7 @@ export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; s
 		eclats.forEach((e, i) => {
 			const cyc = t / e.d + e.p, k = cyc % 1, n = Math.floor(cyc);
 			const jx = Math.sin(n * 12.9 + i) * 0.5, jz = Math.cos(n * 7.3 + i * 2.1) * 0.5;
-			const x = (((e.x + jx + 1.5) % 1) - 0.5) * surface.largeur, z = (((e.z + jz + 1.5) % 1) - 0.5) * surface.longueur;
+			const x = (((e.x + jx + 1.5) % 1) - 0.5) * surface.largeur, z = (((e.z + jz + 1.5) % 1) - 0.5) * surface.longueur + (surface.z ?? 0);
 			o.position.set(x, surface.y + 0.012, z);
 			o.scale.set((0.05 + k * 0.3) * e.s, 0.35 * (1 - k), (0.05 + k * 0.3) * e.s);
 			o.updateMatrix();
@@ -61,7 +61,7 @@ export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; s
 			for (let j = 0; j < 7; j++) {
 				const a = (j / 7) * 6.283 + e.g, r = k * 0.34 * e.s;
 				o.position.set(x + Math.cos(a) * r, surface.y + 0.02 + (k - k * k) * 1.9 * e.s * (0.6 + 0.4 * Math.sin(j * 5 + i)), z + Math.sin(a) * r);
-				o.scale.setScalar(0.028 * e.s * (1 - k * 0.6) * Math.min(1, force * 1.2));
+				o.scale.setScalar(0.022 * e.s * (1 - k * 0.6) * Math.min(1, force * 1.2));
 				o.updateMatrix();
 				gouttes.setMatrixAt(i * 7 + j, o.matrix);
 			}
@@ -71,7 +71,7 @@ export const Pluie: React.FC<{t: number; force: number; camera: THREE.Vector3; s
 	if (force <= 0) return null;
 	return (
 		<>
-			<mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={20} />
+			{sansTrainees ? null : <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={20} />}
 			{surface ? <><primitive object={anneaux} renderOrder={8} /><primitive object={gouttes} renderOrder={9} /></> : null}
 		</>
 	);

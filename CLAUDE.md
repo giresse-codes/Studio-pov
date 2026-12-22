@@ -11,6 +11,14 @@ Je joins 2 vidéos au premier message. Elles ont été faites avec Claude Code :
 
 Avant de coder, extrais une image par seconde de la vidéo de la maison avec ffmpeg et regarde-les toutes. Range les vidéos dans `references/` (ignoré par git : ne les pousse jamais, le dépôt est public). Ne reprends ni leur logo ni leur nom.
 
+## Décor : toujours le vrai contexte de l'objet
+
+**Cette règle passe avant tout le reste du fichier.** Les références donnent le niveau de rendu et la pédagogie, jamais le décor. Chaque sujet est placé là où il existe vraiment : une maison dehors, un moteur dans un atelier, un téléphone sur une table dans une pièce.
+- La prairie, les arbres et l'objet géant décrits plus bas ne valent que pour les sujets d'extérieur (bâtiment, pont...).
+- Petit objet : taille normale, entouré de vrais objets qui donnent l'échelle, arrière-plan légèrement flou.
+- Si une scène change de lieu (pluie, neige), choisir un lieu crédible pour l'objet.
+- Avant de coder, annoncer le décor choisi en une phrase.
+
 ## Style « monde ouvert »
 
 - **Technique** : Remotion + @remotion/three, 1080x1920, 30 i/s, H.264. Tout est en 3D dans le code. Aucune image ni vidéo générée par IA. Textures et ciel HDRI libres de droits (CC0) autorisés ; si le téléchargement est bloqué, dis-le-moi et crée des textures procédurales.

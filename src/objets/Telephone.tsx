@@ -136,10 +136,10 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 		for (let i = 0; i < NH; i++) for (let j = 0; j < NV; j++) {
 			const n = i * NV + j, k = charge(i, j);
 			o.position.set(xV(j), Y.lignesH + 0.03, zH(i));
-			o.scale.set(0.03, 0.022, 0.03).multiplyScalar(0.0001 + Math.min(1, k * 1.5));
+			o.scale.set(0.022, 0.016, 0.022).multiplyScalar(0.0001 + Math.min(1, k * 1.5));
 			o.updateMatrix(); N.perle.setMatrixAt(n, o.matrix);
 			N.perle.setColorAt(n, c.setRGB(0.75, 2.6, 2.9).multiplyScalar(0.2 + k));
-			o.position.y += 0.03; o.scale.setScalar(0.0001 + 0.74 * Math.min(1.3, k)); o.updateMatrix(); N.halo.setMatrixAt(n, o.matrix);
+			o.position.y += 0.03; o.scale.setScalar(0.0001 + 0.66 * Math.min(1.3, k)); o.updateMatrix(); N.halo.setMatrixAt(n, o.matrix);
 			N.halo.setColorAt(n, c.setRGB(0.05, 0.85, 1.0).multiplyScalar(k));
 		}
 		[N.perle, N.halo].forEach((m) => { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; });
