@@ -1,0 +1,6 @@
+node_modules/
+.remotion/
+*.log
+out/captures-tmp/
+# Vidéos de référence d'autres créateurs : jamais dans ce dépôt public
+references/
