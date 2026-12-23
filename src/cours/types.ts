@@ -24,10 +24,12 @@ export type DonneesLecon = {
   voix: string; // chemin dans public/
   mots: Mot[];
   motsCles: string[];
+  sousTitresY?: number; // hauteur des sous-titres (défaut 1440), à baisser si le tableau a du texte en bas
   duree: number; // frames
   plans: PlanCam[];
   poseProf: (f: number) => PoseProf;
   Tableau: React.FC; // contenu du tableau (code, schémas) synchronisé sur la voix
+  Decor?: React.FC; // objets propres à la leçon dans la salle (ex. le cahier d'Inès)
   leo?: ReactionsEleve;
   ines?: ReactionsEleve;
   effets?: Effet[];

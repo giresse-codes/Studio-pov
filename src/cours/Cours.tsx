@@ -28,7 +28,7 @@ export const Cours: React.FC<CoursProps> = ({lecon: n}) => {
   const f = useCurrentFrame();
   const lecon = LECONS[n];
   if (!lecon) throw new Error(`Leçon ${n} introuvable dans src/cours/lecons/index.ts`);
-  const {Tableau, leo, ines, mots} = lecon;
+  const {Tableau, Decor, leo, ines, mots} = lecon;
   const finVoix = mots[mots.length - 1].e * 30;
   return (
     <AbsoluteFill style={{background: '#f4dcc0'}}>
@@ -53,6 +53,7 @@ export const Cours: React.FC<CoursProps> = ({lecon: n}) => {
         <CameraLecon plans={lecon.plans} />
         <Salle />
         <Tableau />
+        {Decor && <Decor />}
         <ProfAnime lecon={lecon} />
         <TableEleve p={[-0.85, 0, 0.9]} ry={0.3} />
         <TableEleve p={[0.85, 0, 0.9]} ry={-0.3} cahier="#e0f2fe" />
@@ -67,7 +68,7 @@ export const Cours: React.FC<CoursProps> = ({lecon: n}) => {
       <BadgeLecon n={lecon.numero} />
       {lecon.question && <CarteJeu debut={lecon.question.debut} fin={lecon.question.fin} surtitre="QUESTION" titre={lecon.question.titre} detail={lecon.question.detail} x={540} y={300} largeur={900} />}
       <TitreSuivant texte={lecon.titreSuivant} debut={lecon.titreSuivantDebut} />
-      {f < finVoix + 20 && <SousTitres mots={mots} motsCles={lecon.motsCles} y={1440} doux taille={78} />}
+      {f < finVoix + 20 && <SousTitres mots={mots} motsCles={lecon.motsCles} y={lecon.sousTitresY ?? 1440} doux taille={78} />}
 
       <Bande voix={lecon.voix} mots={mots} effets={lecon.effets} ambiance="ambiances/classe.mp3" musique="musiques/douce.mp3" volAmbiance={0.12} volMusique={0.09} />
     </AbsoluteFill>

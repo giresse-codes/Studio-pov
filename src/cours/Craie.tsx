@@ -77,7 +77,7 @@ export const FlecheCraie: React.FC<{a: V2; b: V2; debut: number; duree: number; 
 };
 
 /** Cercle de craie qui se trace (anneau dont l'angle grandit) */
-export const CercleCraie: React.FC<{c: V2; r: number; debut: number; duree: number; couleur?: string; ep?: number; sx?: number; sy?: number; opacite?: number}> = ({
+export const CercleCraie: React.FC<{c: V2; r: number; debut: number; duree: number; couleur?: string; ep?: number; sx?: number; sy?: number; opacite?: number; arc?: number; depart?: number}> = ({
   c,
   r,
   debut,
@@ -87,14 +87,16 @@ export const CercleCraie: React.FC<{c: V2; r: number; debut: number; duree: numb
   sx = 1,
   sy = 1,
   opacite = 1,
+  arc = 1,
+  depart = Math.PI / 2,
 }) => {
   const f = useCurrentFrame();
-  const p = avance(f, debut, duree);
+  const p = avance(f, debut, duree) * arc;
   if (p <= 0 || opacite <= 0) return null;
   return (
     // départ en haut (thetaStart = π/2) sans rotation du mesh, pour que l'échelle sx/sy reste horizontale/verticale
     <mesh position={[c[0], c[1], 0.004]} scale={[sx, sy, 1]}>
-      <ringGeometry args={[r - ep / Math.min(sx, sy), r, 48, 1, Math.PI / 2, Math.PI * 2 * p]} />
+      <ringGeometry args={[r - ep / Math.min(sx, sy), r, 48, 1, depart, Math.PI * 2 * p]} />
       <meshBasicMaterial color={couleur} transparent opacity={0.93 * opacite} />
     </mesh>
   );
