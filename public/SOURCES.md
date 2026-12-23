@@ -28,3 +28,4 @@
 - `matieres/carrelage_*` : Poly Haven, `interior_tiles` (CC0).
 - `objets/` : Poly Haven, `lemon`, `food_lime_01`, `painted_wooden_chair_01`, `pot_enamel_01`, `wooden_cutting_board`, `wicker_basket_01`, `potted_plant_01`, `ceramic_vase_02` (CC0).
 - `objets/humain-*` : calculés par `outils/humain.py`.
+- `mixage-3.mp3` : voix de l'épisode + sons entièrement synthétisés par `outils/sons3.py`.

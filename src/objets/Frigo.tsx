@@ -2,6 +2,7 @@ import {useMemo} from 'react';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {CircuitVerre} from './CircuitVerre';
 import {matierePerle} from './perles';
 import {COMP, FRIGO, RANGS_EVAP, tubeCircuit, Z_COND, Z_EVAP} from './circuit';
 
@@ -24,8 +25,8 @@ const etiquetteYaourt = (teinte: string, fruit: string, sorte: number) => {
 	const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 };
 
-export type EtatFrigo = {/** porte 0→1 */ porte?: number; /** parois écartées 0→1 */ eclate?: number; /** lumière intérieure (suit la porte par défaut) */ lampe?: number; /** paroi du fond découpée */ coupe?: boolean; /** vue de l'intérieur : la porte s'efface */ fluide?: number; t?: number};
-export const Frigo: React.FC<EtatFrigo> = ({porte = 0, eclate = 0, lampe, coupe = false, t = 0}) => {
+export type EtatFrigo = {/** porte 0→1 */ porte?: number; /** parois écartées 0→1 */ eclate?: number; /** lumière intérieure (suit la porte par défaut) */ lampe?: number; /** paroi du fond découpée */ coupe?: boolean; /** vue de l'intérieur : la porte s'efface */ fluide?: number; t?: number; /** compresseur remplacé par sa version en coupe */ ouvreComp?: boolean; /** retire le flanc +x : vue de profil */ profil?: boolean; /** retire la paroi arrière et rend le tuyau transparent */ verre?: boolean; givre?: number};
+export const Frigo: React.FC<EtatFrigo> = ({porte = 0, eclate = 0, lampe, coupe = false, t = 0, ouvreComp = false, profil = false, verre = false, givre = 0}) => {
 	const R = useMemo(() => {
 		const P = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o), vus = new Map<string, THREE.BufferGeometry>();
 		const fond = (trou: boolean) => { const s = new THREE.Shape(), a = W / 2 - ep, y0 = 3.5, y1 = H - 0.6, r = 0.25; s.moveTo(-a, y0); s.lineTo(a, y0); s.lineTo(a, y1); s.lineTo(-a, y1); s.closePath();
@@ -33,7 +34,7 @@ export const Frigo: React.FC<EtatFrigo> = ({porte = 0, eclate = 0, lampe, coupe 
 			return new THREE.ExtrudeGeometry(s, {depth: 0.12, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 12}); };
 		return {
 			B: (x: number, y: number, z: number, r = 0.08) => { const k = [x, y, z, r].join(); if (!vus.has(k)) vus.set(k, new RoundedBoxGeometry(x, y, z, 4, Math.min(r, x / 2.1, y / 2.1, z / 2.1))); return vus.get(k)!; },
-			fondPlein: fond(false), fondCoupe: fond(true), tube: tubeCircuit(), tubeCoupe: tubeCircuit((p, n) => n === 'evap' && Math.abs(p.x) < FENETRE.x - 0.12 && p.y > FENETRE.y0 && p.y < FENETRE.y1),
+			fondPlein: fond(false), fondCoupe: fond(true), tube: tubeCircuit(), tubeComp: tubeCircuit((p) => p.distanceTo(new THREE.Vector3(...COMP)) < 1.16), tubeCoupe: tubeCircuit((p, n) => n === 'evap' && Math.abs(p.x) < FENETRE.x - 0.12 && p.y > FENETRE.y0 && p.y < FENETRE.y1),
 			coque: P({color: new THREE.Color(0.80, 0.77, 0.69), roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.07}), joint: P({color: new THREE.Color(0.25, 0.26, 0.27), roughness: 0.75}),
 			dedans: P({color: new THREE.Color(0.74, 0.86, 0.95), roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.2, emissive: new THREE.Color(0.55, 0.78, 1), emissiveIntensity: 0}), lampe: new THREE.MeshBasicMaterial({color: 0xffffff}),
 			mousse: P({color: new THREE.Color(0.95, 0.88, 0.68), roughness: 0.95}), chrome: P({color: 0xd9dbde, metalness: 1, roughness: 0.17}), noir: P({color: 0x101214, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3}), fil: P({color: 0x0d0f11, roughness: 0.45, clearcoat: 0.4}),
@@ -62,7 +63,7 @@ export const Frigo: React.FC<EtatFrigo> = ({porte = 0, eclate = 0, lampe, coupe 
 	return (
 		<group>
 			{/* coque : deux côtés, dessus, dessous ; le dos reste ouvert sur la grille */}
-			{[-1, 1].map((s) => <group key={s} position={[s * 4.3 * e, 0.4 * e, 0]} rotation-y={0}>{M(R.B(ep, H, D, 0.16), R.coque, [s * (W / 2 - ep / 2), H / 2 + 0.25, 0], 'c')}{M(R.B(0.08, H - 4.2, D - 1.0), R.dedans, [s * (W / 2 - ep - 0.05), H / 2 + 2, 0.35], 'i')}</group>)}
+			{(profil ? [-1] : [-1, 1]).map((s) => <group key={s} position={[s * 4.3 * e, 0.4 * e, 0]} rotation-y={0}>{M(R.B(ep, H, D, 0.16), R.coque, [s * (W / 2 - ep / 2), H / 2 + 0.25, 0], 'c')}{M(R.B(0.08, H - 4.2, D - 1.0), R.dedans, [s * (W / 2 - ep - 0.05), H / 2 + 2, 0.35], 'i')}</group>)}
 			<group position={[0, 2.6 * e, 0]} rotation-z={0.05 * e}>{M(R.B(W, ep, D, 0.16), R.coque, [0, H + 0.25 - ep / 2, 0], 'h')}{M(R.B(W - 1.1, 0.08, D - 1.1), R.dedans, [0, H - 0.32, 0.3], 'hi')}<mesh material={R.lampe} position={[0, H - 0.42, 0.8]}><boxGeometry args={[2.8, 0.1, 0.8]} /></mesh></group>
 			<group position={[0, 0, 0]}>{M(R.B(W, 0.5, D, 0.16), R.coque, [0, 0.5, 0], 'b')}{[-1, 1].flatMap((s) => [-1, 1].map((q) => M(new THREE.CylinderGeometry(0.24, 0.2, 0.3, 24), R.noir, [s * 2.6, 0.15, q * 2.5], `p${s}${q}`)))}</group>
 			{/* cuve intérieure et étagères */}
@@ -71,11 +72,11 @@ export const Frigo: React.FC<EtatFrigo> = ({porte = 0, eclate = 0, lampe, coupe 
 				{M(R.B(W - 2 * ep, 0.35, 4.9, 0.1), R.dedans, [0, 3.45, 0.55], 'pl')}{e < 0.01 ? M(R.B(W - 2 * ep, 2.7, 0.3, 0.1), R.coque, [0, 2.0, 0.0], 'so') : null}
 				{contenu}
 			</group>
-			{e < 0.01 ? M(R.B(W - 2 * ep, H - 4, 0.14), coupe ? R.mousse : R.coque, [0, H / 2 + 1.6, -2.62], 'dos') : null}
+			{e < 0.01 && !verre ? M(R.B(W - 2 * ep, H - 4, 0.14), coupe ? R.mousse : R.coque, [0, H / 2 + 1.6, -2.62], 'dos') : null}
 			{/* circuit */}
-			<mesh geometry={coupe ? R.tubeCoupe : R.tube} material={R.cuivre} castShadow receiveShadow />
+			{verre ? <CircuitVerre t={t} givre={givre} /> : <mesh geometry={ouvreComp ? R.tubeComp : coupe ? R.tubeCoupe : R.tube} material={R.cuivre} castShadow receiveShadow />}
 			{new Array(19).fill(0).map((_, i) => <mesh key={i} material={R.fil} position={[-2.25 + i * 0.25, 10.5, Z_COND + (i % 2 ? 0.17 : -0.17)]} castShadow><cylinderGeometry args={[0.028, 0.028, 12.1, 8]} /></mesh>)}
-			{M(R.comp, R.noir, COMP, 'co')}{M(R.B(2.6, 0.12, 1.5, 0.05), R.noir, [COMP[0], 0.72, COMP[2]], 'su')}{M(R.B(0.5, 0.6, 0.35, 0.08), R.noir, [COMP[0] + 0.3, 1.9, COMP[2] - 1.2], 'bt')}
+			{ouvreComp ? null : M(R.comp, R.noir, COMP, 'co')}{M(R.B(2.6, 0.12, 1.5, 0.05), R.noir, [COMP[0], 0.72, COMP[2]], 'su')}{ouvreComp ? null : M(R.B(0.5, 0.6, 0.35, 0.08), R.noir, [COMP[0] + 0.3, 1.9, COMP[2] - 1.2], 'bt')}
 			<mesh material={R.cuivre} position={[-2.95, 6.6, -3.93]} castShadow><capsuleGeometry args={[0.17, 0.9, 8, 24]} /></mesh>
 			{/* porte, charnière à gauche */}
 			<group position={[-W / 2, 0.25, D / 2 + 0.05 + 9.5 * e]} rotation-y={-porte * 1.92}>
@@ -85,7 +86,7 @@ export const Frigo: React.FC<EtatFrigo> = ({porte = 0, eclate = 0, lampe, coupe 
 				{M(new THREE.CapsuleGeometry(0.17, 4.4, 10, 24), R.chrome, [W - 0.75, 10.6, 1.5], 'poi')}{[-1, 1].map((s) => M(new THREE.CylinderGeometry(0.13, 0.15, 0.62, 20), R.chrome, [W - 0.75, 10.6 + s * 1.9, 1.15], `t${s}`, [Math.PI / 2, 0, 0]))}
 				<mesh material={R.aimants[0]} position={[1.5, 14.4, 0.95]} rotation-x={Math.PI / 2} castShadow><cylinderGeometry args={[0.32, 0.35, 0.16, 32]} /></mesh>{M(R.B(0.6, 0.6, 0.16, 0.07), R.aimants[1], [2.5, 13.7, 0.95], 'a2', [0, 0, 0.35])}
 			</group>
-			{lum > 0 ? <><pointLight position={[0, H - 1.2, 1.6 + 5.4 * e]} color={new THREE.Color(0.72, 0.88, 1)} intensity={95 * lum} distance={50} decay={2} castShadow={coupe || lampe !== undefined} shadow-mapSize={[1024, 1024]} shadow-bias={-0.002} shadow-normalBias={0.03} shadow-radius={5} /><pointLight position={[0, 8, 2.3 + 5.4 * e]} color={new THREE.Color(0.72, 0.88, 1)} intensity={17 * lum} distance={40} decay={2} /></> : null}
+			{lum > 0 ? <><pointLight position={[0, H - 1.2, 1.6 + 5.4 * e]} color={new THREE.Color(0.72, 0.88, 1)} intensity={95 * lum} distance={50} decay={2} castShadow={coupe || (lampe !== undefined && lum > 0)} shadow-mapSize={[1024, 1024]} shadow-bias={-0.002} shadow-normalBias={0.03} shadow-radius={5} /><pointLight position={[0, 8, 2.3 + 5.4 * e]} color={new THREE.Color(0.72, 0.88, 1)} intensity={17 * lum} distance={40} decay={2} /></> : null}
 		</group>
 	);
 };
