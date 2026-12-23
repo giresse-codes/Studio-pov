@@ -8,19 +8,38 @@ Cette branche est indépendante. Les règles des autres branches (2D flat, perso
 Je joins 2 vidéos au premier message. Elles ont été faites avec Claude Code : c'est le niveau à atteindre.
 - **Maison dans la prairie** : référence PRINCIPALE, à reproduire fidèlement pour le rendu.
 - **Moteur** : seulement pour la pédagogie (coupes, flèches, étiquettes).
+- **Maison au-dessus de l'autoroute** (3e vidéo, 23 déc.) : pour les chantiers absurdes. Personnages dans le décor, objets qui se construisent sous nos yeux, intérieurs meublés, passages rapides entre vue drone, vue au sol et gros plan.
 
 Avant de coder, extrais une image par seconde de la vidéo de la maison avec ffmpeg et regarde-les toutes. Range les vidéos dans `references/` (ignoré par git : ne les pousse jamais, le dépôt est public). Ne reprends ni leur logo ni leur nom.
 
 ## Écriture : problème, puis solution
 
-Toute voix off et toute vidéo de la chaîne suivent ce plan, tiré des 2 références :
-1. **Question = problème.** La première phrase commence par « Pourquoi… » et pose un problème concret que tout le monde connaît. La question est affichée en gros dès la 1re image, pendant que le problème se produit déjà à l'écran.
-2. **« Si tu… »** : l'essai simple, et on le voit rater.
-3. **« Alors… »** : la solution, avec la pièce nommée (« c'est le siphon »).
-4. **« Mais… »** : la solution crée un nouveau problème. Puis « Alors… ». Deux ou trois fois.
-5. **Retour à l'image du début**, cette fois ça marche. La vidéo s'arrête là.
+Deux formats, à alterner. Le format et la langue de chaque épisode sont écrits en haut de `scripts/N.md`.
 
-Interdit : annoncer un autre épisode, dire « la prochaine fois », commencer par une affirmation ou une présentation. Durée visée : 60 à 90 secondes.
+**« Pourquoi ça marche »** (références : toit et moteur)
+1. La première phrase est une question « Pourquoi… » : un problème concret que tout le monde connaît.
+2. L'essai simple, qu'on voit rater.
+3. « Alors… » : la solution, avec la pièce nommée.
+4. « Mais… » : elle crée un nouveau problème, puis une nouvelle solution. Deux ou trois fois.
+5. Retour à l'image du début : cette fois, ça marche.
+
+**« Chantier absurde »** (référence : la maison au-dessus de l'autoroute)
+1. Quelqu'un met « toi », le héros, dans une situation folle : une offre, un pari, un refus. Le problème est posé dans la première phrase.
+2. Tu prends l'idée folle au sérieux et tu construis. Chaque solution crée le problème suivant.
+3. On révèle que ça existe vraiment, avec le lieu et les chiffres.
+4. Chute : on retrouve l'objet ou le personnage du début (le chèque, la mamie, les alliances).
+
+Dans les deux formats :
+- La question du script est affichée en gros dès la 1re image (`Question.tsx`), pendant que le problème se voit déjà.
+- La vidéo s'arrête sur son sujet. Interdit : annoncer un autre épisode, dire « la prochaine fois ». Durée visée : 60 à 90 secondes.
+- **Langue** : « courant » ou « langage de rue » (wesh, gros, mon reuf, le bail, t'as capté). Les sous-titres reprennent la voix mot à mot, sans corriger l'argot. L'image, elle, reste soignée et exacte.
+- **Humour** : il passe par l'image (un regard caméra, un détail au second plan), jamais par du texte ajouté.
+
+## Personnages
+
+- Un héros par épisode, décrit dans le script : même visage, même tenue du début à la fin. Proportions réalistes, visage simple, expressions lisibles, gestes nets. Partir de `Humain.tsx` et l'améliorer.
+- Dans un chantier absurde, le héros et la personne qui lance le défi sont à l'écran dès la 1re image.
+- Aucune personne réelle, aucun logo, aucune blessure.
 
 ## Décor : toujours le vrai contexte de l'objet
 
