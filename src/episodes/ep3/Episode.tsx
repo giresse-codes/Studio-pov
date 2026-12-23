@@ -55,7 +55,7 @@ const dePeau = (k: number, t: number) => { const r: {v: THREE.Vector3; r: number
 const ETIQUETTES: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; barre?: number; taille?: number}[] = [
 	{texte: '+2 °C', debut: S.chaude + 0.9, fin: S.froid, x: 300, y: 640, vise: [5.9, 19.6, 27.6]},
 	{texte: 'FROID', debut: S.froid + 0.45, fin: S.deplace - 0.1, x: 640, y: 1010, vise: [0.2, 8.2, 1.6], taille: 120, barre: S.pasFroid - S.froid - 0.35},
-	{texte: 'CUISINE : 25 °C', debut: S.jeter + 0.9, fin: S.jamais - 0.1, x: 380, y: 330, vise: [-10.2, 12.6, -7.6]},
+	{texte: 'CUISINE : 25 °C', debut: S.jeter + 0.9, fin: S.jamais - 0.1, x: 780, y: 250, vise: [8.6, 15.8, -6.4]},
 	{texte: 'COMPRESSEUR', debut: S.comp - 0.1, fin: S.ecrase2 - 0.1, x: 640, y: 520, vise: [0.6, 2.86, 12.0]},
 ];
 export const Episode3: React.FC<{images?: number[]}> = ({images}) => {
