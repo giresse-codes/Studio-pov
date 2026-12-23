@@ -10,6 +10,8 @@ Les mots sont des objets {t|w, s, e} (secondes) ; les temps sont recalés.
 import json, re, subprocess, sys
 
 src, dst, mots_in, mots_out = sys.argv[1:5]
+# marge optionnelle : l'encodage AAC allonge un peu les pauses mesurées dans le mp4
+MAX_DEBUT = float(sys.argv[5]) if len(sys.argv) > 5 else 0.15
 log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=noise=-35dB:d=0.1', '-f', 'null', '-'],
                      capture_output=True, text=True).stderr
 debuts = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]
@@ -29,7 +31,7 @@ for s, e in silences:
         if e - s > 0.3:
             coupes.append((s + 0.3, e)); retire += e - s - 0.3
         continue
-    cible = 0.15 if (s - retire) < 3.0 else 0.4
+    cible = MAX_DEBUT if (s - retire) < 3.0 else 0.4
     if e - s > cible:
         a, b = s + cible / 2, e - cible / 2
         coupes.append((a, b)); retire += b - a
