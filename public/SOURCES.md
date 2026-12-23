@@ -18,3 +18,7 @@
 - `orbite/terre.jpg`, `orbite/eau.jpg` : « Blue Marble », NASA (domaine public), fichiers du paquet npm `three-globe`.
 - `orbite/froisse.jpg`, `orbite/nuages.jpg` : calculés par `outils/orbite.py`.
 - `objets/main-tel.bin` : calculé par `outils/mains.py`.
+- `objets/personne-*.bin` : calculés par `outils/personne.py`.
+- `objets/` : Poly Haven, `brass_pot_01`, `wooden_bowl_01`, `food_apple_01`, `jug_01`, `food_pears_asian_01` (CC0).
+- `matieres/brique_*` : Poly Haven, `brick_wall_04` (CC0) ; `matieres/carreaux_*` : `long_white_tiles` (CC0).
+- `mixage-2.mp3` : voix de l'épisode + sons entièrement synthétisés par `outils/sons2.py`.

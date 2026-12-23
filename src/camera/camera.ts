@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 export type Vue = {pos: [number, number, number]; cible: [number, number, number]; fov: number; nettete?: number; flou?: number};
 /** Un plan : du point A au point B, toujours en léger mouvement. */
-export type Plan = {debut: number; de: Vue; a: Vue};
+export type Plan = {debut: number; de: Vue; a: Vue; /** changement de lieu : la caméra pivote d'un coup dans cette direction d'écran, au lieu de voyager */ coupe?: [number, number]; /** > 1 : part vite et se pose */ pose?: number};
 
 const TRANSITION = 7 / 30; // déplacement rapide de 7 images entre deux plans
 const doux = (x: number) => x * x * (3 - 2 * x);
@@ -16,11 +16,22 @@ const melV = (a: Vue, b: Vue, k: number): Vue => ({
 	flou: mel(a.flou ?? 0, b.flou ?? 0, k),
 });
 
+/** Tourne la caméra sur place vers `dir` (droite, haut), avec le flou qui va avec. */
+const pivoter = (v: Vue, dir: [number, number], k: number, flou: number): Vue & {mouvement: number; dir: [number, number]} => {
+	const c = objetCamera(v, 9 / 16), l = new THREE.Vector3(...v.cible).distanceTo(c.position);
+	const d = new THREE.Vector3(dir[0] * k * 0.55, dir[1] * k * 0.55, -1).normalize().multiplyScalar(l).applyQuaternion(c.quaternion).add(c.position);
+	return {...v, cible: [d.x, d.y, d.z], mouvement: Math.min(1, 0.25 + flou), dir};
+};
+
 export const vueA = (plans: Plan[], t: number, fin: number): Vue & {mouvement: number; dir: [number, number]} => {
 	let i = plans.findIndex((p, k) => t >= p.debut && (k === plans.length - 1 || t < plans[k + 1].debut));
 	if (i < 0) i = 0;
 	const dans = (j: number) => melV(plans[j].de, plans[j].a,
-		interpolate(t, [plans[j].debut, plans[j + 1]?.debut ?? fin], [0, 1], {extrapolateLeft: 'clamp'}));
+		1 - (1 - interpolate(t, [plans[j].debut, plans[j + 1]?.debut ?? fin], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})) ** (plans[j].pose ?? 1));
+	const suite = plans[i + 1]?.coupe, reste = suite ? (plans[i + 1].debut - t) / 0.12 : 1;
+	if (suite && reste < 1) return pivoter(dans(i), suite, (1 - reste) ** 2, 1 - reste);
+	const ici = plans[i].coupe, ke = (t - plans[i].debut) / 0.15;
+	if (ici) return ke < 1 ? pivoter(dans(i), ici, -((1 - ke) ** 2), 1 - ke) : {...dans(i), mouvement: 0, dir: [0, 0]};
 	const v = dans(i), k = (t - plans[i].debut) / TRANSITION;
 	if (i === 0 || k >= 1) return {...v, mouvement: 0, dir: [0, 0]};
 	const av = dans(i - 1), m = melV(av, v, doux(k)), c = objetCamera(m, 9 / 16);

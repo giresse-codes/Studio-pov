@@ -92,10 +92,11 @@ export const Ville: React.FC<{cercles?: Cercle[]; centre?: [number, number]; ray
 		return {v, ia, iv, env, rive,
 			bati: eclairer(new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.85}), '', FACADE, true),
 			sol: eclairer(new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.8}), '', SOL, true),
+			berge: eclairer(new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.36, 0.32, 0.25), roughness: 0.95}), '', 'diffuseColor.rgb*=.75+.5*vn(vMonde.xz*1.3);'),
 			eau: eclairer(new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.012, 0.05, 0.075), roughness: 0.08}), '', 'rugo=.05+.10*vn(vMonde.xz*1.5);')};
 	}, []);
 	U.cer.value.forEach((c, i) => { const q = cercles[i]; c.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, q?.k ?? 0); U.cf.value.setComponent(i, q?.force ?? 1); });
-	useLayoutEffect(() => { scene.environment = R.env; scene.environmentIntensity = 0.62; scene.fog = new THREE.Fog(BRUME, 120, 330); scene.background = BRUME; return () => { scene.fog = null; scene.background = null; }; }, []);
+	useLayoutEffect(() => { scene.environment = R.env; scene.environmentIntensity = 0.62; scene.fog = new THREE.Fog(BRUME, 120, 270); scene.background = BRUME; return () => { scene.fog = null; scene.background = null; }; }, []);
 	const cible = useMemo(() => new THREE.Object3D(), []);
 	cible.position.set(centre[0], 0, centre[1]); cible.updateMatrixWorld();
 	return (
@@ -106,6 +107,7 @@ export const Ville: React.FC<{cercles?: Cercle[]; centre?: [number, number]; ray
 			<mesh geometry={R.v.bati} material={R.bati} castShadow receiveShadow />
 			<mesh geometry={R.v.sol} material={R.sol} receiveShadow />
 			<mesh geometry={R.rive} material={R.eau} position={[LAC.x, 0.03, LAC.z]} scale={[LAC.a, 1, LAC.b]} receiveShadow />
+			<mesh geometry={R.rive} material={R.berge} position={[LAC.x, 0.024, LAC.z]} scale={[LAC.a * 1.12, 1, LAC.b * 1.12]} receiveShadow />
 			<primitive object={R.ia} /><primitive object={R.iv} />
 		</>
 	);

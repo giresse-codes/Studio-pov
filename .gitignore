@@ -6,3 +6,4 @@ out/captures-tmp/
 references/
 out/
 public/*.wav
+__pycache__/
