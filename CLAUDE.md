@@ -11,6 +11,17 @@ Je joins 2 vidéos au premier message. Elles ont été faites avec Claude Code :
 
 Avant de coder, extrais une image par seconde de la vidéo de la maison avec ffmpeg et regarde-les toutes. Range les vidéos dans `references/` (ignoré par git : ne les pousse jamais, le dépôt est public). Ne reprends ni leur logo ni leur nom.
 
+## Écriture : problème, puis solution
+
+Toute voix off et toute vidéo de la chaîne suivent ce plan, tiré des 2 références :
+1. **Question = problème.** La première phrase commence par « Pourquoi… » et pose un problème concret que tout le monde connaît. La question est affichée en gros dès la 1re image, pendant que le problème se produit déjà à l'écran.
+2. **« Si tu… »** : l'essai simple, et on le voit rater.
+3. **« Alors… »** : la solution, avec la pièce nommée (« c'est le siphon »).
+4. **« Mais… »** : la solution crée un nouveau problème. Puis « Alors… ». Deux ou trois fois.
+5. **Retour à l'image du début**, cette fois ça marche. La vidéo s'arrête là.
+
+Interdit : annoncer un autre épisode, dire « la prochaine fois », commencer par une affirmation ou une présentation. Durée visée : 60 à 90 secondes.
+
 ## Décor : toujours le vrai contexte de l'objet
 
 **Cette règle passe avant tout le reste du fichier.** Les références donnent le niveau de rendu et la pédagogie, jamais le décor. Chaque sujet est placé là où il existe vraiment : une maison dehors, un moteur dans un atelier, un téléphone sur une table dans une pièce.
