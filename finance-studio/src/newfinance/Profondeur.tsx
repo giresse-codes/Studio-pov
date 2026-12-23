@@ -30,7 +30,12 @@ const CameraCtx = createContext<Cam>({z: 0, x: 0});
 
 export const Camera: React.FC<{cles: CleCamera[]; children: React.ReactNode}> = ({cles, children}) => {
   const t = useCurrentFrame() / useVideoConfig().fps;
-  return <CameraCtx.Provider value={cameraA(cles, t)}>{children}</CameraCtx.Provider>;
+  // `isolate` : les z-index des couches restent dans le monde, sous la vignette, le texte et le fondu final
+  return (
+    <CameraCtx.Provider value={cameraA(cles, t)}>
+      <div style={{position: 'absolute', inset: 0, isolation: 'isolate'}}>{children}</div>
+    </CameraCtx.Provider>
+  );
 };
 
 export const useCamera = () => useContext(CameraCtx);
