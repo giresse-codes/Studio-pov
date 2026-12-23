@@ -57,7 +57,7 @@ export const etat = (t: number): Etat => {
 	const e: Etat = {lieu: 'cuisine', porte: 0, eclate: 0, coupe: false, frigo: {position: PLACE, tour: 0}, table: true, degres: 30}, resp = Math.sin(t * 1.5), entre = (a: number, b: number) => t >= a && t < b;
 	const devant = (o: Partial<Etat> = {}): Etat => ({...e, porte: 1, vapeur: 1, contreJour: 0.6, lampe: 0.5, perso: {position: [0.0, -0.1, 2.5], tour: 0, pose: pose({tete: [0.16 + 0.02 * resp, 0.10, 0.07]})}, ...o});
 	const milieu = (tour: number, o: Partial<Etat> = {}): Etat => ({...e, frigo: {position: MILIEU, tour}, table: false, ouvert: true, ...o});
-	if (t < S.essai) return devant({porte: 0.62 + 0.38 * (1 - (1 - borne(t / 0.4)) ** 3), degres: 28 + 2 * doux(t / 3)});
+	if (t < S.essai) return devant({porte: 0.86 + 0.14 * (1 - (1 - borne(t / 0.4)) ** 3), degres: 28 + 2 * doux(t / 3)});
 	if (t < S.puis) return t < S.marche ? devant({contreJour: 0, vapeur: t < S.air ? 0 : 0.8}) : devant();
 	if (t < S.chaude) return {...e, porte: 1, glacon: 0.15 + 0.6 * borne((t - S.puis) / (S.chaude - S.puis))};
 	if (t < S.froid) return {...e, porte: 1, contreJour: 0.25, degres: 30 + 2 * doux((t - S.chaude) / 1.5)};
@@ -75,6 +75,6 @@ export const etat = (t: number): Etat => {
 	if (t >= S.avec && t < S.clim) return milieu(Math.PI, {verre: true, billes: 'grille', moteurChaud: true});
 	if (t < S.clim) return {...e, porte: 1, billes: 'ronde', perso: {position: [6.2, 0, 12.5], tour: 0.5, pose: {tete: [0.2, 0, 0], gauche: {epaule: [0.5, 0, 0.3], coude: [1.6 + 0.2 * Math.sin(t * 6), 0, 0]}, droite: {epaule: [0.2, 0, 0.2], coude: [0.3, 0, 0]}}}};
 	if (entre(S.clim, S.ferme)) return {...e, lieu: 'mur'};
-	if (t < S.fin) { const p = 1 - doux((t - S.ferme - 0.1) / 1.0); return devant({porte: p, lampe: 0.5, vapeur: p, degres: 32}); }
+	if (t < S.fin) { const p = 1 - doux((t - S.ferme - 0.36) / 0.72), r = doux((t - S.ferme) / 0.5); return devant({porte: p, lampe: 0.5, vapeur: p, degres: 32, perso: {position: [0.3 * r, -0.1, 2.5 + 6.6 * r], tour: 0, pose: pose({epaule: 0.33 * (1 - r) + 0.03, coude: 1.35 * (1 - r) + 0.15, ecart: 0.64 - 0.4 * r})}}); }
 	return {...e, contreJour: 0, degres: 32 - 3 * doux((t - S.fin) / 2.4), petitThermo: true, perso: {position: [-5.7, 0, 9.4], tour: Math.PI, sueur: 0, pose: pose({epaule: 0.15, coude: 0.35, ecart: 0.35, tete: [0.12 + 0.02 * resp, -0.06, 0.05 * Math.sin(t * 0.9)]})}};
 };
