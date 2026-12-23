@@ -32,7 +32,7 @@ Deux formats, à alterner. Le format et la langue de chaque épisode sont écrit
 Dans les deux formats :
 - La question du script est affichée en gros dès la 1re image (`Question.tsx`), pendant que le problème se voit déjà.
 - La vidéo s'arrête sur son sujet. Interdit : annoncer un autre épisode, dire « la prochaine fois ». Durée visée : 60 à 90 secondes.
-- **Langue** : « courant » ou « langage de rue » (wesh, gros, mon reuf, le bail, t'as capté). Les sous-titres reprennent la voix mot à mot, sans corriger l'argot. L'image, elle, reste soignée et exacte.
+- **Langue** : « courant » ou « langage de rue ». Pour le langage de rue, lis `LANGAGE.md` (façon de parler, mots, dosage). Les sous-titres reprennent la voix mot à mot, sans corriger l'argot. Débit rapide : les plans changent plus vite et les dialogues racontés (« il me dit », « tu lui dis ») se voient à l'écran. L'image reste soignée et exacte.
 - **Humour** : il passe par l'image (un regard caméra, un détail au second plan), jamais par du texte ajouté.
 
 ## Personnages
