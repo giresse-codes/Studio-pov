@@ -11,3 +11,10 @@
 - `decors/parc.jpg` : « Snowy Park 01 », Poly Haven, CC0 (floutée et réduite).
 - `objets/main.bin`, `objets/gant.bin` : calculés par `outils/mains.py`.
 - `mixage-1.mp3` : voix de l'épisode + sons entièrement synthétisés par `outils/sons.py`.
+
+## Épisode 2
+
+- `decors/rue.jpg` : Poly Haven, `urban_street_04` (CC0), réétalonnée dans le code.
+- `orbite/terre.jpg`, `orbite/eau.jpg` : « Blue Marble », NASA (domaine public), fichiers du paquet npm `three-globe`.
+- `orbite/froisse.jpg`, `orbite/nuages.jpg` : calculés par `outils/orbite.py`.
+- `objets/main-tel.bin` : calculé par `outils/mains.py`.

@@ -69,12 +69,13 @@ type Props = {
 	mouille?: number;
 	/** cache la dalle d'affichage pour voir la puce sous la grille */ sansAffichage?: boolean;
 	/** pose des lignes : décalage [x, y, z] et échelle ; null = pas encore là */ poseH?: (i: number) => [number, number, number] | null; poseV?: (j: number) => [number, number, number] | null;
+	/** image d'écran fournie (remplace `ecran`) */ image?: THREE.Texture;
 	/** isolant déroulé, 0→1 */ deroule?: number; /** isolant visible même en place */ voileIsolant?: number;
 	/** coupe : ne garde que z < coupe */ coupe?: number;
 	/** force des ombres portées sur le verre */ ombreVerre?: number;
 };
 
-export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allume = 1, eclate = FERME, inclinaisonVerre = 0, sansVerre, sansIsolant, lignes = 1, charge, mouille = 0, ombreVerre = 1, sansAffichage, poseH, poseV, deroule = 1, coupe, voileIsolant = 0}) => {
+export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allume = 1, eclate = FERME, inclinaisonVerre = 0, sansVerre, sansIsolant, lignes = 1, charge, mouille = 0, ombreVerre = 1, sansAffichage, poseH, poseV, deroule = 1, coupe, voileIsolant = 0, image}) => {
 	const G = useMemo(() => ({
 		cadre: dalle(LARG, LONG, 0.83, RAYON, 0.1, {w: LARG - 0.56, l: LONG - 0.56, r: RAYON - 0.28}),
 		fond: dalle(LARG - 0.4, LONG - 0.4, 0.26, RAYON - 0.2, 0.03),
@@ -92,7 +93,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 	const M = useMemo(() => {
 		const g1 = grain(5, 0.35), g2 = grain(9, 0.6, 4);
 		return {
-			alu: new THREE.MeshStandardMaterial({color: new THREE.Color(0.40, 0.48, 0.58), metalness: 0.62, roughness: 0.44, roughnessMap: g1, bumpMap: g1, bumpScale: 0.35}),
+			/* décalage : son arête intérieure perçait le cache noir */ alu: new THREE.MeshStandardMaterial({polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 2, color: new THREE.Color(0.40, 0.48, 0.58), metalness: 0.62, roughness: 0.44, roughnessMap: g1, bumpMap: g1, bumpScale: 0.35}),
 			joint: new THREE.MeshStandardMaterial({color: 0x10151a, roughness: 0.6}),
 			antenne: new THREE.MeshStandardMaterial({color: 0x9aa6b2, roughness: 0.7}),
 			interieur: new THREE.MeshStandardMaterial({color: new THREE.Color(0.10, 0.125, 0.15), metalness: 0.55, roughness: 0.55, bumpMap: g2, bumpScale: 0.5}),
@@ -103,7 +104,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 			cuivre: new THREE.MeshStandardMaterial({color: 0xc77a3e, metalness: 0.95, roughness: 0.3}),
 			or: new THREE.MeshStandardMaterial({color: 0xe0b45a, metalness: 1, roughness: 0.28}),
 			dalleEcran: new THREE.MeshPhysicalMaterial({color: 0x07080b, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.04, emissive: 0xffffff, emissiveIntensity: 0}),
-			cache: new THREE.MeshStandardMaterial({color: 0x050608, roughness: 0.35}),
+			cache: new THREE.MeshBasicMaterial({color: 0x050608}),
 			tranche: new THREE.MeshStandardMaterial({color: 0x1a1e24, roughness: 0.4, metalness: 0.5}),
 			verre: verre(new THREE.Color(0.05, 0.12, 0.13), 0.05, 0.4),
 			verreBord: verre(new THREE.Color(0.10, 0.36, 0.33), 0.5, 0.85, 0.06),
@@ -119,12 +120,13 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 	const plans = useMemo(() => (coupe === undefined ? null : [new THREE.Plane(new THREE.Vector3(0, 0, -1), coupe)]), [coupe]);
 	Object.values(M).forEach((m) => { m.clippingPlanes = plans; m.clipShadows = false; });
 	const entrailles = eclate.affichage > 0.02 || sansAffichage || coupe !== undefined;
-	M.dalleEcran.emissiveMap = tex;
+	M.dalleEcran.emissiveMap = image ?? tex;
 	M.dalleEcran.emissiveIntensity = 1.35 * allume;
 	M.film.opacity = 0.02 + 0.2 * Math.min(1, Math.max(eclate.isolant, voileIsolant));
 	M.dalleEcran.needsUpdate = true;
 	const visH = 0.05 + 0.95 * lignes;
 	M.lH.opacity = M.lV.opacity = visH;
+	M.lH.visible = M.lV.visible = lignes > 0;
 	M.alu.roughness = 0.44 - 0.16 * mouille;
 
 	// croisements : perle lumineuse + halo doux posé à plat
@@ -216,7 +218,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 					<mesh geometry={G.cache} material={M.cache} position-y={0.004} castShadow receiveShadow />
 					<mesh geometry={G.verre} material={[M.verre, M.verreBord]} position-y={0.018} renderOrder={7} />
 					{/* ombres portées sur le verre */}
-					{coupe !== undefined ? null : <mesh geometry={G.ombre} position-y={0.203} receiveShadow renderOrder={8}><shadowMaterial transparent opacity={0.42 * ombreVerre} depthWrite={false} /></mesh>}
+					{coupe !== undefined || !ombreVerre ? null : <mesh geometry={G.ombre} position-y={0.203} receiveShadow renderOrder={8}><shadowMaterial transparent opacity={0.42 * ombreVerre} depthWrite={false} /></mesh>}
 				</group>
 			)}
 		</group>

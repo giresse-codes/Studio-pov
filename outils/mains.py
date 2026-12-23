@@ -1,5 +1,6 @@
 """Modèles 3D de la main et du gant de laine, calculés (aucune image, aucun modèle externe).
-python outils/mains.py public/objets/main.bin public/objets/gant.bin   (unités : cm)"""
+python outils/mains.py public/objets/main.bin public/objets/gant.bin   (unités : cm)
+python outils/mains.py tel - public/objets/main-tel.bin                    (main qui tient le téléphone)"""
 import json, sys
 import numpy as np
 from skimage.measure import marching_cubes
@@ -55,6 +56,57 @@ def gant(p):
     d = np.minimum(d, manche)
     return np.maximum(d, -(cap(p, (-20, 0, 0), (20, 0, 0), R0 - .04, R0 - .04)))
 
+# --- main gauche qui tient le téléphone (repère : x largeur, y longueur vers le haut, z vers l'avant ; centre du téléphone à l'origine)
+TEL = (3.75, 7.5, .62)
+DOIGTS = ((2.9, 1.0), (.75, 1.05), (-1.4, 1.0), (-3.4, .86))
+BOUTS = []
+def doigt_tel(y, k):
+    return [((.2, y - .9, -2.35), 1.08 * k), ((3.35, y - .15, -2.25), .94 * k), ((4.72, y + .1, -.72), .82 * k), ((4.36, y + .22, .92), .68 * k)]
+POUCE = [((-1.9, -6.0, -2.5), 1.75), ((-4.0, -3.5, -1.7), 1.24), ((-4.85, -.9, -.25), .95), ((-4.42, 1.35, .72), .74)]
+def bord_manche(p):
+    """Distance au plan qui termine la manche, perpendiculaire à l'avant-bras."""
+    a = np.array([5.1, 21.8, 8.4]); a /= np.linalg.norm(a); return (p - np.array([-2.1, -11.4, -4.1])) @ a
+def ongle(p, bas, bout, r, dehors, long, larg):
+    """Masque 0→1 de l'ongle, posé sur le côté `dehors` de la dernière phalange."""
+    bas, bout, n = (np.array(v, float) for v in (bas, bout, dehors)); a = bout - bas; a /= np.linalg.norm(a)
+    n -= a * (n @ a); n /= np.linalg.norm(n); l = np.cross(a, n); q = p - bout; u, v, h = q @ a, q @ l, q @ n
+    f = ((np.abs(u + long * .45) / long) ** 3 + (np.abs(v) / larg) ** 3) ** (1 / 3)
+    m = np.clip((1.12 - f) / .26, 0, 1) * np.clip(h / (r * .25), 0, 1) * (h < r * 2); return m * m * (3 - 2 * m)
+def ongles_tel(p):
+    d = ongle(p, POUCE[2][0], POUCE[3][0], .74, (-.5, 0, .87), .70, .52)
+    for y, k in DOIGTS: c = doigt_tel(y, k); d = np.maximum(d, ongle(p, c[2][0], c[3][0], .68 * k, (1, .05, .1), .62 * k, .50 * k))
+    return d
+def main_tel(p):
+    d = boite(p, (-.9, -2.0, -2.75), (3.0, 5.0, 1.45), 1.4)
+    for y, k in DOIGTS: d = um(d, chaine(p, doigt_tel(y, k), .22), .32)
+    d = um(d, chaine(p, POUCE, .3), .6)
+    q = p.copy(); q[..., 2] = (q[..., 2] + 3.2) * 1.3 - 3.2
+    d = um(d, chaine(q, [((-1.0, -6.4, -3.0), 2.6), ((-1.7, -10.5, -3.6), 2.45), ((-4.5, -24, -8), 3.2)]), 1.4)
+    o = ongles_tel(p); d = d - .045 * o + .07 * o * (1 - o)
+    manche = cap(p, (-2.1, -12.2, -4.1), (-7.2, -34, -12.5), 3.75, 5.6)
+    s = -(p[..., 1] + 12.2)
+    manche = manche + .10 * np.sin(p[..., 1] * 1.9 + 1.3 * np.sin(p[..., 0] * .7) + p[..., 2] * .5) * np.clip(s / 3, 0, 1) + .07 * np.sin(p[..., 1] * .8 - p[..., 0] * 1.1)
+    b = bord_manche(p)
+    manche = um(manche, np.maximum(cap(p, (-2.1, -12.2, -4.1), (-7.2, -34, -12.5), 3.93, 5.8), np.abs(b + .55) - .5), .12)  # ourlet
+    manche = -um(-manche, -b, .22)  # bord franc et arrondi
+    d = np.minimum(d, np.maximum(manche, -cap(p, (-1.4, -9.2, -2.95), (-3.0, -16, -5.6), 3.32, 3.4)))
+    return np.maximum(d, -boite(p, (0, 0, 0), (TEL[0] + .01, TEL[1] + .01, TEL[2] + .01), .35))
+def peau_tel(P, N):
+    c = np.ones((len(P), 3))
+    def tache(o, r, col, k):
+        w = np.exp(-np.sum((P - np.array(o)) ** 2, 1) / r ** 2)[:, None] * k; return c * (1 - w) + c * np.array(col) * w
+    for y, k in DOIGTS:
+        c = tache((4.4, y + .2, .9), .9, (1.10, .80, .76), .75); c = tache((4.9, y + .1, -.8), .7, (1.0, .78, .72), .7)
+        # plis de la dernière phalange, sur le dos du doigt
+        for z0 in (-.62, -.42, -.22): c *= (1 - .20 * np.clip(N[:, 0], 0, 1) * (np.abs(P[:, 1] - y - .1) < .8) * np.exp(-((P[:, 2] - z0) / .05) ** 2))[:, None]
+    c = tache((-4.5, 1.3, .7), 1.0, (1.10, .80, .76), .75); c = tache((-4.95, -.9, -.2), .9, (1.0, .78, .72), .7)
+    for y0 in (-1.2, -.95, -.7, -.45): c *= (1 - .20 * (P[:, 0] < -3.9) * np.exp(-((P[:, 1] - y0 - .1 * np.sin(P[:, 2] * 4)) / .05) ** 2))[:, None]
+    n = ongles_tel(P) > .6
+    c[n] = np.array([1.50, 1.52, 1.62])
+    m = (cap(P, (-2.1, -12.2, -4.1), (-7.2, -34, -12.5), 3.75, 5.6) > -.75) & (bord_manche(P) < .15)
+    c[m] = np.array([-1, 0, 0])  # tissu : repéré par le rouge négatif
+    return c
+
 def mailler(f, bas, haut, pas, couleur, nom):
     ax = [np.arange(a, b, pas) for a, b in zip(bas, haut)]
     v = np.empty([len(a) for a in ax], np.float32)
@@ -65,7 +117,7 @@ def mailler(f, bas, haut, pas, couleur, nom):
     N = np.stack([f(P + e * u) - f(P - e * u) for u in np.eye(3)], -1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
     P = P - f(P)[:, None] * N * .8
     occ = sum(np.clip(f(P + N * d) / d, 0, 1) for d in (.3, .8, 1.8)) / 3
-    C = couleur(P, N) * (.35 + .65 * np.clip(occ * 1.1, 0, 1) ** 1.2)[:, None]
+    C = couleur(P, N); C = np.where(C[:, :1] < 0, -1., C) * (.35 + .65 * np.clip(occ * 1.1, 0, 1) ** 1.2)[:, None]
     # sens des faces vers l'extérieur
     fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
     if (fn * N[F[:, 0]]).sum() < 0: F = F[:, ::-1]
@@ -93,5 +145,7 @@ def laine(P, N):
     c[s > 13.1] = np.array([.035, .06, .11]); return c
 
 if __name__ == '__main__':
+    if len(sys.argv) == 4 and sys.argv[1] == 'tel':
+        mailler(main_tel, (-11.5, -25, -14), (6.2, 5.0, 2.2), .115, peau_tel, sys.argv[3]); sys.exit()
     mailler(main, (-4, -.4, -6), (8, 46.5, 4.2), .17, peau, sys.argv[1])
     mailler(gant, (-6.8, -5, -4.2), (6.8, 30, 42), .2, laine, sys.argv[2])

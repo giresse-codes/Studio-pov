@@ -18,8 +18,8 @@ float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
 /** Ajoute un relief calculé `float relief(vec3 p, vec3 n)` à une matière. */
 const avecRelief = (m: THREE.MeshPhysicalMaterial, corps: string, force: number, couleur = '') => {
 	m.onBeforeCompile = (s) => {
-		s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vNO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vNO=normal;');
-		s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO,vNO; ${BRUIT}\nfloat relief(vec3 p, vec3 n){ ${corps} }`)
+		s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vNO; varying float vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vNO=normal; vT=1.;\n#ifdef USE_COLOR\nvT=color.r;\n#endif');
+		s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO,vNO; varying float vT; ${BRUIT}\nfloat relief(vec3 p, vec3 n){ ${corps} }`)
 			.replace('#include <color_fragment>', `#include <color_fragment>\nfloat rl=relief(vO,normalize(vNO)); ${couleur}`)
 			.replace('#include <normal_fragment_maps>', `{ vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); float a=dFdx(rl), b=dFdy(rl);
 				vec3 r1=cross(dy,normal), r2=cross(normal,dx); float dt=dot(dx,r1);
@@ -42,6 +42,16 @@ export const Main: React.FC<{geo: THREE.BufferGeometry; contact: [number, number
 			</group>
 		</group>
 	);
+};
+
+/** Main gauche qui tient le téléphone par derrière ; à placer dans le repère du téléphone. Manche de veste comprise. */
+export const MainTel: React.FC<{geo: THREE.BufferGeometry}> = ({geo}) => {
+	const m = useMemo(() => avecRelief(new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.56, 0.31, 0.205), vertexColors: true, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.9, 0.45, 0.32), clearcoat: 0.10, clearcoatRoughness: 0.45}),
+		// peau : grain fin et petites rides ; tissu : armure en biais
+		`if(vT<0.){ vec2 q=vec2(atan(p.x+4.,p.z+7.)*5.,p.y)*4.2; return .5+.5*sin((q.x+q.y)*6.283)*(.6+.4*n3(p*20.)); }
+		 return .45*n3(p*11.)+.35*n3(p*vec3(26.,30.,26.))+.2*n3(p*vec3(4.,16.,4.));`, 0.0075,
+		'if(vT<0.){ diffuseColor.rgb=vec3(.030,.052,.085)*(.55+.6*rl)*(.7+.6*n3(vO*.8)); } else diffuseColor.rgb*=.90+.20*n3(vO*1.7);'), []);
+	return <mesh geometry={geo} material={m} position-y={0.5} rotation-x={-Math.PI / 2} scale={ECH_CM} castShadow receiveShadow />;
 };
 
 /** Saucisse de 15 cm, brillante, bout à l'origine, axe +Y. */
