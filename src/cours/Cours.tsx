@@ -17,19 +17,21 @@ import type {DonneesLecon} from './types';
  * Tout ce qui change d'une leçon à l'autre est dans src/cours/lecons/cours-NN/ (fichier de données).
  */
 
-export type CoursProps = {lecon: number};
+/** sonSeul : rend uniquement la bande son (rendu audio rapide, sans 3D). */
+export type CoursProps = {lecon: number; sonSeul?: boolean};
 
 const ProfAnime: React.FC<{lecon: DonneesLecon}> = ({lecon}) => {
   const f = useCurrentFrame();
   return <Prof p={[2.15, 0, -3.15]} ry={-0.35} pose={lecon.poseProf(f)} />;
 };
 
-export const Cours: React.FC<CoursProps> = ({lecon: n}) => {
+export const Cours: React.FC<CoursProps> = ({lecon: n, sonSeul}) => {
   const f = useCurrentFrame();
   const lecon = LECONS[n];
   if (!lecon) throw new Error(`Leçon ${n} introuvable dans src/cours/lecons/index.ts`);
   const {Tableau, Decor, leo, ines, mots} = lecon;
   const finVoix = mots[mots.length - 1].e * 30;
+  if (sonSeul) return <AbsoluteFill><Bande voix={lecon.voix} mots={mots} effets={lecon.effets} ambiance="ambiances/classe.mp3" musique="musiques/douce.mp3" volAmbiance={0.12} volMusique={0.09} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{background: '#f4dcc0'}}>
       <ThreeCanvas width={LARGEUR} height={HAUTEUR} shadows camera={{fov: 50, near: 0.1, far: 60, position: lecon.plans[0].pos}}>
