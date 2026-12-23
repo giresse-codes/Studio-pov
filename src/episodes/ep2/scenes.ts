@@ -46,7 +46,7 @@ export const PLANS: Plan[] = [
 	plan(14.34, [3.4, 2.6, 9.6], [0.1, 0.4, 0.4], [2.6, 2.2, 8.8], [0.1, 0.3, 0.4], 46, 9, 0.25),
 	plan(15.5, [8.6, 2.0, 21.5], [0, -1.7, 0], [7.6, 1.8, 20.6], [0, -1.7, 0], 46),
 	// 5. vingt mille kilomètres
-	plan(17.6, [6, 34, 24], [0, 28, 0], [10, 6, 108], [0, 2, 0], 45, 60, 0, {pose: 3.2}),
+	plan(17.6, [6, 34, 24], [0, 28, 0], [10, 6, 108], [0, 2, 0], 45, 60, 0, {coupe: [0, 1], pose: 3.2}),
 	// 6. il parle, il n'écoute pas
 	plan(21.16, [9.5, 5.5, 25], [0, -3.4, 0], [8.2, 4.5, 24], [0, -3.8, 0], 48),
 	plan(23.72, [-8.5, 0.8, 14.5], [0.4, -5.2, 0], [-7.4, 0.2, 13.8], [0.4, -5.6, 0], 54),
@@ -119,7 +119,7 @@ export const etat = (t: number): Etat => {
 	if (t < 17.6) return {...e, terre: {...e.terre, position: [-30, -360, -400]}, sat: {...ouvert, rotation: [0.04, 0.10 + (t - 14) * 0.02, 0.05], ouvre: pose(t, 11.95, 0.9)}};
 	if (t < 21.16) return {...e, terre: {position: [0, -26, 0], rayon: 13, tour: -0.6 + t * 0.01, penche: 0.35}, sat: {position: [0, 28.2, 0], rotation: [0.12, 0.3 + t * 0.03, 0.06], ouvre: 0, ailes: -0.35, taille: 0.62}, mesure: glisse(t, 18.3, 19.3)};
 	if (t < 26.74) return {...e, terre: {...e.terre, position: [-20, -372, -330]}, sat: {...ouvert, rotation: [0.03, 0.25 + (t - 23) * 0.02, 0.04], ouvre: 0}, ondes: {de: [0, -3.4, 0], axe: [0, -1, 0], portee: 46, pas: 5.2, vitesse: 8.5, ouverture: 0.40, force: Math.min(1, (t - 21.1) / 0.3)}};
-	if (t < 27.5) return {...e, lieu: 'nuages', nuages: rampe(t, 26.74, 27.6, 0.56, 0.26), ondes: {de: [0, 14, 10], axe: [0, -0.72, -0.69], portee: 46, pas: 7, vitesse: 16, ouverture: 0.42, force: 1}};
+	if (t < 27.5) return {...e, lieu: 'nuages', nuages: rampe(t, 26.74, 27.6, 0.34, 0.04), ondes: {de: [0, 14, 10], axe: [0, -0.72, -0.69], portee: 60, pas: 7, vitesse: 16, ouverture: 0.1, force: 1}};
 	if (t < 28.78) return {...rue, signaux: 1, tel: {dy: -2.6, point: 1}, ondes: {de: [-3, 42, -28], axe: [3, -40, 27], portee: 47, pas: 6, vitesse: 14, ouverture: 0.16, force: 1}};
 	if (t < 34.18) { // deux horloges : celle du message (or) et celle du téléphone, un peu plus loin dans le temps
 		const n = 0.07, tb = bat(Math.min(t, 31.9)), a = pose(t, 28.82, 0.5), b = pose(t, 29.3, 0.5), g = glisse(t, 30.1, 30.7);
