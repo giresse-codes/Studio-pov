@@ -22,3 +22,9 @@
 - `objets/` : Poly Haven, `brass_pot_01`, `wooden_bowl_01`, `food_apple_01`, `jug_01`, `food_pears_asian_01` (CC0).
 - `matieres/brique_*` : Poly Haven, `brick_wall_04` (CC0) ; `matieres/carreaux_*` : `long_white_tiles` (CC0).
 - `mixage-2.mp3` : voix de l'épisode + sons entièrement synthétisés par `outils/sons2.py`.
+
+## Épisode 3
+
+- `matieres/carrelage_*` : Poly Haven, `interior_tiles` (CC0).
+- `objets/` : Poly Haven, `lemon`, `food_lime_01`, `painted_wooden_chair_01`, `pot_enamel_01`, `wooden_cutting_board`, `wicker_basket_01`, `potted_plant_01`, `ceramic_vase_02` (CC0).
+- `objets/humain-*` : calculés par `outils/humain.py`.

@@ -11,21 +11,22 @@ export const ouvrirMain = (b: ArrayBuffer) => {
 	g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, 128 + nv * 24 + ni * 4, nv * 3), 3, true));
 	return g;
 };
-const BRUIT = `float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+export const BRUIT = `float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
  mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 /** Ajoute un relief calculé `float relief(vec3 p, vec3 n)` à une matière. */
-const avecRelief = (m: THREE.MeshPhysicalMaterial, corps: string, force: number, couleur = '') => {
+export const avecRelief = (m: THREE.MeshPhysicalMaterial, corps: string, force: number, couleur = '', matiere = '', /** le relief s'efface quand il devient plus fin que les pixels */ loin = false) => {
 	m.onBeforeCompile = (s) => {
 		s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vNO; varying float vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vNO=normal; vT=1.;\n#ifdef USE_COLOR\nvT=color.r;\n#endif');
 		s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO,vNO; varying float vT; ${BRUIT}\nfloat relief(vec3 p, vec3 n){ ${corps} }`)
+			.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${matiere}`)
 			.replace('#include <color_fragment>', `#include <color_fragment>\nfloat rl=relief(vO,normalize(vNO)); ${couleur}`)
 			.replace('#include <normal_fragment_maps>', `{ vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); float a=dFdx(rl), b=dFdy(rl);
 				vec3 r1=cross(dy,normal), r2=cross(normal,dx); float dt=dot(dx,r1);
-				vec3 gr=sign(dt)*(a*r1+b*r2)*${force.toFixed(3)}; normal=normalize(abs(dt)*normal-gr); }`);
+				vec3 gr=sign(dt)*(a*r1+b*r2)*${force.toFixed(3)}${loin ? '*(1.-smoothstep(.03,.16,length(fwidth(vO))))' : ''}; normal=normalize(abs(dt)*normal-gr); }`);
 	};
-	m.customProgramCacheKey = () => corps + couleur;
+	m.customProgramCacheKey = () => corps + couleur + matiere + loin;
 	return m;
 };
 export const ECH_CM = 0.8;
