@@ -22,7 +22,7 @@ export const DUREE4 = 62.8;
 type V3 = [number, number, number];
 /** `suit` : le point visé est attaché à la cabine. */
 const ETIQUETTES: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; taille?: number; suit?: boolean}[] = [
-	{texte: '6 CÂBLES', debut: S.quatre + 1.0, fin: S.huit + 0.30, x: 800, y: 420, vise: [2, 36, 0], suit: true, taille: 70},
+	{texte: '6 CÂBLES', debut: S.quatre + 0.68, fin: S.huit + 0.70, x: 800, y: 420, vise: [2, 36, 0], suit: true, taille: 70},
 	{texte: 'RAILS', debut: S.rails + 0.55, fin: S.acier - 0.1, x: 850, y: 560, vise: [8.6, 31, 0]},
 	{texte: 'MÂCHOIRES', debut: S.machoires + 0.95, fin: S.pretes - 0.1, x: 700, y: 1520, vise: [RAIL, MACH, 0], suit: true},
 	{texte: 'STOP', debut: S.stop - 0.05, fin: S.personne - 0.1, x: 290, y: 420, vise: [RAIL, MACH + 0.6, -0.8], taille: 110, suit: true},

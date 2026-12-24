@@ -27,10 +27,10 @@ export const PLANS: Plan4[] = [
 	plan(0, [4.6, 70.5, 10.5], [0.9, 72.6, 0], [4.0, 70, 9.5], [0.6, 72.2, 0], 42, 0.5, {suit: true}),
 	plan(0.98, [7.8, 48, 48], [0, 22, 0], [6.3, 43, 44], [0, 19, 0], 46, 0.2, {suit: true, net: 45}),
 	plan(S.fil, [-17, 41, 50], [0.2, 19.5, 0], [-13, 37, 46], [0.2, 18.5, 0], 46, 0.15, {suit: true, coupe: D}),
-	plan(S.films, [3.2, 13.5, 16.5], [0, 16.6, 0], [2.4, 13.8, 14.5], [0, 16.9, 0], 40, 0.35, {suit: true, coupe: B}),
+	plan(S.films, [3.2, 13.5, 16.5], [0, 15.2, 0], [2.4, 13.8, 14.5], [0, 15.5, 0], 40, 0.35, {suit: true, coupe: B}),
 	plan(S.lache, [4.2, 36, 11], [0.4, 37.6, 0], [3.4, 36.4, 8.4], [0.4, 37.6, 0], 40, 0.5, {suit: true, coupe: H}),
 	plan(S.plusieurs, [9, 42, 23], [0, 33, 0], [6, 40, 21], [0, 33.2, 0], 46, 0.25, {suit: true, coupe: D}),
-	plan(S.huit + 0.35, [-5.5, 25.6, 13], [0.2, 36, 0], [-4.5, 25.8, 12], [0.2, 37, 0], 52, 0.3, {suit: true}),
+	plan(S.huit + 0.75, [-5.5, 25.6, 13], [0.2, 36, 0], [-4.5, 25.8, 12], [0.2, 37, 0], 52, 0.3, {suit: true}),
 	plan(S.suffit, [10, 32, 58], [0, 20, 0], [7, 29, 54], [0, 19.5, 0], 42, 0.1, {suit: true, coupe: G}),
 	plan(S.controle, [3.4, 33.2, 10], [0, 33.6, 0], [2.4, 33.8, 9.4], [0, 33.8, 0], 40, 0.5, {suit: true, coupe: H}),
 	plan(S.change, [-4.2, 31.6, 13], [1.0, 33.4, 0], [-3.2, 32.2, 12], [1.0, 33.6, 0], 42, 0.4, {suit: true}),
@@ -101,8 +101,8 @@ const tousV = (f: (i: number) => boolean) => CABLES.map((_, i) => f(i));
 const SEUL = 3;
 export const MONTEE = JEU / PENTE;
 /** Pose des cinq autres câbles, un par un. */
-export const poseCable = (t: number, i: number) => { const o = [0, 5, 1, 4, 2].indexOf(i); if (o < 0) return 0; const a = S.plusieurs + 0.35 + o * 0.36, u = (t - a) / 0.26; return u < 0 ? 200 : u < 1 ? 46 * (1 - u * u) : 0.7 * Math.abs(Math.sin((u - 1) * 5)) * Math.exp(-(u - 1) * 2.4); };
-export const POSES = [0, 1, 2, 3, 4].map((o) => S.plusieurs + 0.35 + o * 0.36 + 0.26);
+export const poseCable = (t: number, i: number) => { const o = [0, 5, 1, 4, 2].indexOf(i); if (o < 0) return 0; const a = S.plusieurs + 0.35 + o * 0.30, u = (t - a) / 0.26; return u < 0 ? 200 : u < 1 ? 46 * (1 - u * u) : 0.7 * Math.abs(Math.sin((u - 1) * 5)) * Math.exp(-(u - 1) * 2.4); };
+export const POSES = [0, 1, 2, 3, 4].map((o) => S.plusieurs + 0.35 + o * 0.30 + 0.26);
 /** Les cinq câbles s'écartent : 0 = en place, 1 = partis sur les côtés. */
 export const ecarteCable = (t: number) => t < S.suffit || t > S.controle ? 0 : doux((t - S.suffit - 0.15) / 0.5);
 export const etat = (t: number): Etat => {
