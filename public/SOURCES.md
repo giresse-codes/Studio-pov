@@ -29,3 +29,10 @@
 - `objets/` : Poly Haven, `lemon`, `food_lime_01`, `painted_wooden_chair_01`, `pot_enamel_01`, `wooden_cutting_board`, `wicker_basket_01`, `potted_plant_01`, `ceramic_vase_02` (CC0).
 - `objets/humain-*` : calculés par `outils/humain.py`.
 - `mixage-3.mp3` : voix de l'épisode + sons entièrement synthétisés par `outils/sons3.py`.
+
+## Épisode 4
+
+- `matieres/beton_*` : Poly Haven, `concrete_wall_008` ; `matieres/pierre_*` : `marble_01` ; `matieres/parquet_*` : `laminate_floor_02` (CC0).
+- `decors/hall.jpg` : Poly Haven, `entrance_hall` (CC0), désaturée et floutée, pour les reflets seulement.
+- `objets/` : Poly Haven, `modern_arm_chair_01`, `pachira_aquatica_01`, `modern_ceiling_lamp_01`, `modern_wooden_cabinet`, `modern_coffee_table_01`, `wooden_axe`, `bolt_cutters_01` (CC0).
+- `objets/p4-*` : calculés par `outils/perso4.py`.
