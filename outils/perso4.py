@@ -173,11 +173,42 @@ def main_fermee(p):
         r = (.95, .99, .94, .84)[i]; R = 1.9 + r - .08; c = (-2.2, -35.5)
         d = um(d, chaine(p, [((c[0] + R * np.cos(a), c[1] + R * np.sin(a), z), r * k) for a, k in ((.55, 1.06), (-.5, 1.03), (-1.45, 1.), (-2.35, .95), (-3.2, .85))], .2), .35)
     return um(d, chaine(p, [((-.2, -29.2, -3.0), 1.7), ((-2.6, -31.4, -4.0), 1.25), ((-4.6, -33.2, -3.4), 1.0), ((-5.3, -35.0, -2.5), .85)], .4), .8)
+# --- foule de 1854 : manteau, robe, tête, bras levés ; couleurs claires, teintées ensuite une par une
+def bras_foule(p, leve):
+    d = None
+    for s in (-1, 1): c = chaine(p, [((s * 19, 136, 0), 6.2), ((s * 27, 156, -3), 5.2), ((s * 23, 180, -6), 4.4)] if leve else [((s * 19, 136, 0), 6.2), ((s * 23, 110, 1), 5.4), ((s * 21.5, 86, -5), 4.4)], 2.); d = c if d is None else np.minimum(d, c)
+    return d
+def mains_foule(p, leve):
+    d = None
+    for s in (-1, 1): c = ell(p, (s * 22.5, 189, -7) if leve else (s * 21, 78, -7), (4.0, 7.5, 3.2)); d = c if d is None else np.minimum(d, c)
+    return d
+def manteau(leve):
+    def f(p):
+        d = um(boite(p, (0, 112, 0), (17, 30, 11), 8.5), cap(sym(p), (3, 141.5, 1.5), (16.5, 138.5, .5), 6.4, 6.6), 5.)
+        h = np.clip((95 - p[..., 1]) / 45, 0, 1); j = ell(p * A((1, 0, 1)) , (0, 0, 0), (17.5, 1e3, 12.5)) - 5.5 * h - .9 * h * np.sin(np.arctan2(p[..., 2], p[..., 0]) * 9); d = um(d, np.maximum(j * .8, np.abs(p[..., 1] - 76) - 26), 2.5)
+        d = um(d, bras_foule(p, leve), 2.5) + plis(p, .5, .25); v = np.abs(p[..., 0]) - np.clip((p[..., 1] - 108) * .20, .1, 5.5)
+        return moins(moins(d, np.maximum(v, p[..., 2] + 3), .6), ell(p, (0, 148, -2), (7.6, 7.2, 8.4)), .5)
+    return f
+def plastron(p): return np.maximum(np.maximum(boite(p, (0, 122, .4), (13, 20, 10.2), 7), np.abs(p[..., 0]) - 6.5), p[..., 2] + 2)
+def cravate(p): return um(ell(p, (0, 141.5, -9.6), (3.4, 1.8, 1.4)), ell(p, (0, 137, -10.2), (1.9, 4.5, 1.0)), .6)
+def jambes(p): return np.minimum.reduce([cap(p, (s * 8.5, 82, 0), (s * 9.5, 8, 0), 8.2, 6.6) for s in (-1, 1)])
+def bottes(p): return np.minimum.reduce([um(ell(p, (s * 10.5, 3.6, -5), (5, 4, 12.5)), cap(p, (s * 9.5, 4, 1), (s * 9.5, 13, 1), 5, 5), 2.) for s in (-1, 1)])
+def robe(leve):
+    def f(p):
+        r = np.hypot(p[..., 0], p[..., 2]); a = np.arctan2(p[..., 2], p[..., 0]); u = np.clip((100 - p[..., 1]) / 98, 0, 1)
+        j = (r - (12.5 + 27 * u ** .62) - (.4 + 1.5 * u) * np.sin(a * 17 + 2 * np.sin(a * 3)) * u) * .72; j = np.maximum(j, np.maximum(p[..., 1] - 102, 1.5 - p[..., 1]))
+        b = um(boite(p, (0, 118, 0), (12.5, 22, 9.5), 7.5), cap(sym(p), (3, 139, 1), (15, 135.5, .5), 5.4, 5.6), 4.); b = um(b, ell(p, (0, 121, -4.5), (11.5, 9, 7.5)), 4.)
+        return moins(um(um(j, b, 3.), bras_foule(p, leve), 2.), ell(p, (0, 148, -2), (7.2, 9., 8.4)), .5) + plis(p, .35, .25)
+    return f
+FOULE = {f'f-{n}{"-leve" if l else ""}': [(f(l), (.85, .85, .85)), (lambda p, l=l: mains_foule(p, l), (.95, .60, .46))] + x for l in (0, 1) for n, f, x in (('manteau', manteau, [(plastron, (1.05, .93, .88)), (cravate, (.10, .09, .12)), (jambes, (.42, .40, .38)), (bottes, (.07, .05, .04))]), ('robe', robe, []))}
+TETES['f-tete'] = (Tete(haut=.80, bas=.58, bouche=1.0, large=2.4, coin=.03, front=.8), H.PEAU, A((.085, .040, .018)))
 if __name__ == '__main__':
     o = sys.argv[1]; pt = float(os.environ.get('PAS', .16)); T = lambda f: H.tourne(f)
     for n in sys.argv[2:]:
         if n in TETES:
             s, pe, ch = TETES[n]; H.mailler(T(s), (-10.5, -19.5, -11.5), (10.5, 14.8, 14), pt, lambda P, N: s.couleur(P * A((-1, 1, -1)), N, pe, ch), f'{o}-{n}.bin')
+        elif n in FOULE: H.mailler(lambda p, L=FOULE[n]: np.minimum.reduce([f(p) for f, _ in L]), (-44, -1, -44), (44, 200, 44), 1.15, H.coul(FOULE[n]), f'{o}-{n}.bin')
+        elif n == 'o-poing': H.mailler(lambda p: np.minimum(manche_avant(p), np.maximum(main_fermee(p), p[..., 1] + 23)), (-9, -43, -9), (7, 7, 9), .30, lambda P, N: np.where((manche_avant(P) < np.maximum(main_fermee(P), P[:, 1] + 23))[:, None], A((.62, .58, .50)), H.PEAU * A((1.03, .92, .88))), f'{o}-{n}.bin')
         elif n in CORPS: H.mailler(lambda p, L=CORPS[n]: np.minimum.reduce([f(p) for f, _ in L]), (-28, -1, -24), (28, 152, 17), .45, H.coul(CORPS[n]), f'{o}-{n}.bin')
         elif n == 'manches':
             for k, c, pe in (('heros', OCRE, H.PEAU), ('voisin', (.26, .035, .045), A((.64, .36, .26)))):

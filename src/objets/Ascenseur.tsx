@@ -64,7 +64,7 @@ export const Machoire: React.FC<{s: number; serre: number; m: MatAsc}> = ({s, se
 	);
 };
 /** Cabine complète : panneaux transparents, portes inox au fond, étrier, plancher et mâchoires. */
-export const Cabine: React.FC<{m: MatAsc; serre?: number; frontal?: boolean}> = ({m, serre = 0, frontal = true}) => {
+export const Cabine: React.FC<{m: MatAsc; serre?: number; frontal?: boolean; /** câbles attachés */ attaches?: boolean[]}> = ({m, serre = 0, frontal = true, attaches}) => {
 	const {x: X, z: Z, h: H} = CAB, ress = useMemo(() => { const p: THREE.Vector3[] = []; for (let i = 0; i <= 160; i++) { const a = (i / 160) * Math.PI * 12; p.push(new THREE.Vector3(Math.cos(a) * 0.24, (i / 160) * 1.5, Math.sin(a) * 0.24)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 260, 0.06, 8); }, []);
 	return (
 		<>
@@ -77,7 +77,7 @@ export const Cabine: React.FC<{m: MatAsc; serre?: number; frontal?: boolean}> = 
 			{/* étrier : montants, traverse haute, patins */}
 			{[-1, 1].map((s) => <group key={s}>{[-1.1, 1.1].map((z) => <M key={z} g={boite(0.3, H + 6.2, 0.9, 0.05)} m={m.peint} p={[s * (X + 0.62), H / 2 + 0.6, z]} />)}{[H + 2.4].map((y) => <group key={y} position={[s * (RAIL + 0.35), y, 0]}><M g={boite(1.4, 1.8, 0.45, 0.1)} m={m.fer} p={[0, 0, 0.55]} /><M g={boite(1.4, 1.8, 0.45, 0.1)} m={m.fer} p={[0, 0, -0.55]} /><M g={boite(0.9, 1.1, 2.4, 0.1)} m={m.jaune} p={[-0.75, 0, 0]} /></group>)}</group>)}
 			{[-1.3, 1.3].map((z) => <M key={z} g={boite(2 * X + 1.9, 1.9, 0.4, 0.06)} m={m.peint} p={[0, H + 2.6, z]} />)}<M g={boite(6.2, 0.5, 2.9, 0.08)} m={m.fer} p={[0, H + 1.9, 0]} />
-			{CABLES.map((x) => <group key={x} position={[x, H + 2.15, 0]}><mesh geometry={ress} material={m.ressort} castShadow /><M g={cyl(0.30, 0.30, 0.22, 6)} m={m.poli} p={[0, 1.62, 0]} /><M g={cyl(0.13, 0.26, 1.3, 20)} m={m.poli} p={[0, 2.3, 0]} /></group>)}
+			{CABLES.map((x, i) => attaches && !attaches[i] ? null : <group key={x} position={[x, H + 2.15, 0]}><mesh geometry={ress} material={m.ressort} castShadow /><M g={cyl(0.30, 0.30, 0.22, 6)} m={m.poli} p={[0, 1.62, 0]} /><M g={cyl(0.13, 0.26, 1.3, 20)} m={m.poli} p={[0, 2.3, 0]} /></group>)}
 			{/* plafond et lumières */}
 			<M g={boite(2 * X + 0.5, 0.35, 2 * Z + 0.5, 0.06)} m={m.inoxH} p={[0, H + 0.45, 0]} /><M g={boite(2 * X, 0.25, 2 * Z, 0.05)} m={m.plafond} p={[0, H + 0.14, 0]} />
 			{[-3.4, 0, 3.4].map((x) => [-2.7, 2.7].map((z) => <group key={`${x}${z}`} position={[x, H, z]}><mesh material={m.lampe} rotation-x={Math.PI / 2}><circleGeometry args={[0.62, 40]} /></mesh><mesh material={m.poli} rotation-x={Math.PI / 2}><torusGeometry args={[0.70, 0.09, 12, 48]} /></mesh></group>))}
@@ -106,13 +106,13 @@ export const Contrepoids: React.FC<{m: MatAsc; y: number}> = ({m, y}) => (
 	<group position={[0, y, -7.5]}>{new Array(9).fill(0).map((_, i) => <M key={i} g={boite(8.6, 1.7, 1.5, 0.14)} m={m.fonte} p={[(hasard(i) - 0.5) * 0.12, -7 + i * 1.75, 0]} />)}{[-4.6, 4.6].map((x) => <M key={x} g={boite(0.5, 19, 1.7, 0.06)} m={m.peint} p={[x, 0, 0]} />)}{[-9.2, 9.2].map((yy) => <M key={yy} g={boite(9.7, 0.9, 1.7, 0.06)} m={m.peint} p={[0, yy, 0]} />)}</group>
 );
 /** Étincelles : traits de lumière qui partent des coins. `age` en secondes depuis le contact. */
-export const Etincelles: React.FC<{origines: V3[]; age: number; n?: number; force?: number}> = ({origines, age, n = 420, force = 1}) => {
+export const Etincelles: React.FC<{origines: V3[]; age: number; n?: number; force?: number; /** épaisseur, pour les plans larges */ gros?: number}> = ({origines, age, n = 420, force = 1, gros = 1}) => {
 	const im = useMemo(() => { const x = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 10).scale(1, 0.5, 1), new THREE.MeshBasicMaterial({toneMapped: false}), 900); x.frustumCulled = false; return x; }, []);
 	const o = new THREE.Object3D(), h = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), c = new THREE.Color(); im.count = age > 0 ? n : 0;
 	for (let i = 0; i < im.count; i++) {
 		const vie = 0.12 + 0.30 * hasard(i, 1), a = age + hasard(i, 2) * vie, tour = Math.floor(a / vie), u = (a % vie) / vie, k = i + tour * 37, [x, y, z] = origines[i % origines.length], dz = Math.sign(z) || 1;
 		const an = (hasard(k, 3) - 0.35) * 2.2, q = (9 + 34 * hasard(k, 4) ** 1.7) * force; v.set((hasard(k, 6) - 0.75) * 0.9, Math.sin(an) * 1.0 + 0.25, dz * Math.cos(an) * 0.9).normalize().multiplyScalar(q);
-		const T = u * vie; o.position.set(x + v.x * T, y + (hasard(k, 5) - 0.5) * 2.2 + v.y * T - 45 * T * T, z + v.z * T); v.y -= 90 * T; const l = v.length() * 0.026 * (1 - 0.6 * u); o.quaternion.setFromUnitVectors(h, v.clone().normalize()); o.scale.set(0.024 * (1 - 0.6 * u), l, 0.024 * (1 - 0.6 * u)); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+		const T = u * vie; o.position.set(x + v.x * T, y + (hasard(k, 5) - 0.5) * 2.2 + v.y * T - 45 * T * T, z + v.z * T); v.y -= 90 * T; const l = v.length() * 0.026 * (1 - 0.6 * u); o.quaternion.setFromUnitVectors(h, v.clone().normalize()); o.scale.set(0.024 * gros * (1 - 0.6 * u), l, 0.024 * gros * (1 - 0.6 * u)); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
 		im.setColorAt(i, c.setRGB(9, 5.2 - 3.4 * u, 1.9 - 1.75 * u).multiplyScalar(1.1 - 0.75 * u));
 	}
 	im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;

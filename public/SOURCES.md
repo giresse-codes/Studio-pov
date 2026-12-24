@@ -34,5 +34,5 @@
 
 - `matieres/beton_*` : Poly Haven, `concrete_wall_008` ; `matieres/pierre_*` : `marble_01` ; `matieres/parquet_*` : `laminate_floor_02` (CC0).
 - `decors/hall.jpg` : Poly Haven, `entrance_hall` (CC0), désaturée et floutée, pour les reflets seulement.
-- `objets/` : Poly Haven, `modern_arm_chair_01`, `pachira_aquatica_01`, `modern_ceiling_lamp_01`, `modern_wooden_cabinet`, `modern_coffee_table_01`, `wooden_axe`, `bolt_cutters_01` (CC0).
+- `objets/` : Poly Haven, `modern_arm_chair_01`, `pachira_aquatica_01`, `modern_ceiling_lamp_01`, `modern_wooden_cabinet`, `modern_coffee_table_01`, `wooden_axe` (CC0).
 - `objets/p4-*` : calculés par `outils/perso4.py`.

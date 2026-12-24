@@ -13,7 +13,7 @@ export const saisir = (s: number, x: number, y: number): Membre => {
 	return {epaule: [0, 0, Math.atan2(dx, -dy) - Math.atan2(L2 * Math.sin(b), L1 + L2 * Math.cos(b))], coude: [0, 0, b - d], serre: true};
 };
 /** Oeil : sphère au regard mobile. `large` : pupille. */
-const oeil = (iris: THREE.Color, pupille: number) => {
+export const matOeil = (iris: THREE.Color, pupille: number) => {
 	const m = new THREE.MeshPhysicalMaterial({color: 0xffffff, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9});
 	m.onBeforeCompile = (s) => {
 		s.uniforms.ir = {value: iris}; s.uniforms.pu = {value: pupille};
@@ -26,17 +26,20 @@ const oeil = (iris: THREE.Color, pupille: number) => {
 	};
 	m.customProgramCacheKey = () => 'oeil4'; return m;
 };
+const PEAU = {vertexColors: true, roughness: 0.50, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.9, 0.42, 0.3), clearcoat: 0.18, clearcoatRoughness: 0.42};
+/** Tête : peau, et poils là où la couleur est négative (creux et mèches). */
+export const matTete = (poils: [V3, V3]) => { const m = avecRelief(new THREE.MeshPhysicalMaterial(PEAU), 'if(vT<0.){ return .5*n3(p*vec3(9.,3.5,3.5))+.5*n3(p*vec3(24.,7.,7.)); } return .5*n3(p*8.)+.5*n3(p*17.);', 0.005,
+				`if(vT<0.||diffuseColor.b<0.){ diffuseColor.rgb=mix(vec3(${poils[0].map((x) => x.toFixed(4)).join()}),vec3(${poils[1].map((x) => x.toFixed(4)).join()}),rl*rl)*(.35+.65*(vT<0.?abs(vT):.9)); } else diffuseColor.rgb*=.94+.14*n3(vO*1.6);`, 'if(vT<0.){ material.clearcoat=0.; material.sheenColor*=.10; material.roughness=.74; material.specularColor*=.2; }', true); m.shadowSide = THREE.FrontSide; return m; };
 export const Perso4: React.FC<{geo: GeoPerso; tete: THREE.BufferGeometry; pose: Pose4; /** droite-gauche, haut-bas (radians) */ regard?: [number, number]; iris?: V3; pupille?: number; lunettes?: boolean; /** cheveux : creux et mèches */ poils?: [V3, V3]}> = ({geo, tete, pose, regard = [0, 0], iris = [0.10, 0.045, 0.018], pupille = 0.23, lunettes, poils = [[0.020, 0.010, 0.005], [0.115, 0.055, 0.024]]}) => {
 	const R = useMemo(() => {
-		const peau = {vertexColors: true, roughness: 0.50, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.9, 0.42, 0.3), clearcoat: 0.18, clearcoatRoughness: 0.42};
+		const peau = PEAU;
 		const o = (m: THREE.MeshPhysicalMaterial) => { m.shadowSide = THREE.FrontSide; return m; };
 		const tissu = 'vec3 k=vec3(atan(p.x,p.z)*11.,p.y*1.15,0.); return .35*n3(p*1.1)+.30*n3(p*5.)+.35*n3(p*14.);';
 		return {
-			tete: o(avecRelief(new THREE.MeshPhysicalMaterial(peau), 'if(vT<0.){ return .5*n3(p*vec3(9.,3.5,3.5))+.5*n3(p*vec3(24.,7.,7.)); } return .5*n3(p*8.)+.5*n3(p*17.);', 0.005,
-				`if(vT<0.||diffuseColor.b<0.){ diffuseColor.rgb=mix(vec3(${poils[0].map((x) => x.toFixed(4)).join()}),vec3(${poils[1].map((x) => x.toFixed(4)).join()}),rl*rl)*(.35+.65*(vT<0.?abs(vT):.9)); } else diffuseColor.rgb*=.94+.14*n3(vO*1.6);`, 'if(vT<0.){ material.clearcoat=0.; material.sheenColor*=.10; material.roughness=.74; material.specularColor*=.2; }', true)),
+			tete: matTete(poils),
 			peau: o(avecRelief(new THREE.MeshPhysicalMaterial({...peau, clearcoat: 0.1}), 'return .4*n3(p*1.6)+.3*n3(p*5.)+.3*n3(p*12.);', 0.008, 'diffuseColor.rgb*=.90+.18*n3(vO*.9);', 'if(vO.y>-26.9){ material.clearcoat=0.; material.roughness=.86; }', true)),
 			corps: o(avecRelief(new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.84, sheen: 0.45, sheenRoughness: 0.6, sheenColor: new THREE.Color(0.45, 0.36, 0.28)}), tissu, 0.022, 'diffuseColor.rgb*=.88+.20*n3(vO*.6);', '', true)),
-			oeil: oeil(new THREE.Color(...iris), pupille), globe: new THREE.SphereGeometry(1.42, 48, 32),
+			oeil: matOeil(new THREE.Color(...iris), pupille), globe: new THREE.SphereGeometry(1.42, 48, 32),
 		};
 	}, []);
 	const lun = useMemo(() => ({cercle: new THREE.TorusGeometry(2.25, 0.16, 14, 64), verre: new THREE.CircleGeometry(2.2, 48), pont: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-1.05, 0.25, 0.1], [-0.4, 0.75, -0.45], [0.4, 0.75, -0.45], [1.05, 0.25, 0.1]].map((p) => new THREE.Vector3(...(p as V3)))), 24, 0.14, 10), branche: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[5.4, 0.5, 0.5], [7.0, 0.55, 2.4], [7.9, 0.5, 6.5], [7.9, 0.2, 9.4], [7.5, -1.4, 10.8]].map((p) => new THREE.Vector3(...(p as V3)))), 40, 0.14, 10), m: new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.10, 0.045, 0.02), roughness: 0.25, clearcoat: 1}), v: new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: 0.07, roughness: 0.02, clearcoat: 1, envMapIntensity: 0.6, depthWrite: false, side: THREE.DoubleSide})}), []);
