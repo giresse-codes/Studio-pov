@@ -1,5 +1,9 @@
 # Studio POV — règles du studio
 
+## 🇬🇧 Branche new-money-en : chaîne en anglais, commande `#newmoney N`
+
+Chaîne séparée de Finance.Gi, pour les États-Unis, le Royaume-Uni et l'Australie. **Règles, voix off, visuels et légendes : `finance/new-money.md`. Lis ce fichier en entier avant chaque `#newmoney N`** ; il a la priorité sur `finance/new-finance.md`. Voix : `videos/newmoney-NN/voix.wav` (ou `.mp3`). Rendu : `out/newmoney-NN.mp4`. Commit et push sur `new-money-en` uniquement.
+
 ## 🆕 PHASE ACTUELLE : New Finance, commande `#newfinance N` (ou `newfinance#N`)
 
 Nouvelle phase de la chaîne Finance (déc. 2026) : un plan de 45 vidéos qui repart de zéro. **Toutes les règles, le plan, les voix off, les visuels et les légendes sont dans `finance/new-finance.md` : lis ce fichier en entier avant chaque `#newfinance N` et applique-le.** Ne refais aucune ancienne vidéo (`#finance`, `#financechristmas`, `#finance500`) sauf demande explicite.
