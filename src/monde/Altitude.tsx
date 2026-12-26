@@ -26,18 +26,18 @@ export const CielAltitude: React.FC<{dedans?: boolean; force?: number}> = ({deda
 	return <mesh material={mat} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[100, 64, 40]} /></mesh>;
 };
 /** Mer de nuages en vrai relief qui défile sous l'avion. `y` : altitude du creux, `tuile` : taille d'un motif, `haut` : hauteur des bosses. */
-export const MerDeNuages: React.FC<{tex: TexVol; avance: number; y?: number; tuile?: number; haut?: number}> = ({tex, avance, y = -300, tuile = 700, haut = 80}) => {
+export const MerDeNuages: React.FC<{tex: TexVol; avance: number; y?: number; tuile?: number; haut?: number; /** rien au-delà de ce z : la mer ne rentre pas dans la cabine */ zmax?: number}> = ({tex, avance, y = -300, tuile = 700, haut = 80, zmax = 1e5}) => {
 	const geo = useMemo(() => { // grille en éventail : fine près de la caméra
 		const NR = 230, NA = 300, p: number[] = [], id: number[] = [];
 		for (let i = 0; i <= NR; i++) for (let j = 0; j <= NA; j++) { const r = 4 + 1440 * (i / NR) ** 1.9, a = (j / NA) * Math.PI * 2; p.push(r * Math.cos(a), 0, r * Math.sin(a)); }
 		for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; id.push(a, a + 1, b, b, a + 1, b + 1); }
 		const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(id); return g;
 	}, []);
-	const m = useMemo(() => new THREE.ShaderMaterial({fog: false, side: THREE.DoubleSide, uniforms: {c: {value: tex.nuages}, h: {value: tex.relief}, so: {value: SOLEIL5}, av: {value: 0}, tu: {value: 1}, ha: {value: 1}},
+	const m = useMemo(() => new THREE.ShaderMaterial({fog: false, side: THREE.DoubleSide, uniforms: {c: {value: tex.nuages}, h: {value: tex.relief}, so: {value: SOLEIL5}, av: {value: 0}, tu: {value: 1}, ha: {value: 1}, zm: {value: 1e5}},
 		vertexShader: 'uniform sampler2D h; uniform float av,tu,ha; varying vec2 u; varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); u=vec2(p.x-av,p.z)/tu; float r=length(position.xz); p.y+=ha*(textureLod(h,u,1.).r+.45*textureLod(h,u*.37+.3,2.).r)*(1.-.35*smoothstep(600.,1400.,r)); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-		fragmentShader: `uniform sampler2D c; varying vec2 u; varying vec3 w; ${CIEL} void main(){ vec3 a=texture2D(c,u).rgb, b=texture2D(c,u*.37+.3).rgb; vec3 k=a*mix(vec3(.62),vec3(1.12),smoothstep(.35,.85,b)); k=pow(k,vec3(1.75,1.62,1.42))*1.45;
+		fragmentShader: `uniform sampler2D c; uniform float zm; varying vec2 u; varying vec3 w; ${CIEL} void main(){ if(w.z>zm) discard; vec3 a=texture2D(c,u).rgb, b=texture2D(c,u*.37+.3).rgb; vec3 k=a*mix(vec3(.62),vec3(1.12),smoothstep(.35,.85,b)); k=pow(k,vec3(1.75,1.62,1.42))*1.45;
 			vec3 v=w-cameraPosition; float d=length(v); v/=d; float br=1.-exp(-pow(d/760.,2.2)); k=mix(k,ciel(vec3(v.x,0.,v.z))*1.02,br); gl_FragColor=vec4(k,1.); }`}), [tex]);
-	m.uniforms.av.value = avance; m.uniforms.tu.value = tuile; m.uniforms.ha.value = haut;
+	m.uniforms.av.value = avance; m.uniforms.tu.value = tuile; m.uniforms.ha.value = haut; m.uniforms.zm.value = zmax;
 	return <mesh geometry={geo} material={m} position-y={y} frustumCulled={false} renderOrder={-5} />;
 };
 export const Soleil5: React.FC<{centre: V3; rayon: number; force?: number; dir?: THREE.Vector3}> = ({centre, rayon, force = 4.2, dir = SOLEIL5}) => {

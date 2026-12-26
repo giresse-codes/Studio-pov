@@ -92,7 +92,7 @@ const Scene: React.FC<{res: Tex5; t: number; S: Zs; P: Plan5}> = ({res, t, S, P}
 	const p = {nom, a, t, S, res};
 	return <>
 		<CielAltitude dedans={dansCabine} force={dansCabine ? 0.72 : 0.85} />
-		<MerDeNuages tex={res.vol} avance={t * 16} y={lieu === 'section' ? -470 : -250} tuile={lieu === 'section' ? 800 : 640} haut={105} />
+		<MerDeNuages tex={res.vol} avance={t * 16} y={lieu === 'section' ? -470 : ['surprise', 'glace', 'fin'].includes(nom) ? -128 : -250} zmax={lieu === 'section' ? undefined : -14} tuile={lieu === 'section' ? 800 : 640} haut={105} />
 		<Soleil5 centre={dansCabine ? [10, -6, 26] : lieu === 'section' ? [-60, -20, 180] : lieu === 'macro' ? [0, -14, -4] : [0, 0, 0]} rayon={lieu === 'section' ? 330 : lieu === 'macro' ? 12 : dansCabine ? (nom === 'petit' ? 190 : 85) : 60} force={dansCabine ? 5.4 : 4.2} />
 		{lieu === 'section' ? <><Tronc h={h} gonfle={0.012 * doux(a)} /><Cabine m={m} h={h} rangs={[18, -64, -146, -228]} long={[-560, 0]} fond={false} /><Section a={a} t={t} /><mesh position={[-560, -22, 185]} rotation-y={Math.PI / 2} material={m.plafond}><circleGeometry args={[190, 80]} /></mesh>{[-1, 0, 1].map((s) => <mesh key={s} position={[-75, -160 + 4 * Math.abs(s), 185 + s * 84]} material={s ? m.coque : h.alu} castShadow receiveShadow><boxGeometry args={[130, s ? 62 : 76, 78]} /></mesh>)}</> : lieu === 'coupe' ? <><Mur m={h} demi /><Cabine m={m} h={h} rangs={[-66, -148, -230]} places={[32, 77]} long={[-420, -34]} /></> : <Mur m={h} />}
 		{dansCabine || lieu === 'dehors' ? <Cabine m={m} h={h} rangs={nom === 'petit' ? [30, 112, -52] : ['ballon', 'surprise', 'fin', 'glace'].includes(nom) ? [30, 112, 194] : lieu === 'dehors' ? [30, -52] : [120]} places={nom === 'petit' ? [32, 77, 122, 248, 293] : lieu === 'dehors' ? [32, 77, 122] : undefined} sauf={nom === 'petit' ? [[-52, 32], [-52, 77], [-52, 122]] : []} /> : null}
@@ -113,7 +113,7 @@ export const Episode5: React.FC<{images?: number[]; langue?: keyof typeof VERSIO
 	const E: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; taille?: number}[] = [
 		{texte: V.textes.metres, debut: S.metres + 0.35, fin: S.pousse - 0.12, x: 540, y: 470, vise: [-20, 20, 0], taille: 84},
 		...([['3', 2, 0.46, 250], ['2', 1, 0.76, 540], ['1', 0, 1.06, 830]] as const).map(([n, k, d, x]) => ({texte: n, debut: S.trois + d, fin: S.dehors - 0.12, x: 1080 - x, y: 360, vise: [0, 15, (VITRES[k].z0 + VITRES[k].z1) / 2] as V3, taille: 84})),
-		{texte: V.textes.repos, debut: S.repose + 0.4, fin: S.lache - 0.12, x: 720, y: 470, vise: [0, 11, -4.4], taille: 76}, {texte: V.textes.froid, debut: S.moins, fin: S.humidite - 0.12, x: 400, y: 620, vise: [10.5, 8, -9.7], taille: 100},
+		{texte: V.textes.repos, debut: S.repose + 0.4, fin: S.lache - 0.12, x: 720, y: 470, vise: [0, 11, -4.4], taille: 76}, {texte: V.textes.froid, debut: S.moins, fin: S.humidite - 0.12, x: 400, y: 620, vise: [-8.5, 12, -9.7], taille: 100},
 	];
 	const croix = ([['rien', 'trois', 0.35], ['sert', 'perce', -0.05]] as const).find(([d, e, r]) => t >= S[d] + r && t < S[e] - 0.05);
 	return (
