@@ -36,7 +36,7 @@ const Coupe: React.FC<{nom: string; a: number; t: number; S: Zs; res: Tex5}> = (
 	switch (nom) {
 		case 'simple': { const v = Math.max(0, t - S.simple - 1.7); return <><Vitre k={2} demi teinte={0.75 * doux(v / 0.6)} bombe={0} /><Fleches z={pousse(t, VITRES[2].z1)} k={(i) => up(i, 1.35)} taille={1.15} /><Grains pts={air(t, 90, -8.2)} r={0.32} /></>; }
 		case 'pousse': return <><Vitre k={2} demi teinte={0.6 + 0.4 * doux(a)} bombe={0.35 * doux(a) + 0.08 * Math.sin(t * 7)} /><Fleches z={pousse(t, VITRES[2].z1, 1.8)} k={() => 1} taille={1.15 + 0.35 * doux(a / 1.6)} /><Grains pts={air(t, 260, -8.2)} r={0.34} /></>;
-		case 'trois': return <>{([[2, 0.35], [1, 0.72], [0, 1.09]] as const).map(([k, d]) => t > S.trois + d - 0.02 ? <Vitre key={k} k={k} demi trou={false} decal={arrive(S.trois + d)} /> : null)}</>;
+		case 'trois': return <>{([[2, 0.10], [1, 0.40], [0, 0.70]] as const).map(([k, d]) => t > S.trois + d - 0.02 ? <Vitre key={k} k={k} demi trou={false} decal={arrive(S.trois + d)} /> : null)}</>;
 		case 'dehors': return <><Vitre k={0} demi alpha={0.7} /><Vitre k={1} demi alpha={0.7} /><Vitre k={2} demi teinte={doux(a / 0.35)} bombe={0.06 * Math.sin(t * 7)} /><Fleches z={pousse(t, VITRES[2].z1, 0.8)} k={(i) => up(i)} taille={0.52} ys={[-14, -9.3, -4.7, 0, 4.7, 9.3, 14]} /></>;
 		case 'milieu': { const j = 0.9 * Math.exp(-a * 3) * Math.sin(a * 24); return <><Vitre k={0} demi alpha={0.45} /><Vitre k={2} demi alpha={0.45} /><Vitre k={1} demi teinte={-0.32 * doux(a / 0.4)} decal={[2.4 * doux((a - 0.2) / 0.35) * (1 - doux((a - 1.5) / 0.35)), 0, j]} /></>; }
 		case 'touches': { const q = a - 0.42, z = q < 0 ? 16 * (1 - doux(a / 0.42)) : 0.5 * Math.max(0, Math.sin(q * 10)) * (q < 0.95 ? 1 : 0); return <><Vitre k={2} demi teinte={-0.3 * doux((a - 1.0) / 0.4)} /><Vitre k={1} demi teinte={-0.3 * doux((a - 1.0) / 0.4)} /><Vitre k={0} demi alpha={1.5} decal={[0, 0, -0.10 * Math.exp(-Math.max(0, q) * 9) * (q > 0 ? 1 : 0)]} /><group scale={1.25}><Main geo={res.main} contact={[-1.2 / 1.25, 1 / 1.25, (0.42 + z) / 1.25]} angle={1.42} cap={-0.25} teint={PEAU} /></group></>; }
@@ -112,7 +112,7 @@ export const Episode5: React.FC<{images?: number[]; langue?: keyof typeof VERSIO
 	const P = PL.filter((q) => q.debut <= t).pop() ?? PL[0], v = vueA(PL, t, V.duree), cam = objetCamera(v, width / height);
 	const E: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; taille?: number}[] = [
 		{texte: V.textes.metres, debut: S.metres + 0.35, fin: S.pousse - 0.12, x: 540, y: 470, vise: [-20, 20, 0], taille: 84},
-		...([['3', 2, 0.72, 250], ['2', 1, 1.09, 540], ['1', 0, 1.46, 830]] as const).map(([n, k, d, x]) => ({texte: n, debut: S.trois + d, fin: S.dehors - 0.12, x: 1080 - x, y: 360, vise: [0, 15, (VITRES[k].z0 + VITRES[k].z1) / 2] as V3, taille: 84})),
+		...([['3', 2, 0.46, 250], ['2', 1, 0.76, 540], ['1', 0, 1.06, 830]] as const).map(([n, k, d, x]) => ({texte: n, debut: S.trois + d, fin: S.dehors - 0.12, x: 1080 - x, y: 360, vise: [0, 15, (VITRES[k].z0 + VITRES[k].z1) / 2] as V3, taille: 84})),
 		{texte: V.textes.repos, debut: S.repose + 0.4, fin: S.lache - 0.12, x: 720, y: 470, vise: [0, 11, -4.4], taille: 76}, {texte: V.textes.froid, debut: S.moins, fin: S.humidite - 0.12, x: 400, y: 620, vise: [10.5, 8, -9.7], taille: 100},
 	];
 	const croix = ([['rien', 'trois', 0.35], ['sert', 'perce', -0.05]] as const).find(([d, e, r]) => t >= S[d] + r && t < S[e] - 0.05);

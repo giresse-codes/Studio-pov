@@ -69,7 +69,7 @@ poser(choc(95, .4, 1, 1.4), Z['rien'], .28)
 for k in range(24): poser(verre(rng.uniform(1700, 5200), .4), Z['rien'] + rng.uniform(0, .8), .035, rng.uniform(-.8, .8))
 poser(note(196, .5), Z['rien'] + .35, .05); poser(note(185, .6), Z['rien'] + .45, .05)
 # 4 : les trois vitres
-for d, f in ((.35, 1300), (.72, 1600), (1.09, 2000)): poser(souffle(.3), Z['trois'] + d, .05); poser(choc(110, .28, 1, .7), Z['trois'] + d + .34, .20); poser(verre(f, .5), Z['trois'] + d + .34, .08); tic(Z['trois'] + d + .40, .03)
+for d, f in ((.10, 1300), (.40, 1600), (.70, 2000)): poser(souffle(.3), Z['trois'] + d, .05); poser(choc(110, .28, 1, .7), Z['trois'] + d + .34, .20); poser(verre(f, .5), Z['trois'] + d + .34, .08); tic(Z['trois'] + d + .40, .03)
 for k in range(7): poser(choc(130, .12, 1, .3), Z['dehors'] + .1 + k * .07, .06)
 ding(Z['milieu'] + .45, .035)
 for k in range(3): poser(verre(900, .15), Z['touches'] + .42 + k * .314 * 2, .07); poser(choc(210, .08, 1, .4), Z['touches'] + .42 + k * .314 * 2, .07)
