@@ -1,0 +1,8 @@
+HOOK
+POURQUOI TON TEXTE EST TOUT PETIT ? LA BALISE QUI CHANGE TOUT.
+
+LÉGENDE
+h1, h2, p : la base de chaque page web. Leçon 4/20 📝
+
+HASHTAGS
+#html #apprendreacoder #developpementweb #coding #devweb #seo
