@@ -74,13 +74,15 @@ const carte = (x: C) => {
 	x.fillStyle = '#d5dbe1'; rr(x, 230, 158, 420, 32, 16); x.fill();
 };
 export type Ecran = 'verrou' | 'accueil' | 'fou' | 'fond' | 'deverrouille' | 'glisse' | 'carte';
-const toile = (e: Ecran, k = 1) => {
+/** Texte de l'écran verrouillé : la date change avec la langue de l'épisode. */
+export const DATE_FR = 'LUNDI 12 JUIN';
+const toile = (e: Ecran, k = 1, date = DATE_FR) => {
 	const c = document.createElement('canvas'); c.width = W; c.height = H;
 	const x = c.getContext('2d')!;
 	if (e === 'deverrouille') { // l'écran verrouillé file vers le haut et découvre l'accueil
 		x.drawImage(toile('accueil'), 0, 0);
 		const d = k * k * (3 - 2 * k);
-		if (k < 1) { x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.drawImage(toile('verrou'), 0, -H * d); x.restore(); }
+		if (k < 1) { x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.drawImage(toile('verrou', 1, date), 0, -H * d); x.restore(); }
 		return c;
 	}
 	if (e === 'carte') { carte(x); return c; }
@@ -90,7 +92,7 @@ const toile = (e: Ecran, k = 1) => {
 		x.fillStyle = 'rgba(10,8,40,.30)'; x.fillRect(0, 0, W, H);
 		x.fillStyle = '#fff'; x.textAlign = 'center';
 		x.font = `330px ${POLICE}`; x.fillText('10:24', W / 2, 660);
-		x.font = `74px ${POLICE}`; x.fillText('LUNDI 12 JUIN', W / 2, 780);
+		x.font = `74px ${POLICE}`; x.fillText(date, W / 2, 780);
 		x.lineWidth = 20; x.strokeStyle = '#fff'; x.beginPath(); x.arc(W / 2, 1040, 62, Math.PI, 0); x.lineTo(W / 2 + 62, 1090); x.moveTo(W / 2 - 62, 1040); x.lineTo(W / 2 - 62, 1090); x.stroke();
 		rr(x, W / 2 - 100, 1080, 200, 160, 34); x.fill();
 		x.fillStyle = '#7a3a80'; x.beginPath(); x.arc(W / 2, 1148, 20, 0, 7); x.fill(); x.fillRect(W / 2 - 8, 1148, 16, 48);
@@ -119,8 +121,8 @@ const toile = (e: Ecran, k = 1) => {
 	}
 	return c;
 };
-export const dessinerEcran = (e: Ecran, k = 1) => {
-	const t = new THREE.CanvasTexture(toile(e, k));
+export const dessinerEcran = (e: Ecran, k = 1, date = DATE_FR) => {
+	const t = new THREE.CanvasTexture(toile(e, k, date));
 	t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.generateMipmaps = true;
 	return t;
 };

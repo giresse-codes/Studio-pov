@@ -14,7 +14,7 @@ export const grouper = (mots: Mot[]) => {
 	return g;
 };
 
-export const SousTitres: React.FC<{groupes: Mot[][]; t: number}> = ({groupes, t}) => {
+export const SousTitres: React.FC<{groupes: Mot[][]; t: number; /** pas d'espace avant « ? » en anglais */ langue?: 'fr' | 'en'}> = ({groupes, t, langue = 'fr'}) => {
 	const i = groupes.findIndex((g, k) => t >= g[0].t && t < Math.min(groupes[k + 1]?.[0].t ?? 1e9, g[g.length - 1].f + 0.5));
 	if (i < 0) return null;
 	const g = groupes[i];
@@ -27,7 +27,7 @@ export const SousTitres: React.FC<{groupes: Mot[][]; t: number}> = ({groupes, t}
 					<span key={k} style={{
 						color: actif ? '#F58A3C' : '#fff', WebkitTextStroke: '11px #000', paintOrder: 'stroke fill',
 						textShadow: '0 5px 0 rgba(0,0,0,.55)', marginRight: k < g.length - 1 ? 16 : 0,
-					}}>{m.m.replace(/[.,!:]+$/g, '').replace(/\s*\?$/, ' ?').toUpperCase()}</span>
+					}}>{m.m.replace(/[.,!:]+$/g, '').replace(/\s*\?$/, langue === 'en' ? '?' : ' ?').toUpperCase()}</span>
 				);
 			})}
 		</div>

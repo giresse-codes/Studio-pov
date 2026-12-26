@@ -62,7 +62,7 @@ export type Eclate = {verre: number; lignesH: number; isolant: number; lignesV: 
 export const FERME: Eclate = {verre: 0, lignesH: 0, isolant: 0, lignesV: 0, affichage: 0};
 
 type Props = {
-	ecran?: Ecran; avancee?: number; /** luminosité de l'écran, 0 = éteint */ allume?: number;
+	ecran?: Ecran; avancee?: number; /** date de l'écran verrouillé, dans la langue de l'épisode */ date?: string; /** luminosité de l'écran, 0 = éteint */ allume?: number;
 	eclate?: Eclate; inclinaisonVerre?: number; sansVerre?: boolean; sansIsolant?: boolean;
 	/** 1 = lignes bien visibles, 0 = presque transparentes */ lignes?: number;
 	/** charge 0→1 de chaque croisement */ charge?: (i: number, j: number) => number;
@@ -75,7 +75,7 @@ type Props = {
 	/** force des ombres portées sur le verre */ ombreVerre?: number;
 };
 
-export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allume = 1, eclate = FERME, inclinaisonVerre = 0, sansVerre, sansIsolant, lignes = 1, charge, mouille = 0, ombreVerre = 1, sansAffichage, poseH, poseV, deroule = 1, coupe, voileIsolant = 0, image}) => {
+export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allume = 1, eclate = FERME, inclinaisonVerre = 0, sansVerre, sansIsolant, lignes = 1, charge, mouille = 0, ombreVerre = 1, sansAffichage, poseH, poseV, deroule = 1, coupe, voileIsolant = 0, image, date}) => {
 	const G = useMemo(() => ({
 		cadre: dalle(LARG, LONG, 0.83, RAYON, 0.1, {w: LARG - 0.56, l: LONG - 0.56, r: RAYON - 0.28}),
 		fond: dalle(LARG - 0.4, LONG - 0.4, 0.26, RAYON - 0.2, 0.03),
@@ -115,7 +115,7 @@ export const Telephone: React.FC<Props> = ({ecran = 'verrou', avancee = 1, allum
 		};
 	}, []);
 
-	const tex = useMemo(() => dessinerEcran(ecran, avancee), [ecran, Math.round(avancee * 60)]);
+	const tex = useMemo(() => dessinerEcran(ecran, avancee, date), [ecran, Math.round(avancee * 60), date]);
 	useEffect(() => () => tex.dispose(), [tex]);
 	const plans = useMemo(() => (coupe === undefined ? null : [new THREE.Plane(new THREE.Vector3(0, 0, -1), coupe)]), [coupe]);
 	Object.values(M).forEach((m) => { m.clippingPlanes = plans; m.clipShadows = false; });

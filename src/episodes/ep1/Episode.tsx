@@ -2,7 +2,6 @@ import {ThreeCanvas} from '@remotion/three';
 import {useMemo} from 'react';
 import {AbsoluteFill, Audio, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
-import mots from '../../../videos/1/mots.json';
 import {Cadrage, Dessin} from '../../camera/Dessin';
 import {objetCamera, projeter, vueA} from '../../camera/camera';
 import {Lieu} from '../../lieux/Lieu';
@@ -16,21 +15,24 @@ import {Reflet} from '../../objets/Reflet';
 import {Stylo} from '../../objets/Stylo';
 import {LARG, LONG, Telephone} from '../../objets/Telephone';
 import {Etiquette} from '../../ui/Etiquette';
+import {Question} from '../../ui/Question';
 import {grouper, SousTitres} from '../../ui/SousTitres';
-import {ETIQUETTES, etat, H_COL, PLANS} from './scenes';
+import {H_COL} from './scenes';
+import {VERSIONS} from './versions';
 
-export const DUREE = 78.74;
 const GANT = -0.6; // orientation du poignet autour de la saucisse
 
-/** `images` : liste d'images à rendre à la suite (planche de contrôle) ; absent = lecture normale. */
-export const Episode1: React.FC<{images?: number[]}> = ({images}) => {
+/** `langue` : mots, question, étiquettes et repères viennent de versions.ts ; les scènes 3D sont communes.
+ *  `images` : liste d'images à rendre à la suite (planche de contrôle) ; absent = lecture normale. */
+export const Episode1: React.FC<{images?: number[]; langue?: 'fr' | 'en'}> = ({images, langue = 'fr'}) => {
+	const V = VERSIONS[langue];
 	const {fps, width, height} = useVideoConfig();
 	const f = useCurrentFrame();
 	const t = (images ? images[f] : f) / fps;
 	const attente = useMemo(() => delayRender(`dessin de l'image ${f}`, {timeoutInMilliseconds: 240000}), [f]);
 	const res = useLieux();
-	const groupes = useMemo(() => grouper(mots), []);
-	const v = vueA(PLANS, t, DUREE), e = etat(t), cam = objetCamera(v, width / height);
+	const groupes = useMemo(() => grouper(V.mots), [V]);
+	const v = vueA(V.plans, t, V.duree), e = V.etat(t), cam = objetCamera(v, width / height);
 	const objets = res ? [
 		e.stylo ? <Stylo key="stylo" {...e.stylo} /> : null,
 		e.saucisse ? <group key="saucisse" position={e.saucisse.position} rotation={e.saucisse.rotation}><Saucisse reflet={e.lieu === 'hiver' ? 0.28 : 0.75} />{e.saucisse.gant ? <Gant geo={res.gant} tour={GANT} /> : null}</group> : null,
@@ -38,14 +40,14 @@ export const Episode1: React.FC<{images?: number[]}> = ({images}) => {
 	].filter((x) => x !== null) : [];
 	return (
 		<AbsoluteFill style={{background: '#b9a68c'}}>
-			{images ? null : <Audio src={staticFile('mixage-1.mp3')} />}
+			{images || !V.son ? null : <Audio src={staticFile(V.son)} />}
 			{res ? (
 				<ThreeCanvas frameloop="never" width={width} height={height} dpr={1} gl={{antialias: false, preserveDrawingBuffer: true}} shadows>
 					<Cadrage c={cam} />
 					{e.lieu === 'nuages' ? <Nuages k={e.k} /> : e.lieu === 'orbite' ? <Orbite t={t} /> : (
 						<>
 							<Lieu nom={e.lieu} tex={res} mouille={e.pluie} />
-							<Telephone ecran={e.ecran} avancee={e.avancee} allume={e.allume} eclate={e.eclate} inclinaisonVerre={e.inclinaison}
+							<Telephone date={V.date} ecran={e.ecran} avancee={e.avancee} allume={e.allume} eclate={e.eclate} inclinaisonVerre={e.inclinaison}
 								sansVerre={e.sansVerre} sansIsolant={e.sansIsolant} sansAffichage={e.sansAffichage} lignes={e.lignes} deroule={e.deroule} voileIsolant={e.voileIsolant}
 								poseH={e.poseH} poseV={e.poseV} coupe={e.coupe} charge={e.charge} mouille={e.pluie} ombreVerre={1 - 0.8 * e.pluie} />
 							{e.coupe !== undefined ? <Coupe zc={e.coupe} dy={e.eclate} t={t} prise={e.prise} apparition={e.apparition} /> : null}
@@ -68,11 +70,12 @@ export const Episode1: React.FC<{images?: number[]}> = ({images}) => {
 					<Dessin attente={attente} largeur={width} />
 				</ThreeCanvas>
 			) : null}
-			{ETIQUETTES.filter((q) => t >= q.debut && t < q.fin).map((q) => {
+			{V.etiquettes.filter((q) => t >= q.debut && t < q.fin).map((q) => {
 				const p = projeter(cam, q.ancre);
 				return <Etiquette key={q.texte + q.debut} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} />;
 			})}
-			<SousTitres groupes={groupes} t={t} />
+			{V.question ? <Question {...V.question} t={t} /> : null}
+			<SousTitres groupes={groupes} t={t} langue={langue} />
 		</AbsoluteFill>
 	);
 };

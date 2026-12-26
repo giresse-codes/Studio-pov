@@ -16,7 +16,7 @@ export const pose = (t: number, d: number, duree = 0.5) => {
 	return x <= 0 ? 0 : 1 - Math.exp(-5.2 * x) * Math.cos(7.5 * x);
 };
 /** Chute sur le verre puis rebonds : hauteur au-dessus de la surface. */
-const chute = (t: number, h: number, impact: number, rebond: number, duree: number) => {
+export const chute = (t: number, h: number, impact: number, rebond: number, duree: number) => {
 	if (t < impact) return h * (1 - rampe(t, impact - 0.75, impact) ** 2);
 	let d = impact, r = rebond, l = duree;
 	while (t > d + l && l > 0.08) { d += l; r *= 0.3; l *= 0.6; }
@@ -44,7 +44,7 @@ export const H_COL = 1.05;
 const creux = (i: number, j: number) => Math.exp(-(((xV(j) - XD) / 0.62) ** 2 + ((zH(i) - ZD) / 0.74) ** 2) * 0.62);
 
 const vu = (pos: V3, cible: V3, fov: number, nettete: number, flou: number): Vue => ({pos, cible, fov, nettete, flou});
-const plan = (debut: number, p0: V3, c0: V3, p1: V3, c1: V3, fov = 45, nettete = 27, flou = 0.42): Plan => ({debut, de: vu(p0, c0, fov, nettete, flou), a: vu(p1, c1, fov, nettete, flou)});
+export const plan = (debut: number, p0: V3, c0: V3, p1: V3, c1: V3, fov = 45, nettete = 27, flou = 0.42): Plan => ({debut, de: vu(p0, c0, fov, nettete, flou), a: vu(p1, c1, fov, nettete, flou)});
 
 /** Un plan toutes les 1,2 à 3 s. Les changements d'état tombent au milieu du flou de transition. */
 export const PLANS: Plan[] = [
