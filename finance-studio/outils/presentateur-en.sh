@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Présentateur New Money (EN) : boucle pendant la voix, puis sourire bouche fermée (fin du clip ralentie)
+# pendant que la question finale reste à l'écran.
+# Usage : presentateur-en.sh <fin_voix_s> <duree_totale_s> <sortie.mp4>
+set -e
+cd "$(dirname "$0")/.."
+SRC=../finance/presentateur/presentateur-en.mp4
+FIN=$1; D=$2; OUT=$3; T=$(mktemp -d)
+bash outils/presentateur.sh "$(python3 -c "print($FIN+0.4)")" "$T/a.mp4" "$SRC" 370
+R=$(python3 -c "print(round(($D-$FIN+0.5)/1.3,3))")
+ffmpeg -v error -y -ss 8.65 -i "$SRC" -an -vf "crop=540:720:370:0,setpts=$R*PTS,minterpolate=fps=30:mi_mode=blend,scale=1080:1440:flags=lanczos,unsharp=5:5:0.6,format=yuv420p,settb=AVTB,tpad=stop_mode=clone:stop_duration=1" -c:v libx264 -crf 16 "$T/b.mp4"
+ffmpeg -v error -y -i "$T/a.mp4" -i "$T/b.mp4" -filter_complex "[0:v]settb=AVTB,fps=30[a];[1:v]settb=AVTB,fps=30[b];[a][b]xfade=transition=fade:duration=0.35:offset=$FIN" -t "$D" -an -c:v libx264 -crf 16 -pix_fmt yuv420p "$OUT"
+rm -r "$T"; ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT"
