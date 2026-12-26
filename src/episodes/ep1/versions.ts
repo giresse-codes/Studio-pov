@@ -83,8 +83,11 @@ const etiquettesEn: Etiq[] = [
 	{...fois120, texte: '120 TIMES / SEC', debut: quand('120 times'), fin: PLUIE},
 ];
 const en: Version = {
-	mots: motsEn, duree: 74, date: 'MONDAY, JUNE 12', // son : mixage anglais à produire avec la vidéo entière
+	mots: motsEn, duree: 74, son: 'mixage-en-1.mp3', date: 'MONDAY, JUNE 12',
 	question: {lignes: ['WHY DOES YOUR PHONE', 'REACT TO A *SAUSAGE*,', 'BUT NOT A *PEN*?'], fin: ACCROCHE.fin, haut: 120},
 	plans: plansEn, etiquettes: etiquettesEn, etat: (t) => (t < ACCROCHE.fin + 0.12 ? accroche(t) : etat(versFr(t))),
 };
 export const VERSIONS = {fr, en};
+/** Pour outils/sons.py : les bruitages suivent les mêmes repères que l'image. */
+const tape = quand('pen? Tap') + 0.06;
+export const SONS_EN = {duree: en.duree, reperes: REPERES, plans: plansEn.map((p) => p.debut), saucisse: quand('sausage, but'), stylo: [tape - 0.52, tape]};

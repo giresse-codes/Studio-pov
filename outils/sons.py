@@ -1,8 +1,10 @@
 """Bande-son de l'épisode 1, entièrement synthétisée (aucun son externe), mixée sous la voix.
-python outils/sons.py videos/1/voix.mp3 public/mixage-1.wav"""
-import re, subprocess, sys
+python outils/sons.py videos/1/voix.mp3 public/mixage-1.wav
+Version anglaise : 3e argument = JSON des repères, produit par outils/reperes-en1.sh"""
+import json, re, subprocess, sys
 import numpy as np
-SR = 48000; D = 78.74; N = int(D * SR); rng = np.random.default_rng(7)
+EN = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
+SR = 48000; D = EN['duree'] if EN else 78.74; N = int(D * SR); rng = np.random.default_rng(7)
 t = np.arange(N) / SR
 
 def bande(n, bas, haut, pente=0.0):
@@ -13,7 +15,13 @@ def bande(n, bas, haut, pente=0.0):
 def env(a, b, fondu=.12):
     return np.clip((t - a) / fondu, 0, 1) * np.clip((b - t) / fondu, 0, 1)
 mix = np.zeros((N, 2))
-def poser(x, s, g, pan=0.0):
+def W(s):  # instant français -> instant de la version rendue ; None = action absente
+    if not EN: return s
+    if s > 72 or 61.4 < s < 63.7: return None
+    return float(np.interp(s, [b for _, b in EN['reperes']], [a for a, _ in EN['reperes']]))
+def poser(x, s, g, pan=0.0, reel=False):  # reel : s est déjà un instant de la vidéo
+    s = s if reel else W(s)
+    if s is None: return
     i = int(s * SR); n = min(len(x), N - i)
     if n > 0: mix[i:i + n, 0] += x[:n] * g * (1 - max(0, pan)); mix[i:i + n, 1] += x[:n] * g * (1 + min(0, pan))
 T = lambda d: np.arange(int(d * SR)) / SR
@@ -30,22 +38,28 @@ def souffle(d=.34):
 
 # ambiances
 piece = bande(N, 60, 500, -6) * .010
-for a, b in ((0, 5.84), (12.62, 63.82), (67.84, 76.36)): mix += (piece * env(a, b))[:, None]
-h = env(5.75, 12.7, .2); vent = bande(N, 180, 900, -3) * (.6 + .4 * np.sin(2 * np.pi * .31 * t)) * .034
+for a, b in ((0, W(5.84)), (W(12.62), W(63.82)), (W(67.84), D + 1 if EN else 76.36)): mix += (piece * env(a, b))[:, None]
+h = env(W(5.75), W(12.7), .2); vent = bande(N, 180, 900, -3) * (.6 + .4 * np.sin(2 * np.pi * .31 * t)) * .034
 mix += np.stack([vent * h, np.roll(vent, 900) * h], 1)
-p = env(63.72, 67.9, .12)
+p = env(W(63.72), W(67.9), .12)
 mix += np.stack([bande(N, 700, 9000, -2) * .030 * p, bande(N, 700, 9000, -2) * .030 * p], 1)
 for s in rng.uniform(63.9, 67.7, 90): poser(clic(rng.uniform(1800, 4200), .03), s, rng.uniform(.01, .04), rng.uniform(-.8, .8))
-mix += (bande(N, 30, 160, -3) * .03 * env(76.95, 78.74, .25))[:, None]
+orbite = bande(N, 30, 160, -3)
+if not EN: mix += (orbite * .03 * env(76.95, 78.74, .25))[:, None]
 
 # transitions
 plans = [float(x) for x in re.findall(r'^\tplan\(([\d.]+),', open('src/episodes/ep1/scenes.ts').read(), re.M)]
-for s in plans[1:]: poser(souffle(), s - .06, .022, rng.uniform(-.3, .3))
+if EN: plans = EN['plans']
+for s in plans[1:]: poser(souffle(), s - .06, .022, rng.uniform(-.3, .3), True)
 poser(souffle(.95), 76.1, .07)
 
 # actions
 for s, g in ((1.2, .16), (2.48, .13)): poser(verre(2500, .2), s, g); poser(choc(420, .09, .5, .8), s, g)
-def saucisse(s, g=.22): poser(choc(120, .2, 1, .5), s, g)
+def saucisse(s, g=.22, reel=False): poser(choc(120, .2, 1, .5), s, g, 0, reel)
+if EN:  # accroche : la saucisse déverrouille, le stylo ne fait rien
+    saucisse(EN['saucisse'], .22, True)
+    for f, d in ((880, .1), (1318, .19)): poser(note(f, .4), EN['saucisse'] + d, .07, 0, True)
+    for s in EN['stylo']: poser(verre(2500, .2), s, .15, 0, True); poser(choc(420, .09, .5, .8), s, .13, 0, True)
 saucisse(4.30); saucisse(4.92, .10)
 for f, d in ((880, 0), (1318, .09)): poser(note(f, .4), 4.98 + d, .07)
 saucisse(8.75, .16)
@@ -79,7 +93,7 @@ for k in range(16):
     a = k * 4.92; e_ = np.clip((t - a) / 1.2, 0, 1) * np.clip((a + 6.1 - t) / 1.4, 0, 1)
     for n, f in enumerate(acc[k % 4]):
         for d in (-.4, .4): s_ = np.sin(2 * np.pi * (f + d) * t + n) * e_ * .0042; mix[:, 0 if d < 0 else 1] += s_
-    if a < D: poser(note(acc[k % 4][0] / 2, 2.4, .02), a, .018)
+    if a < D: poser(note(acc[k % 4][0] / 2, 2.4, .02), a, .018, 0, True)
 
 v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], stdout=subprocess.PIPE, check=True).stdout, np.float32)
 v = np.pad(v, (0, max(0, N - len(v))))[:N]
