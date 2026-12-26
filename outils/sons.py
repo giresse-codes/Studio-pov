@@ -1,6 +1,6 @@
 """Bande-son de l'épisode 1, entièrement synthétisée (aucun son externe), mixée sous la voix.
 python outils/sons.py videos/1/voix.mp3 public/mixage-1.wav
-Version anglaise : 3e argument = JSON des repères, produit par outils/reperes-en1.sh"""
+Version anglaise : 3e argument = JSON des repères, produit par outils/reperes-en.sh 1"""
 import json, re, subprocess, sys
 import numpy as np
 EN = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
