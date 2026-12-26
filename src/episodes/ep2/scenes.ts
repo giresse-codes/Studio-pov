@@ -10,7 +10,7 @@ export const glisse = (t: number, a: number, b: number, de = 0, vers = 1) => de 
 export const pose = (t: number, d: number, duree = 0.5) => { const x = (t - d) / duree; return x <= 0 ? 0 : 1 - Math.exp(-5.2 * x) * Math.cos(7.5 * x); };
 const vu = (pos: V3, cible: V3, fov: number, nettete: number, flou: number): Vue => ({pos, cible, fov, nettete, flou});
 const plan = (debut: number, p0: V3, c0: V3, p1: V3, c1: V3, fov = 45, nettete = 27, flou = 0, o: Partial<Plan> = {}): Plan => ({debut, de: vu(p0, c0, fov, nettete, flou), a: vu(p1, c1, fov, nettete, flou), ...o});
-const D: Partial<Plan> = {coupe: [1, 0.1]}, G: Partial<Plan> = {coupe: [-1, 0.1]}, BAS: Partial<Plan> = {coupe: [0, -1]}, HAUT: Partial<Plan> = {coupe: [0, 1]};
+export const D: Partial<Plan> = {coupe: [1, 0.1]}, G: Partial<Plan> = {coupe: [-1, 0.1]}, BAS: Partial<Plan> = {coupe: [0, -1]}, HAUT: Partial<Plan> = {coupe: [0, 1]};
 
 export type Etiq = {texte: string; ancre: V3; x: number; y: number; debut: number; fin: number; /** moitié d'écran, image coupée */ moitie?: 'haut' | 'bas'};
 export type Sat = {position: V3; rotation: V3; ouvre: number; ailes: number; taille?: number};

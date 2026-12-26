@@ -1,7 +1,8 @@
 import {Composition} from 'remotion';
 import {Episode1} from './episodes/ep1/Episode';
 import {VERSIONS} from './episodes/ep1/versions';
-import {DUREE2, Episode2} from './episodes/ep2/Episode';
+import {Episode2} from './episodes/ep2/Episode';
+import {VERSIONS2} from './episodes/ep2/versions';
 import {DUREE3, Episode3} from './episodes/ep3/Episode';
 import {DUREE4, Episode4} from './episodes/ep4/Episode';
 
@@ -9,7 +10,8 @@ export const Root: React.FC = () => (
 	<>
 		<Composition id="ep1" component={Episode1} durationInFrames={Math.round(VERSIONS.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep1-en" component={Episode1} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS.en.duree * 30)} fps={30} width={1080} height={1920} />
-		<Composition id="ep2" component={Episode2} durationInFrames={Math.round(DUREE2 * 30)} fps={30} width={1080} height={1920} />
+		<Composition id="ep2" component={Episode2} durationInFrames={Math.round(VERSIONS2.fr.duree * 30)} fps={30} width={1080} height={1920} />
+		<Composition id="ep2-en" component={Episode2} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS2.en.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep3" component={Episode3} durationInFrames={Math.round(DUREE3 * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep4" component={Episode4} durationInFrames={Math.round(DUREE4 * 30)} fps={30} width={1080} height={1920} />
 		{/* contrôle : n'importe quelle liste d'images, voir outils/planche.sh */}
@@ -18,6 +20,8 @@ export const Root: React.FC = () => (
 		<Composition id="planche1-en" component={Episode1} defaultProps={{images: [0], langue: 'en' as const}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche2" component={Episode2} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
+			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
+		<Composition id="planche2-en" component={Episode2} defaultProps={{images: [0], langue: 'en' as const}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche3" component={Episode3} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />

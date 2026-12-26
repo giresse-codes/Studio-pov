@@ -1,8 +1,10 @@
 """Bande-son de l'épisode 2, entièrement synthétisée (aucun son externe), mixée sous la voix.
-python outils/sons2.py videos/2/voix.mp3 public/mixage-2.wav"""
-import re, subprocess, sys
+python outils/sons2.py videos/2/voix.mp3 public/mixage-2.wav
+Version anglaise : 3e argument = JSON des repères, produit par outils/reperes-en.sh 2"""
+import json, re, subprocess, sys
 import numpy as np
-SR = 48000; D = 86.64; N = int(D * SR); rng = np.random.default_rng(11)
+EN = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
+SR = 48000; D = EN['duree'] if EN else 86.64; N = int(D * SR); rng = np.random.default_rng(11)
 t = np.arange(N) / SR
 
 def bande(n, bas, haut, pente=0.0):
@@ -13,7 +15,12 @@ def bande(n, bas, haut, pente=0.0):
 def env(a, b, fondu=.12):
     return np.clip((t - a) / fondu, 0, 1) * np.clip((b - t) / fondu, 0, 1)
 mix = np.zeros((N, 2))
-def poser(x, s, g, pan=0.0):
+def W(s):  # instant français -> instant de la version rendue
+    return float(np.interp(s, [b for _, b in EN['reperes']], [a for a, _ in EN['reperes']])) if EN else s
+def poser(x, s, g, pan=0.0, reel=False):  # reel : s est déjà un instant de la vidéo ; la cuisine n'existe pas en anglais
+    if EN and not reel:
+        if s > 82.3: return
+        s = W(s)
     i = int(s * SR); n = min(len(x), N - i)
     if n > 0: mix[i:i + n, 0] += x[:n] * g * (1 - max(0, pan)); mix[i:i + n, 1] += x[:n] * g * (1 + min(0, pan))
 T = lambda d: np.arange(int(d * SR)) / SR
@@ -41,18 +48,23 @@ ORBITE = ((0, 4.0), (11.72, 26.74), (60.58, 71.06)); RUE = ((4.98, 11.72), (27.5
 HAUT = ((4.0, 4.98), (26.74, 27.5), (39.96, 50.42), (54.62, 58.38), (59.28, 60.58), (71.06, 74.6))
 grave = bande(N, 35, 140, -3) * .020; rumeur = bande(N, 90, 700, -6) * .016
 vent = bande(N, 180, 900, -3) * (.6 + .4 * np.sin(2 * np.pi * .31 * t)) * .026
-for a, b in ORBITE: mix += (grave * env(a, b, .15))[:, None]
+for a, b in ORBITE: mix += (grave * env(W(a), W(b), .15))[:, None]
 for a, b in RUE:
-    mix += (rumeur * env(a, b, .15))[:, None]
+    mix += (rumeur * env(W(a), D + 1 if EN and b > 82 else W(b), .15))[:, None]
     for s in np.arange(a + .3, b - .6, 1.7): oiseau(s + rng.uniform(0, .8), .011, rng.uniform(-.8, .8))
-for a, b in HAUT: h = env(a, b, .15); mix += np.stack([vent * h, np.roll(vent, 900) * h], 1)
-mix += ((bande(N, 60, 500, -6) * .010 + .006 * np.sin(2 * np.pi * 100 * t) + .003 * np.sin(2 * np.pi * 200 * t)) * env(82.3, D, .2))[:, None]
+for a, b in HAUT: h = env(W(a), W(b), .15); mix += np.stack([vent * h, np.roll(vent, 900) * h], 1)
+cuisine = ((bande(N, 60, 500, -6) * .010 + .006 * np.sin(2 * np.pi * 100 * t) + .003 * np.sin(2 * np.pi * 200 * t)) * env(82.3, D, .2))[:, None]
+if not EN: mix += cuisine
 
 # transitions
 plans = [float(x) for x in re.findall(r'^\tplan\(([\d.]+),', open('src/episodes/ep2/scenes.ts').read(), re.M)]
-for s in plans[1:]: poser(souffle(), s - .06, .022, rng.uniform(-.3, .3))
+if EN: plans = EN['plans']
+for s in plans[1:]: poser(souffle(), s - .06, .022, rng.uniform(-.3, .3), True)
 
 # actions
+if EN:  # accroche : la rue, le point se pose
+    mix += (rumeur * env(0, W(0), .15))[:, None]
+    poser(choc(190, .12), EN['point'], .14, 0, True); poser(note(784, .5), EN['point'] + .02, .07, 0, True); poser(note(1174, .6), EN['point'] + .14, .06, 0, True)
 poser(souffle(1.5), 2.6, .11, -.2); poser(choc(60, .6, 1, .1), 3.2, .10)              # le satellite frôle
 poser(souffle(.9), 4.0, .09)                                                          # plongée
 poser(choc(190, .12), 7.72, .14); poser(note(784, .5), 7.74, .07); poser(note(1174, .6), 7.86, .06)  # point bleu
@@ -95,7 +107,7 @@ for k in range(18):
     a = k * 4.92; e_ = np.clip((t - a) / 1.2, 0, 1) * np.clip((a + 6.1 - t) / 1.4, 0, 1)
     for n, f in enumerate(acc[k % 4]):
         for d in (-.4, .4): s_ = np.sin(2 * np.pi * (f + d) * t + n) * e_ * .0042; mix[:, 0 if d < 0 else 1] += s_
-    if a < D: poser(note(acc[k % 4][0] / 2, 2.4, .02), a, .018)
+    if a < D: poser(note(acc[k % 4][0] / 2, 2.4, .02), a, .018, 0, True)
 
 v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], stdout=subprocess.PIPE, check=True).stdout, np.float32)
 v = np.pad(v, (0, max(0, N - len(v))))[:N]

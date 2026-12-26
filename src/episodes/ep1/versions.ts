@@ -2,6 +2,7 @@ import motsEn from '../../../videos/en/1/mots.json';
 import motsFr from '../../../videos/1/mots.json';
 import type {Plan} from '../../camera/camera';
 import type {Mot} from '../../ui/SousTitres';
+import {calerSur, inverse, lire, type Repere} from '../calage';
 import {chute, ETIQUETTES, etat, plan, PLANS, type Etat, type Etiq} from './scenes';
 
 /** Tout ce qui change d'une langue à l'autre. Les scènes 3D (scenes.ts) restent communes, écrites dans le temps de la voix française. */
@@ -12,18 +13,11 @@ type Version = {
 const fr: Version = {mots: motsFr, duree: 78.74, son: 'mixage-1.mp3', plans: PLANS, etiquettes: ETIQUETTES, etat};
 
 /* ---------- anglais ---------- */
-const net = (s: string) => s.toLowerCase().replace(/[^\w']/g, '');
-/** Instant où la voix anglaise prononce `texte` (début du premier mot). */
-const quand = (texte: string) => {
-	const q = texte.split(' ').map(net), i = motsEn.findIndex((_, k) => q.every((w, j) => net(motsEn[k + j]?.m ?? '') === w));
-	if (i < 0) throw new Error(`« ${texte} » absent de la voix anglaise`);
-	return motsEn[i].t;
-};
-const avant = (texte: string) => quand(texte) - 0.08;
+const {quand, avant} = calerSur(motsEn);
 
 const ACCROCHE = {stylo: avant('but not to'), fin: avant('Tap your screen')};
 /** Repères : [instant anglais, instant français de la même action]. Entre deux repères, la scène s'étire ou se resserre. */
-const REPERES: [number, number][] = [
+const REPERES: Repere[] = [
 	[ACCROCHE.fin, 0.05], [quand('plastic pen') + 0.3, 1.2], [quand('Nothing. Now') + 0.04, 2.48], [avant('Now tap'), 3.38], // 1. stylo
 	[quand('sausage. It') + 0.3, 4.3], [quand('It opens') - 0.06, 4.96], [avant("And that's not"), 5.72], // 2. saucisse
 	[quand('In 2010') - 0.04, 7.0], [quand('actually did') - 0.12, 8.75], [quand('so they could') - 0.04, 10.9], [avant('So how does'), 12.5], // 3. hiver
@@ -39,13 +33,8 @@ const REPERES: [number, number][] = [
 	[avant("That's also why") - 0.01, 61.4], [avant("That's also why"), 63.7], [quand('goes crazy'), 64.7], [avant('Water conducts'), 66.05], // 13 et 14. 120 fois, la pluie
 	[avant('So your phone'), 67.72], [quand('your finger. It') + 0.2, 69.5], [avant('It just noticed'), 69.9], [quand('went missing') - 0.05, 71.2], [quand('missing. ') + 0.25, 71.9], // 15. jamais senti
 ];
-/** Temps anglais → temps français, et l'inverse. */
-const lire = (r: [number, number][], x: number) => {
-	const i = Math.min(r.length - 2, Math.max(0, r.findIndex((p, k) => k === r.length - 1 || x < r[k + 1][0]))), [a, u] = r[i], [b, v] = r[i + 1];
-	return u + ((x - a) / (b - a)) * (v - u);
-};
 const versFr = (t: number) => lire(REPERES, t);
-const versEn = (s: number) => lire(REPERES.map(([a, b]) => [b, a]), s);
+const versEn = (s: number) => lire(inverse(REPERES), s);
 
 /** Seul ajout anglais : la question, avec les mêmes objets. La saucisse déverrouille, le stylo ne fait rien. */
 const accroche = (t: number): Etat => {
