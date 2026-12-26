@@ -36,3 +36,10 @@
 - `decors/hall.jpg` : Poly Haven, `entrance_hall` (CC0), désaturée et floutée, pour les reflets seulement.
 - `objets/` : Poly Haven, `modern_arm_chair_01`, `pachira_aquatica_01`, `modern_ceiling_lamp_01`, `modern_wooden_cabinet`, `modern_coffee_table_01`, `wooden_axe` (CC0).
 - `objets/p4-*` : calculés par `outils/perso4.py`.
+
+## Épisode 5
+
+- `matieres/laine_*` : Poly Haven, `poly_wool_herringbone` (CC0).
+- `vol/` : nuages, givre et étoile de glace calculés par `outils/ciel5.py`.
+- `objets/p5-*` : calculés par `outils/perso5.py`. Le voisin reprend les têtes de l'épisode 4.
+- Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons5.py`.

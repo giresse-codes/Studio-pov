@@ -32,8 +32,8 @@ export const avecRelief = (m: THREE.MeshPhysicalMaterial, corps: string, force: 
 export const ECH_CM = 0.8;
 
 /** Main qui pointe. `contact` : point touché par la pulpe ; `angle` : inclinaison (0 = doigt vertical) ; `cap` : d'où vient la main. */
-export const Main: React.FC<{geo: THREE.BufferGeometry; contact: [number, number, number]; angle?: number; cap?: number; /** main gauche */ miroir?: boolean}> = ({geo, contact, angle = 0.8, cap = 0, miroir}) => {
-	const m = useMemo(() => avecRelief(new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.56, 0.31, 0.205), vertexColors: true, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.9, 0.45, 0.32), clearcoat: 0.12, clearcoatRoughness: 0.45}),
+export const Main: React.FC<{geo: THREE.BufferGeometry; contact: [number, number, number]; angle?: number; cap?: number; /** main gauche */ miroir?: boolean; /** couleur de peau */ teint?: [number, number, number]}> = ({geo, contact, angle = 0.8, cap = 0, miroir, teint = [0.56, 0.31, 0.205]}) => {
+	const m = useMemo(() => avecRelief(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...teint), vertexColors: true, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.9, 0.45, 0.32), clearcoat: 0.12, clearcoatRoughness: 0.45}),
 		'return .6*n3(p*9.)+.4*n3(p*22.);', 0.0045, 'diffuseColor.rgb*=.94+.12*n3(vO*2.3);'), []);
 	const c = 0.78 * ECH_CM;
 	return (
