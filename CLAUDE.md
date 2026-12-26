@@ -77,3 +77,7 @@ Dans les deux formats :
 6. Écris `videos/N/legende.txt`, commit, push, puis envoie-moi le MP4.
 
 Prairie, ciel, pluie, caméra, sous-titres et étiquettes sont des composants réutilisables (`src/monde/`, `src/camera/`, `src/ui/`) : ne les refais pas à chaque épisode.
+
+## Version anglaise : commande `#popit N`
+
+Mêmes épisodes, compte séparé en anglais. Scripts dans `scripts/en/N.md`, règles et étapes dans `scripts/en/README.md` : lis ce fichier en entier avant chaque `#popit N`. Une scène 3D est construite une seule fois et sert aux deux langues : dans un nouvel épisode, passe `mots.json`, question, étiquettes et repères en paramètre. La version anglaise ne modifie jamais la version française.
