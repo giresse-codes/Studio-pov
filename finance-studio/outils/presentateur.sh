@@ -17,7 +17,7 @@ for i in $(seq 1 $((N-1))); do
   OFF=$(python3 -c "print(round($i*($L-$X),3))")
   F="$F[$PREV][s$i]xfade=transition=fade:duration=$X:offset=$OFF[x$i];"; PREV=x$i
 done
-F="$F[$PREV]crop=540:720:$CX:0,scale=1080:1440:flags=lanczos,unsharp=5:5:0.6,format=yuv420p[out]"
+F="$F[$PREV]crop=${CROP:-540:720}:$CX:0,scale=${TAILLE:-1080:1440}:flags=lanczos,unsharp=5:5:0.6,format=yuv420p[out]"
 mkdir -p "$(dirname "$OUT")"
 ffmpeg -v error -y $INPUTS -filter_complex "$F" -map "[out]" -an -t "$D" -c:v libx264 -crf 16 -preset medium "$OUT"
 echo "$OUT : $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT") s"
