@@ -39,3 +39,5 @@ const en: Version = {
 	etiquettes: etiquettes(S_EN, {cables: '6 CABLES', rails: 'RAILS', machoires: 'JAWS', stop: 'STOP', amortisseurs: 'BUFFERS'}),
 };
 export const VERSIONS4 = {fr, en};
+/** Pour outils/sons4.py : les bruitages suivent les mêmes instants que l'image. */
+export const SONS4_EN = {duree: en.duree, plans: en.jeu.PLANS.map((p) => p.debut), ...S_EN};

@@ -1,8 +1,10 @@
 """Bande-son de l'épisode 4, entièrement synthétisée (aucun son externe), mixée sous la voix.
-python outils/sons4.py videos/4/voix.mp3 mixage.wav (instants : videos/4/temps.json)"""
-import re, subprocess, sys
+python outils/sons4.py videos/4/voix.mp3 mixage.wav (instants : videos/4/temps.json)
+Version anglaise : 3e argument = JSON des instants, produit par outils/reperes-en.sh 4"""
+import json, re, subprocess, sys
 import numpy as np
-SR = 48000; D = 62.8; N = int(D * SR); rng = np.random.default_rng(41)
+Z = json.load(open(sys.argv[3] if len(sys.argv) > 3 else 'videos/4/temps.json'))
+SR = 48000; D = Z.get('duree', 62.8); N = int(D * SR); rng = np.random.default_rng(41)
 t = np.arange(N) / SR
 
 def bande(n, bas, haut, pente=0.0):
@@ -37,8 +39,6 @@ def oiseau(s, g, pan):
     for k in range(rng.integers(2, 5)): f = rng.uniform(2700, 3900); poser(glissando(f, f * rng.uniform(.8, 1.25), .09), s + k * .13, g * rng.uniform(.6, 1), pan)
 
 # ambiances : gaine d'immeuble, hall de 1854
-import json
-Z = json.load(open('videos/4/temps.json'))
 gaine = bande(N, 60, 420, -5) * .010; vent = bande(N, 250, 2600, -4); foule = bande(N, 220, 1500, -4) * (.8 + .2 * np.sin(2 * np.pi * .7 * t) + .15 * np.sin(2 * np.pi * 3.3 * t))
 mix += (gaine * (env(0, Z['otis'], .1) + env(Z['bas'], D, .1)))[:, None]
 mix += (foule * (.014 * env(Z['otis'], Z['reste'], .15) + .034 * env(Z['reste'], Z['bas'], .2)))[:, None]
