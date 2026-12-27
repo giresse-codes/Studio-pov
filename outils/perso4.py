@@ -9,6 +9,7 @@ YX, YY, YZ = H.YX, H.YY, H.YZ
 
 class Tete:
     """haut/bas : ouverture des paupières ; bouche : hauteur d'ouverture ; coin : commissures (+ sourire, - peur) ; front : sourcils levés ; dedans : bout intérieur levé."""
+    fossette = True
     def __init__(s, haut=.62, bas=.60, bouche=0., large=2.6, coin=.085, front=0., dedans=0., vieux=False, joues=0., moustache=False):
         s.__dict__.update(locals()); s._t = []
     def lh(s, q): x = q[..., 0] - YX; return YY + s.haut * np.sqrt(np.clip(1 - (x / 1.62) ** 2, 0, 1)) ** .8 + .06 * x
@@ -61,7 +62,7 @@ class Tete:
             d = np.minimum(d, dent)
             if b > .8: d = np.minimum(d, ell(p, (0, h(0, -.95 * b - .1), 6.2), (1.7, .55, 1.5)))
         else: d = d + .30 * np.exp(-(yb / .085) ** 2) * np.clip((L + .4 - q[..., 0]) / .5, 0, 1) * np.clip((q[..., 2] - 5.5) / .8, 0, 1)
-        d = moins(d, ell(q, (L + .5, -6.75 + c * (L + .5) ** 2, 7.1), (.20, .28, .25)), .6)
+        if s.fossette: d = moins(d, ell(q, (L + .5, -6.75 + c * (L + .5) ** 2, 7.1), (.20, .28, .25)), .6)
         d = moins(d, cap(m, (-1., -8.45, 8.1), (1., -8.45, 8.1), .30, .30), .5)
         e = q - A((7.1, -1.2, -1.3)); co, si = np.cos(.42), np.sin(.42); e = np.stack([e[..., 0] * co + e[..., 2] * si, e[..., 1] - .12 * e[..., 2], -e[..., 0] * si + e[..., 2] * co], -1)
         o = ell(e, (.55, 0, 0), (.62, 3.0, 1.75)); o = moins(o, ell(e, (1.15, .25, .25), (.55, 2.2, 1.15)), .25)

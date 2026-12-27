@@ -50,3 +50,10 @@
 - Micro-ondes, assiette, fourchette, ondes, bloc congelé, vue de nuit : dessinés dans le code.
 - Objets de cuisine et matières : Poly Haven (CC0), déjà listés plus haut.
 - Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons6.py`.
+
+## Épisode 7
+
+- Personnage (`objets/p7-*.bin`) : calculé par `outils/perso7.py`.
+- Salle de bain, siphon, eau, odeur, maison en coupe, toit, évier, valise, calendrier : dessinés dans le code.
+- Plantes, panier, meuble, fauteuil, lampe, vase, cruche et matières : Poly Haven (CC0), déjà listés plus haut.
+- Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons7.py`.

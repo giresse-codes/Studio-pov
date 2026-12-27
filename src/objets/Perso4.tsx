@@ -30,7 +30,7 @@ const PEAU = {vertexColors: true, roughness: 0.50, sheen: 0.35, sheenRoughness: 
 /** Tête : peau, et poils là où la couleur est négative (creux et mèches). */
 export const matTete = (poils: [V3, V3]) => { const m = avecRelief(new THREE.MeshPhysicalMaterial(PEAU), 'if(vT<0.){ return .5*n3(p*vec3(9.,3.5,3.5))+.5*n3(p*vec3(24.,7.,7.)); } return .5*n3(p*8.)+.5*n3(p*17.);', 0.005,
 				`if(vT<0.||diffuseColor.b<0.){ diffuseColor.rgb=mix(vec3(${poils[0].map((x) => x.toFixed(4)).join()}),vec3(${poils[1].map((x) => x.toFixed(4)).join()}),rl*rl)*(.35+.65*(vT<0.?abs(vT):.9)); } else diffuseColor.rgb*=.94+.14*n3(vO*1.6);`, 'if(vT<0.){ material.clearcoat=0.; material.sheenColor*=.10; material.roughness=.74; material.specularColor*=.2; }', true); m.shadowSide = THREE.FrontSide; return m; };
-export const Perso4: React.FC<{geo: GeoPerso; tete: THREE.BufferGeometry; pose: Pose4; /** droite-gauche, haut-bas (radians) */ regard?: [number, number]; iris?: V3; pupille?: number; lunettes?: boolean; /** cheveux : creux et mèches */ poils?: [V3, V3]}> = ({geo, tete, pose, regard = [0, 0], iris = [0.10, 0.045, 0.018], pupille = 0.23, lunettes, poils = [[0.020, 0.010, 0.005], [0.115, 0.055, 0.024]]}) => {
+export const Perso4: React.FC<{geo: GeoPerso; tete: THREE.BufferGeometry; pose: Pose4; /** droite-gauche, haut-bas (radians) */ regard?: [number, number]; iris?: V3; pupille?: number; lunettes?: boolean; /** chapeau, dans le repère de la tête */ coiffe?: React.ReactNode; /** cheveux : creux et mèches */ poils?: [V3, V3]}> = ({geo, tete, pose, regard = [0, 0], iris = [0.10, 0.045, 0.018], pupille = 0.23, lunettes, coiffe, poils = [[0.020, 0.010, 0.005], [0.115, 0.055, 0.024]]}) => {
 	const R = useMemo(() => {
 		const peau = PEAU;
 		const o = (m: THREE.MeshPhysicalMaterial) => { m.shadowSide = THREE.FrontSide; return m; };
@@ -58,6 +58,7 @@ export const Perso4: React.FC<{geo: GeoPerso; tete: THREE.BufferGeometry; pose: 
 			<group position={[0, 145, 1.5]} rotation={pose.tete}><group position={[0, 15.4, -3.2]}>
 				<mesh geometry={tete} material={R.tete} castShadow receiveShadow />
 				{[-3.2, 3.2].map((x) => <mesh key={x} geometry={R.globe} material={R.oeil} position={[x, -0.15, -6.35]} rotation={[regard[1], -regard[0], 0]} />)}
+				{coiffe}
 				{lunettes ? <group position={[0, -0.25, -8.9]}>{[-1, 1].map((s) => <group key={s} scale={[s, 1, 1]}><group position={[3.25, 0, 0.25]} rotation-y={-0.14}><mesh geometry={lun.cercle} material={lun.m} castShadow /><mesh geometry={lun.verre} material={lun.v} renderOrder={3} /></group><mesh geometry={lun.branche} material={lun.m} castShadow /></group>)}<mesh geometry={lun.pont} material={lun.m} castShadow /></group> : null}
 			</group></group>
 		</group>
