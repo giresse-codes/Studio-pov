@@ -2,7 +2,6 @@ import {ThreeCanvas} from '@remotion/three';
 import {useMemo} from 'react';
 import {AbsoluteFill, Audio, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
-import mots from '../../../videos/3/mots.json';
 import {objetCamera, projeter, vueA} from '../../camera/camera';
 import {Cadrage, Dessin} from '../../camera/Dessin';
 import {Clim} from '../../lieux/Clim';
@@ -19,9 +18,9 @@ import {grouper, SousTitres} from '../../ui/SousTitres';
 import {Etiquette} from '../../ui/Etiquette';
 import {Question} from '../../ui/Question';
 import {useEp3} from './ressources';
-import {etat, PLACE, PLANS, S} from './scenes';
+import {etat, PLACE} from './scenes';
+import {VERSIONS3} from './versions';
 
-export const DUREE3 = 73.06;
 type V3 = [number, number, number];
 const V = (...p: V3) => new THREE.Vector3(...p);
 /** Billes qui sortent des yaourts et entrent dans le tuyau (repère du frigo). */
@@ -52,23 +51,19 @@ const duMoteur = (t: number) => new Array(110).fill(0).map((_, i) => { const u =
 /** Billes qui s'envolent de la peau avec l'alcool. */
 const dePeau = (k: number, t: number) => { const r: {v: THREE.Vector3; r: number}[] = [], f = Math.min(1, Math.max(0, (k - 0.22) * 5)); for (let i = 0; i < 46; i++) { const u = (hasard(i) + t * 0.42) % 1, a = hasard(i, 1) * 6.28, q = 0.17 * Math.sqrt(hasard(i, 2)); r.push({v: V(-8.5 + q * Math.cos(a) - 0.25 * u * u, 11.66 + 1.5 * u, -5 + q * Math.sin(a) + 0.06 * Math.sin(u * 9 + i)), r: 0.026 * f * Math.min(1, u * 9, (1 - u) * 5)}); } return r; };
 
-const ETIQUETTES: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; barre?: number; taille?: number}[] = [
-	{texte: '+2 °C', debut: S.chaude + 0.9, fin: S.froid, x: 300, y: 640, vise: [5.9, 19.6, 27.6]},
-	{texte: 'FROID', debut: S.froid + 0.45, fin: S.deplace - 0.1, x: 640, y: 1010, vise: [0.2, 8.2, 1.6], taille: 120, barre: S.pasFroid - S.froid - 0.35},
-	{texte: 'CUISINE : 25 °C', debut: S.jeter + 0.9, fin: S.jamais - 0.1, x: 780, y: 250, vise: [8.6, 15.8, -6.4]},
-	{texte: 'COMPRESSEUR', debut: S.comp - 0.1, fin: S.ecrase2 - 0.1, x: 640, y: 520, vise: [0.6, 2.86, 12.0]},
-];
-export const Episode3: React.FC<{images?: number[]}> = ({images}) => {
+/** `langue` : mots, question, étiquettes et instants viennent de versions.ts ; les scènes 3D sont communes. */
+export const Episode3: React.FC<{images?: number[]; langue?: 'fr' | 'en'}> = ({images, langue = 'fr'}) => {
+	const L = VERSIONS3[langue], S = L.S;
 	const {fps, width, height} = useVideoConfig(), f = useCurrentFrame(), t = (images ? images[f] : f) / fps;
 	const attente = useMemo(() => delayRender(`dessin de l'image ${f}`, {timeoutInMilliseconds: 240000}), [f]);
-	const res = useEp3(), groupes = useMemo(() => grouper(mots), []), v = vueA(PLANS, t, DUREE3), e = etat(t), cam = objetCamera(v, width / height);
+	const res = useEp3(), groupes = useMemo(() => grouper(L.mots), [L]), v = vueA(L.plans, t, L.duree), e = etat(t, S), cam = objetCamera(v, width / height);
 	return (
 		<AbsoluteFill style={{background: '#cdb999'}}>
-			{images ? null : <Audio src={staticFile('mixage-3.mp3')} />}
+			{images || !L.son ? null : <Audio src={staticFile(L.son)} />}
 			{res ? <ThreeCanvas frameloop="never" width={width} height={height} dpr={1} gl={{antialias: false, preserveDrawingBuffer: true}} shadows>
 				<Cadrage c={cam} />
 				{e.lieu === 'mur' ? <Clim tex={res.cuisine} rue={res.rue} t={t} /> : <>
-					<CuisineEte tex={res.cuisine} t={t} table={e.table} ouvert={e.ouvert} contreJour={e.contreJour} degres={e.degres} />
+					<CuisineEte tex={res.cuisine} t={t} table={e.table} ouvert={e.ouvert} contreJour={e.contreJour} degres={e.degres} fahrenheit={L.fahrenheit} />
 					<group position={e.frigo.position} rotation-y={e.frigo.tour}>
 						<Frigo porte={e.porte} eclate={e.eclate} coupe={e.coupe} lampe={e.lampe} t={t} ouvreComp={e.ouvreComp} profil={e.profil} verre={e.verre} givre={e.givre} />
 						{e.ouvreComp ? <group position={COMP}><CompresseurCoupe angle={t < S.ecrase2 ? Math.PI * 1.93 + (t - S.ecrase - 0.35) * 4.2 : Math.PI * (1.05 + 0.92 * Math.min(1, (t - S.ecrase2) / 0.75) ** 2)} t={t} /></group> : null}
@@ -78,16 +73,16 @@ export const Episode3: React.FC<{images?: number[]}> = ({images}) => {
 					{e.billes === 'ronde' ? <Billes p={ronde(t)} /> : null}
 					{e.main !== undefined ? <><MainEvier geo={res.humain.avant} position={[-5.4, 11.5, -5]} k={e.main} /><Billes p={dePeau(e.main, t)} /></> : null}
 					{e.glacon !== undefined ? <Glacon position={[1.4, 7.66, 20.6]} k={e.glacon} /> : null}
-					{e.petitThermo ? <group position={[-3.4, 9.6, 16.6]} rotation-y={Math.PI - 0.1} scale={0.6}><Thermometre degres={e.degres!} position={[0, 0, 0]} /></group> : null}
+					{e.petitThermo ? <group position={[-3.4, 9.6, 16.6]} rotation-y={Math.PI - 0.1} scale={0.6}><Thermometre degres={e.degres!} fahrenheit={L.fahrenheit} position={[0, 0, 0]} /></group> : null}
 					{e.perso ? <group position={e.perso.position} rotation-y={e.perso.tour} scale={0.1}><Humain geo={res.humain} pose={e.perso.pose} sueur={e.perso.sueur} /></group> : null}
 					{e.vapeur ? <>{[0, 1, 2].map((i) => <Vapeur key={i} t={t} position={[(i - 1) * 1.2, 12.9 + i * 0.25, PLACE[2] + 1.4 + i * 1.1]} taille={[6.5, 4.6]} graine={i * 5.3} force={0.42 * e.vapeur!} />)}</> : null}
 				</>}
 				<Rendu nettete={v.nettete} flou={v.flou} mouvement={v.mouvement} dirMouvement={v.dir} />
 				<Dessin attente={attente} largeur={width} />
 			</ThreeCanvas> : null}
-			{ETIQUETTES.filter((q) => t >= q.debut && t < q.fin).map((q) => { const p = projeter(cam, q.vise); return <Etiquette key={q.texte} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} barre={q.barre} taille={q.taille} />; })}
-			{t >= S.essai ? <SousTitres groupes={groupes} t={t} /> : null}
-			<Question lignes={['POURQUOI TA CUISINE', '*CHAUFFE* QUAND TU LAISSES', 'LE *FRIGO OUVERT* ?']} t={t} fin={S.essai} haut={120} />
+			{L.etiquettes.filter((q) => t >= q.debut && t < q.fin).map((q) => { const p = projeter(cam, q.vise); return <Etiquette key={q.texte} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} barre={q.barre} taille={q.taille} />; })}
+			{t >= S.essai ? <SousTitres groupes={groupes} t={t} langue={langue} /> : null}
+			<Question lignes={L.question} t={t} fin={S.essai} haut={120} />
 		</AbsoluteFill>
 	);
 };

@@ -8,6 +8,8 @@ const net = (s: string) => s.toLowerCase().replace(/[.,!?:\u00a0 ]/g, '');
 export const quand = (texte: string) => { const q = texte.split(' ').map(net), i = mots.findIndex((_, k) => q.every((w, j) => net(mots[k + j]?.m ?? '') === w)); if (i < 0) throw new Error(`« ${texte} » absent de la voix`); return mots[i].t; };
 const avant = (texte: string) => quand(texte) - 0.12;
 export const S = {essai: avant("Si tu l'ouvres"), air: avant("pour avoir de l'air"), marche: avant('ça marche deux'), puis: avant('puis la pièce'), chaude: avant('devient encore plus'), froid: avant("Parce qu'un frigo"), pasFroid: quand('fabrique pas'), deplace: avant('Il déplace la'), parois: avant('Dans ses parois'), yaourts: avant('liquide passe près'), vole: avant('Et un liquide'), alcool: avant("Comme l'alcool"), souffle: avant('souffle dessus'), plein: avant('Mais maintenant'), jeter: avant('et il doit'), jamais: avant("La chaleur n'ira"), moteur: avant('Alors un moteur'), ecrase: quand('écrase ce gaz'), comp: quand('compresseur, celui'), ronronne: avant('celui qui ronronne'), ecrase2: avant('Écrasé, le gaz'), grille: avant('Et la chaleur'), tiede: avant('Mais le liquide'), force: avant('Alors on le'), derriere: avant('Derrière, la pression'), glace: quand('redevient glacé'), reparti: avant("Et c'est reparti"), donc: avant('Donc, porte ouverte'), rejette: avant('et la rejette'), piece: avant('Dans la même pièce'), avec: avant('Avec celle du'), clim: avant("C'est pour ça"), rue: avant('lui, il jette'), ferme: avant('Ferme la porte'), fin: avant('Tes yaourts restent')};
+/** Instants de la voix. Chaque langue donne les siens (versions.ts) ; plans et scènes les suivent. */
+export type Instants = typeof S;
 
 const vu = (pos: V3, cible: V3, fov: number, nettete: number, flou: number): Vue => ({pos, cible, fov, nettete, flou});
 const plan = (debut: number, p0: V3, c0: V3, p1: V3, c1: V3, fov = 45, nettete = 27, flou = 0, o: Partial<Plan> & {fov1?: number; net1?: number} = {}): Plan => ({debut, de: vu(p0, c0, fov, nettete, flou), a: vu(p1, c1, o.fov1 ?? fov, o.net1 ?? nettete, flou), ...o});
@@ -15,7 +17,7 @@ const G: Partial<Plan> = {coupe: [-1, 0]}, D: Partial<Plan> = {coupe: [1, 0]}, H
 /** Place du frigo contre le mur du fond (le dos reste à 1,2 unité du mur), et au milieu de la cuisine. */
 export const PLACE: V3 = [0, 0, -2.6], MILIEU: V3 = [0, 0, 10];
 
-export const PLANS: Plan[] = [
+export const planifier = (S: Instants): Plan[] => [
 	plan(0, [1.25, 13.75, -4.35], [0.0, 14.75, 3], [1.05, 13.85, -4.05], [0.0, 14.85, 3], 74, 6.4, 0.4),
 	plan(S.essai, [9.5, 20, 23], [-0.8, 9, 0], [8, 18.5, 20.5], [-0.8, 9.4, 0], 52, 24, 0.12, D),
 	plan(S.air, [8.8, 14.6, 5.4], [0.2, 14.7, 1.7], [8.2, 14.9, 4.8], [0.2, 14.9, 1.7], 50, 8.6, 0.3, G),
@@ -53,7 +55,7 @@ export const PLANS: Plan[] = [
 export type Etat = {lieu: 'cuisine' | 'mur'; porte: number; lampe?: number; eclate: number; coupe: boolean; ouvreComp?: boolean; profil?: boolean; verre?: boolean; givre?: number; frigo: {position: V3; tour: number}; perso?: {position: V3; tour: number; pose: PoseHumain; sueur?: number}; vapeur?: number; contreJour?: number; billes?: 'yaourts' | 'ronde' | 'traverse' | 'bute' | 'grille'; moteurChaud?: boolean; glacon?: number; main?: number; table: boolean; ouvert?: boolean; degres?: number; petitThermo?: boolean};
 const borne = (x: number) => Math.max(0, Math.min(1, x)), doux = (x: number) => { const k = borne(x); return k * k * (3 - 2 * k); };
 const pose = (o: {epaule?: number; coude?: number; ecart?: number; tete?: V3} = {}): PoseHumain => ({tete: o.tete ?? [0.16, 0.10, 0.07], gauche: {epaule: [o.epaule ?? 0.35, 0, o.ecart ?? 0.62], coude: [o.coude ?? 1.35, 0.3, 0.1]}, droite: {epaule: [o.epaule ?? 0.30, 0, o.ecart ?? 0.70], coude: [o.coude ?? 1.45, 0.3, 0.1]}});
-export const etat = (t: number): Etat => {
+export const etat = (t: number, S: Instants): Etat => {
 	const e: Etat = {lieu: 'cuisine', porte: 0, eclate: 0, coupe: false, frigo: {position: PLACE, tour: 0}, table: true, degres: 30}, resp = Math.sin(t * 1.5), entre = (a: number, b: number) => t >= a && t < b;
 	const devant = (o: Partial<Etat> = {}): Etat => ({...e, porte: 1, vapeur: 1, contreJour: 0.6, lampe: 0.5, perso: {position: [0.0, -0.1, 2.5], tour: 0, pose: pose({tete: [0.16 + 0.02 * resp, 0.10, 0.07]})}, ...o});
 	const milieu = (tour: number, o: Partial<Etat> = {}): Etat => ({...e, frigo: {position: MILIEU, tour}, table: false, ouvert: true, ...o});

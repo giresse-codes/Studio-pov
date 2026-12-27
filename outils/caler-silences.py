@@ -6,5 +6,5 @@ s = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{D}/voix.mp3', '-af', 'sil
 for fin, duree in re.findall(r'silence_end: ([\d.]+) \| silence_duration: ([\d.]+)', s):
     fin, duree = float(fin), float(duree)
     for m in mots:
-        if fin - duree - .1 <= m['t'] < fin - .08 and m['f'] > fin: print(m['m'], m['t'], '->', round(fin, 2)); m['t'] = round(fin, 2)
+        if fin - duree - .2 <= m['t'] < fin - .08 and m['f'] > fin: print(m['m'], m['t'], '->', round(fin, 2)); m['t'] = round(fin, 2)
 json.dump(mots, open(F, 'w'), ensure_ascii=False, indent=0)
