@@ -43,3 +43,10 @@
 - `vol/` : nuages, givre et étoile de glace calculés par `outils/ciel5.py`.
 - `objets/p5-*` : calculés par `outils/perso5.py`. Le voisin reprend les têtes de l'épisode 4.
 - Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons5.py`.
+
+## Épisode 6
+
+- Personnage (`objets/p6-*.bin`) : calculé par `outils/perso6.py`. Pâtes (`p6-pates.bin`, `p6-montagne.bin`) : simulation de `outils/pates6.py`.
+- Micro-ondes, assiette, fourchette, ondes, bloc congelé, vue de nuit : dessinés dans le code.
+- Objets de cuisine et matières : Poly Haven (CC0), déjà listés plus haut.
+- Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons6.py`.

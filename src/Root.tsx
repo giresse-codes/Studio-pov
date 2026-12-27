@@ -7,6 +7,8 @@ import {DUREE3, Episode3} from './episodes/ep3/Episode';
 import {DUREE4, Episode4} from './episodes/ep4/Episode';
 import {Episode5} from './episodes/ep5/Episode';
 import {VERSIONS5} from './episodes/ep5/versions';
+import {Episode6} from './episodes/ep6/Episode';
+import {VERSIONS6} from './episodes/ep6/versions';
 
 export const Root: React.FC = () => (
 	<>
@@ -17,6 +19,7 @@ export const Root: React.FC = () => (
 		<Composition id="ep3" component={Episode3} durationInFrames={Math.round(DUREE3 * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep4" component={Episode4} durationInFrames={Math.round(DUREE4 * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep5" component={Episode5} durationInFrames={Math.round(VERSIONS5.fr.duree * 30)} fps={30} width={1080} height={1920} />
+		<Composition id="ep6" component={Episode6} durationInFrames={Math.round(VERSIONS6.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		{/* contrôle : n'importe quelle liste d'images, voir outils/planche.sh */}
 		<Composition id="planche1" component={Episode1} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
@@ -31,6 +34,8 @@ export const Root: React.FC = () => (
 		<Composition id="planche4" component={Episode4} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche5" component={Episode5} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
+			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
+		<Composition id="planche6" component={Episode6} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 	</>
 );
