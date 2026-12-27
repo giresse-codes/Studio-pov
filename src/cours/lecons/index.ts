@@ -3,6 +3,7 @@ import {cours01} from './cours-01';
 import {cours02} from './cours-02';
 import {cours03} from './cours-03';
 import {cours04} from './cours-04';
+import {cours05} from './cours-05';
 
 /* Leçons de la série « Cours en classe » disponibles (une entrée par fichier de données). */
 export const LECONS: Record<number, DonneesLecon> = {
@@ -10,4 +11,5 @@ export const LECONS: Record<number, DonneesLecon> = {
   2: cours02,
   3: cours03,
   4: cours04,
+  5: cours05,
 };
