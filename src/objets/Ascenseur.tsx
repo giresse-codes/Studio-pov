@@ -13,7 +13,9 @@ const P = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMat
 const vus = new Map<string, THREE.BufferGeometry>();
 export const boite = (x: number, y: number, z: number, r = 0.06) => { const k = [x, y, z, r].join(); if (!vus.has(k)) vus.set(k, new RoundedBoxGeometry(x, y, z, 3, Math.min(r, x / 2.1, y / 2.1, z / 2.1))); return vus.get(k)!; };
 export const inoxBrosse = (sens: 'y' | 'x' = 'y') => avecRelief(P({color: new THREE.Color(0.66, 0.64, 0.61), metalness: 1, roughness: 0.34, envMapIntensity: 1.2}), sens === 'y' ? 'return .6*n3(p*vec3(26.,.7,26.))+.4*n3(p*vec3(60.,1.6,60.));' : 'return .6*n3(p*vec3(.7,26.,26.))+.4*n3(p*vec3(1.6,60.,60.));', 0.0009, 'diffuseColor.rgb*=.955+.07*rl;', 'material.roughness+=.06*(rl-.5);', true);
-export const useMatAsc = (parquet: Matiere) => useMemo(() => {
+/** Touches de la cabine, rangée par rangée ; la troisième est allumée (étage 3). */
+const BOUTONS = ['5', '6', '3', '4', '1', '2', '0', '-1'];
+export const useMatAsc = (parquet: Matiere, boutons = BOUTONS) => useMemo(() => {
 	const sol = parquet.diff.clone(); sol.repeat.set(1.1, 0.95); sol.needsUpdate = true; const rel = parquet.relief.clone(); rel.repeat.copy(sol.repeat); rel.needsUpdate = true;
 	const pastille = (texte: string, allume: boolean) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.fillStyle = allume ? '#ffb057' : '#d9d5cc'; x.fillRect(0, 0, 128, 128); x.fillStyle = allume ? '#4a2203' : '#2b2e31'; x.font = '700 74px BarlowCondensedXB'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(texte, 64, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return P({map: t, roughness: 0.35, clearcoat: 0.6, emissive: allume ? new THREE.Color(1, 0.45, 0.1) : new THREE.Color(0), emissiveMap: t, emissiveIntensity: allume ? 0.8 : 0}); };
 	const ecran = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d')!; x.fillStyle = '#0b0c0e'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#ff9a3c'; x.font = '700 104px BarlowCondensedXB'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('3', 88, 70); x.beginPath(); x.moveTo(150, 44); x.lineTo(206, 44); x.lineTo(178, 92); x.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return P({map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.3, roughness: 0.15}); })();
@@ -27,9 +29,9 @@ export const useMatAsc = (parquet: Matiere) => useMemo(() => {
 		rail: avecRelief(P({color: new THREE.Color(0.74, 0.73, 0.71), metalness: 1, roughness: 0.20, envMapIntensity: 1.35}), 'return .7*n3(p*vec3(30.,.5,30.))+.3*n3(p*vec3(70.,1.5,70.));', 0.0012, 'diffuseColor.rgb*=.92+.12*rl;', '', true),
 		plafond: P({color: new THREE.Color(0.86, 0.84, 0.80), roughness: 0.5}), lampe: P({color: 0xffffff, emissive: new THREE.Color(1, 0.80, 0.55), emissiveIntensity: 3.2}), noir: P({color: 0x15181b, roughness: 0.5}), caoutchouc: P({color: 0x1b1c1e, roughness: 0.85}),
 		fonte: avecRelief(P({color: new THREE.Color(0.115, 0.118, 0.125), roughness: 0.62, metalness: 0.55}), 'return .5*n3(p*6.)+.5*n3(p*15.);', 0.030, 'diffuseColor.rgb*=.8+.5*n3(vO*1.7);', '', true),
-		boutons: ['5', '6', '3', '4', '1', '2', '0', '-1'].map((b) => pastille(b, b === '3')), ecran, cable: matCableDroit(0.15), cordelette: matCableDroit(0.09), ressort: P({color: new THREE.Color(0.62, 0.10, 0.03), roughness: 0.4, clearcoat: 0.6}),
+		boutons: boutons.map((b) => pastille(b, b === '3')), ecran, cable: matCableDroit(0.15), cordelette: matCableDroit(0.09), ressort: P({color: new THREE.Color(0.62, 0.10, 0.03), roughness: 0.4, clearcoat: 0.6}),
 	};
-}, []);
+}, [parquet, boutons]);
 export type MatAsc = ReturnType<typeof useMatAsc>;
 const M: React.FC<{g: THREE.BufferGeometry; m: THREE.Material; p?: V3; r?: V3; ombre?: boolean}> = ({g, m, p = [0, 0, 0], r = [0, 0, 0], ombre = true}) => <mesh geometry={g} material={m} position={p} rotation={r} castShadow={ombre} receiveShadow />;
 const cyl = (a: number, b: number, h: number, n = 32) => { const k = `c${[a, b, h, n].join()}`; if (!vus.has(k)) vus.set(k, new THREE.CylinderGeometry(a, b, h, n)); return vus.get(k)!; };
