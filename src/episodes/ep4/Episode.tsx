@@ -2,7 +2,6 @@ import {ThreeCanvas} from '@remotion/three';
 import {useMemo} from 'react';
 import * as THREE from 'three';
 import {AbsoluteFill, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
-import mots from '../../../videos/4/mots.json';
 import {objetCamera, projeter, vueA} from '../../camera/camera';
 import {Cadrage, Dessin} from '../../camera/Dessin';
 import {Hall1854} from '../../lieux/Hall1854';
@@ -16,18 +15,10 @@ import {grouper, SousTitres} from '../../ui/SousTitres';
 import {Etiquette} from '../../ui/Etiquette';
 import {Question} from '../../ui/Question';
 import {useEp4, type Tex4} from './ressources';
-import {COUPE1, course, demo, ecarteCable, ecartMasses, etat, FOND, MONTEE, PLANS, PLATEAU, poseCable, S, SOUS, yCabine, type Corps, type Etat} from './scenes';
+import {COUPE1, FOND, MONTEE, PLATEAU, SOUS, type Corps, type Etat, type Jeu} from './scenes';
+import {VERSIONS4} from './versions';
 
-export const DUREE4 = 62.8;
 type V3 = [number, number, number];
-/** `suit` : le point visé est attaché à la cabine. */
-const ETIQUETTES: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; taille?: number; suit?: boolean}[] = [
-	{texte: '6 CÂBLES', debut: S.quatre + 0.68, fin: S.huit + 0.70, x: 800, y: 420, vise: [2, 36, 0], suit: true, taille: 70},
-	{texte: 'RAILS', debut: S.rails + 0.55, fin: S.acier - 0.1, x: 850, y: 560, vise: [8.6, 31, 0]},
-	{texte: 'MÂCHOIRES', debut: S.machoires + 0.95, fin: S.pretes - 0.1, x: 700, y: 1520, vise: [RAIL, MACH, 0], suit: true},
-	{texte: 'STOP', debut: S.stop - 0.05, fin: S.personne - 0.1, x: 290, y: 420, vise: [RAIL, MACH + 0.6, -0.8], taille: 110, suit: true},
-	{texte: 'AMORTISSEURS', debut: S.amort + 0.75, fin: S.course - 0.1, x: 560, y: 1480, vise: [-3.8, FOND + 4, 1.6]},
-];
 const H = 23 + 4.6;
 const Bouts: React.FC<{y: number; quels: boolean[]}> = ({y, quels}) => <>{CABLES.map((x, i) => quels[i] ? null : <group key={x}><Cable points={[[x, y + 90, 0], [x, y + 40, 0], [x, y + 8, 0], [x + 0.3 * (i - 2.5), y + i % 3, 0.3 * ((i * 7) % 3 - 1)]]} rompu={0.8} graine={i + 1} /></group>)}</>;
 const Moignons: React.FC<{quels: boolean[]}> = ({quels}) => <>{CABLES.map((x, i) => quels[i] ? null : <Cable key={x} points={[[x, H - 0.2, 0], [x + 0.05 * (i - 2.5), H + 1.4, 0.1], [x + 0.35 * (i - 2.5), H + 2.6 + (i % 3) * 0.6, 0.6 * ((i * 5) % 3 - 1)]]} rompu={0.6} graine={i + 3} />)}</>;
@@ -41,7 +32,7 @@ const Fouet: React.FC<{t: number}> = ({t}) => {
 };
 const Perso: React.FC<{res: Tex4; c: Corps; voisin?: boolean}> = ({res, c, voisin}) => <group position={c.position} rotation-y={c.tour} scale={0.1}><Perso4 key={c.tete} geo={voisin ? res.voisin : res.heros} tete={res.tetes[c.tete]} pose={c.pose} regard={c.regard} {...(voisin ? {iris: [0.05, 0.12, 0.16] as V3, lunettes: true, poils: [[0.10, 0.098, 0.092], [0.60, 0.58, 0.54]] as [V3, V3]} : {})} /></group>;
 /** Câbles porteurs au-dessus de la cabine, selon le moment de l'histoire (repère cabine). */
-const Porteurs: React.FC<{m: MatAsc; e: Etat; t: number}> = ({m, e, t}) => {
+const Porteurs: React.FC<{j: Jeu; m: MatAsc; e: Etat; t: number}> = ({j: {S, poseCable, ecarteCable}, m, e, t}) => {
 	const droit = (x: number, k: number, dy = 0, dx = 0, dz = 0) => <mesh key={k} geometry={CYL} material={m.cable} position={[x + dx, H + 50 + dy, dz]} castShadow receiveShadow />, w = ecarteCable(t);
 	const pose = t >= S.plusieurs && t < S.suffit;
 	return <>
@@ -51,7 +42,7 @@ const Porteurs: React.FC<{m: MatAsc; e: Etat; t: number}> = ({m, e, t}) => {
 };
 const CYL = new THREE.CylinderGeometry(0.15, 0.15, 100, 14);
 /** Bague de contrôle qui glisse sur les câbles, et câble usé remplacé par un neuf. */
-const Controle: React.FC<{m: MatAsc; t: number}> = ({m, t}) => {
+const Controle: React.FC<{S: Jeu['S']; m: MatAsc; t: number}> = ({S, m, t}) => {
 	const y = 30.6 + 6.2 * (0.5 - 0.5 * Math.cos((t - S.controle) * 2.6)), u = Math.max(0, Math.min(1, (t - S.change - 0.25) / 0.4)), v = Math.max(0, Math.min(1, (t - S.change - 0.75) / 0.3));
 	const [use, neuf] = useMemo(() => { const a = matCableDroit(0.15), b = matCableDroit(0.15); a.color.setRGB(0.17, 0.075, 0.038); a.metalness = 0.35; a.roughness = 0.85; b.color.setRGB(0.95, 0.93, 0.90); b.roughness = 0.2; return [a, b]; }, []);
 	return <>
@@ -59,8 +50,8 @@ const Controle: React.FC<{m: MatAsc; t: number}> = ({m, t}) => {
 			: <>{u < 1 ? <mesh geometry={CYL} material={use} position={[CABLES[4], H + 50 + 0.1, 9 * u * u]} rotation-x={0.05 * u} castShadow /> : null}{v > 0 ? <mesh geometry={CYL} material={neuf} position={[CABLES[4], H + 50 + 30 * (1 - v) ** 2, 0]} castShadow receiveShadow /> : null}</>}
 	</>;
 };
-const Scene: React.FC<{res: Tex4; t: number}> = ({res, t}) => {
-	const m = useMatAsc(res.immeuble.parquet), e = etat(t), d = demo(t), haut = t >= S.roue - 0.35 && t < S.tire, puits = t >= S.bas && t < S.donc;
+const Scene: React.FC<{j: Jeu; boutons?: string[]; res: Tex4; t: number}> = ({j, boutons, res, t}) => {
+	const {S, course, demo, ecartMasses, etat} = j, m = useMatAsc(res.immeuble.parquet, boutons), e = etat(t), d = demo(t), haut = t >= S.roue - 0.35 && t < S.tire, puits = t >= S.bas && t < S.donc;
 	if (t >= S.otis && t < S.bas) return <Hall1854 tex={res.immeuble} geo={res.foule} hacheObjet={res.immeuble.objets.hache} t={t} {...d} />;
 	const cable5 = t >= S.tous && t < S.rails, contr = t >= S.controle && t < S.tous, limite = t >= S.rails && t < S.donc, bas = e.y - 12;
 	const yPlat = Math.min(FOND + PLATEAU, e.y - SOUS) - FOND, tendus = contr && t >= S.change ? e.tendus.map((q, i) => q && i !== 4) : e.tendus;
@@ -71,7 +62,7 @@ const Scene: React.FC<{res: Tex4; t: number}> = ({res, t}) => {
 			<group position-y={e.y}>
 				<Cabine m={m} serre={e.serre} frontal={t < S.donc && !(t >= S.personne && t < S.propre)} attaches={e.attaches} />
 				{limite ? <Levier m={m} h={MONTEE * e.serre} /> : null}
-				<Porteurs m={m} e={{...e, tendus}} t={t} />{contr ? <Controle m={m} t={t} /> : null}
+				<Porteurs j={j} m={m} e={{...e, tendus}} t={t} />{contr ? <Controle S={S} m={m} t={t} /> : null}
 				{limite || cable5 ? <Moignons quels={cable5 && t < S.cassent ? e.tendus : e.tendus.map(() => false)} /> : null}
 				{e.etincelles !== undefined ? <><Etincelles age={e.etincelles} origines={(t < S.propre ? [1] : [1, -1]).flatMap((s): V3[] => [[s * (RAIL + 0.1), MACH + 0.9, LAME + 0.05], [s * (RAIL + 0.1), MACH + 0.9, -LAME - 0.05]])} n={t < S.propre ? 420 : 800} force={t < S.propre ? 1 : 1.5} gros={t < S.propre ? 1 : 3} /><pointLight position={[RAIL - 2.6, MACH + 0.6, 0]} color="#ff9a3c" intensity={9} distance={14} decay={2} /></> : null}
 				<Perso res={res} c={e.heros} />{e.voisin ? <Perso res={res} c={e.voisin} voisin /> : null}
@@ -100,23 +91,24 @@ const Puits: React.FC<{m: MatAsc; res: Tex4; y: number}> = ({m, res, y}) => {
 /** Grande croix rouge : l'idée ne marche pas. */
 const Croix: React.FC<{age: number}> = ({age}) => age < 0 ? null : <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>{[[270, 560, 810, 1100], [810, 560, 270, 1100]].map(([a, b, c, d], i) => { const k = Math.max(0, Math.min(1, (age - i * 0.1) / 0.1)); return k > 0 ? <g key={i} strokeLinecap="round"><line x1={a} y1={b} x2={a + (c - a) * k} y2={b + (d - b) * k} stroke="#fff" strokeWidth={82} /><line x1={a} y1={b} x2={a + (c - a) * k} y2={b + (d - b) * k} stroke="#e02a1c" strokeWidth={58} /></g> : null; })}</svg>;
 /** Les plans attachés à la cabine descendent avec elle. */
-const suivre = <T extends {pos: V3; cible: V3}>(v: T, t: number): T => { const p = PLANS.filter((q) => q.debut <= t).pop() ?? PLANS[0]; if (!p.suit) return v; const y = yCabine(t); return {...v, pos: [v.pos[0], v.pos[1] + y, v.pos[2]], cible: [v.cible[0], v.cible[1] + y, v.cible[2]]}; };
-export const Episode4: React.FC<{images?: number[]}> = ({images}) => {
+const suivre = <T extends {pos: V3; cible: V3}>({PLANS, yCabine}: Jeu, v: T, t: number): T => { const p = PLANS.filter((q) => q.debut <= t).pop() ?? PLANS[0]; if (!p.suit) return v; const y = yCabine(t); return {...v, pos: [v.pos[0], v.pos[1] + y, v.pos[2]], cible: [v.cible[0], v.cible[1] + y, v.cible[2]]}; };
+export const Episode4: React.FC<{images?: number[]; langue?: 'fr' | 'en'}> = ({images, langue = 'fr'}) => {
+	const L = VERSIONS4[langue], {S, PLANS, yCabine} = L.jeu;
 	const {fps, width, height} = useVideoConfig(), f = useCurrentFrame(), t = (images ? images[f] : f) / fps;
 	const attente = useMemo(() => delayRender(`dessin de l'image ${f}`, {timeoutInMilliseconds: 240000}), [f]);
-	const res = useEp4(), groupes = useMemo(() => grouper(mots), []), v = suivre(vueA(PLANS, t, DUREE4), t), cam = objetCamera(v, width / height);
+	const res = useEp4(), groupes = useMemo(() => grouper(L.mots), [L]), v = suivre(L.jeu, vueA(PLANS, t, L.duree), t), cam = objetCamera(v, width / height);
 	return (
 		<AbsoluteFill style={{background: '#cdb999'}}>
 			{res ? <ThreeCanvas frameloop="never" width={width} height={height} dpr={1} gl={{antialias: false, preserveDrawingBuffer: true}} shadows>
 				<Cadrage c={cam} />
-				<Scene res={res} t={t} />
+				<Scene j={L.jeu} boutons={L.boutons} res={res} t={t} />
 				<Rendu nettete={v.nettete} flou={v.flou} mouvement={v.mouvement} dirMouvement={v.dir} />
 				<Dessin attente={attente} largeur={width} />
 			</ThreeCanvas> : null}
-			{ETIQUETTES.filter((q) => t >= q.debut && t < q.fin).map((q) => { const p = projeter(cam, q.suit ? [q.vise[0], q.vise[1] + yCabine(t), q.vise[2]] : q.vise); return <Etiquette key={q.texte} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} taille={q.taille} />; })}
-			{t >= S.fil ? <SousTitres groupes={groupes} t={t} /> : null}
+			{L.etiquettes.filter((q) => t >= q.debut && t < q.fin).map((q) => { const p = projeter(cam, q.suit ? [q.vise[0], q.vise[1] + yCabine(t), q.vise[2]] : q.vise); return <Etiquette key={q.texte} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} taille={q.taille} />; })}
+			{t >= S.fil ? <SousTitres groupes={groupes} t={t} langue={langue} /> : null}
 			{t < S.plusieurs ? <Croix age={t - S.fini} /> : null}
-			<Question lignes={['POURQUOI TU *NE TOMBES PAS*', 'QUAND LE CÂBLE DE', "L'ASCENSEUR *CASSE* ?"]} t={t} fin={S.fil} haut={120} />
+			<Question lignes={L.question} t={t} fin={S.fil} haut={120} />
 		</AbsoluteFill>
 	);
 };

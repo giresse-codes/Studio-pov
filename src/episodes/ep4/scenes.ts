@@ -15,6 +15,8 @@ export const S = {
 	rails: avant('Alors ta cabine'), acier: avant('rails en acier'), machoires: avant('Et sous le'), pretes: avant('prêtes à'), comment: avant('Mais comment elles'), roue: avant('En haut, une'), vitesse: avant('tourne à la'), reliee: avant('reliée par'), trop: avant('Si tu vas'), bloque: quand('bloque'), tire: avant('La cordelette tire'), serrent: avant('Et les mâchoires'), stop: quand('Stop'), personne: avant('Personne n\'appuie'), propre: avant('C\'est ta propre'), declenche: quand('déclenche'),
 	otis: avant('Ce frein, Elisha'), york: avant('à New York'), monte: avant('Il est monté'), foule: avant('devant la foule'), couper: avant('et il a'), corde: quand('corde'), reste: avant('Il est resté'), bas: avant('Mais il peut'), loin: avant('si l\'ascenseur'), amort: avant('Alors au fond'), course: avant('pour la fin'), donc: avant('Donc le câble'), coince: avant('tu restes'), danger: avant('Le vrai danger'), voisin: avant('c\'est le voisin'), veut: quand('qui veut'),
 };
+/** Instants de la voix. Chaque langue donne les siens (versions.ts) ; plans et scènes les suivent. */
+export type Instants = typeof S;
 export const FOND = -80, COUPE1 = 0.42;
 const borne = (x: number) => Math.max(0, Math.min(1, x)), doux = (x: number) => { const u = borne(x); return u * u * (3 - 2 * u); }, rampe = (t: number, a: number, b: number) => borne((t - a) / (b - a));
 
@@ -23,7 +25,17 @@ export type Plan4 = Plan & {suit?: boolean};
 const vu = (pos: V3, cible: V3, fov: number, nettete: number, flou: number): Vue => ({pos, cible, fov, nettete, flou});
 const plan = (debut: number, p0: V3, c0: V3, p1: V3, c1: V3, fov = 45, flou = 0, o: Partial<Plan4> & {net?: number} = {}): Plan4 => { const d = (a: V3, b: V3) => o.net ?? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); return {debut, de: vu(p0, c0, fov, d(p0, c0), flou), a: vu(p1, c1, fov, d(p1, c1), flou), ...o}; };
 const D: [number, number] = [1, 0], G: [number, number] = [-1, 0], B: [number, number] = [0, -1], H: [number, number] = [0, 1];
-export const PLANS: Plan4[] = [
+export type Corps = {position: V3; tour: number; pose: Pose4; tete: keyof Tex4['tetes']; regard: [number, number]};
+export type Etat = {y: number; serre: number; etincelles?: number; attaches: boolean[]; tendus: boolean[]; rompu?: number; use?: number; heros: Corps; voisin?: Corps; levier: number};
+const tousV = (f: (i: number) => boolean) => CABLES.map((_, i) => f(i));
+const SEUL = 3;
+export const MONTEE = JEU / PENTE;
+export const PLATEAU = 9.4, SOUS = 2.42; // hauteur libre de l'amortisseur ; dessous de la cabine
+const contact = FOND + PLATEAU + SOUS;
+
+/** Plans, positions et poses de l'épisode, pour les instants d'une langue. */
+export const creer = (S: Instants) => {
+const PLANS: Plan4[] = [
 	plan(0, [4.6, 70.5, 10.5], [0.9, 72.6, 0], [4.0, 70, 9.5], [0.6, 72.2, 0], 42, 0.5, {suit: true}),
 	plan(0.98, [7.8, 48, 48], [0, 22, 0], [6.3, 43, 44], [0, 19, 0], 46, 0.2, {suit: true, net: 45}),
 	plan(S.fil, [-17, 41, 50], [0.2, 19.5, 0], [-13, 37, 46], [0.2, 18.5, 0], 46, 0.15, {suit: true, coupe: D}),
@@ -71,7 +83,7 @@ export const PLANS: Plan4[] = [
 /* ---- la cabine */
 const g = 70;
 /** Hauteur du plancher de la cabine (0 = à l'étage). */
-export const yCabine = (t: number) => {
+const yCabine = (t: number) => {
 	if (t < S.fil) return 0.10 * Math.exp(-Math.max(0, t - COUPE1) * 3) * Math.sin(Math.max(0, t - COUPE1) * 38) - 0.5 * borne((t - COUPE1) / 0.1);
 	if (t < S.lache) return -0.35 * Math.max(0, Math.sin((t - S.fil) * 2.3)) ** 8;
 	if (t < S.cassent) return 0;
@@ -88,24 +100,17 @@ export const yCabine = (t: number) => {
 	if (t < S.donc) return hautBas(t);
 	return 17;
 };
-export const PLATEAU = 9.4, SOUS = 2.42; // hauteur libre de l'amortisseur ; dessous de la cabine
-const contact = FOND + PLATEAU + SOUS;
 const hautBas = (t: number) => { if (t < S.loin) return -22 - 12 * (t - S.bas); if (t < S.amort) return -46 - 5 * (t - S.loin); const c = S.amort + 1.25; if (t < c) return contact + 4.6 * (c - t); const u = t - c; return contact - 3.3 * (1 - Math.exp(-u * 1.4)) + 0.25 * Math.sin(u * 6) * Math.exp(-u * 2); };
 /** Longueur de cordelette déroulée et angle de la roue (rayon 2,6). */
-export const course = (t: number) => { if (t < S.trop) return -9 * (t - S.roue); const v = 9, T = Math.min(t, S.bloque) - S.trop, acc = 0.5 * 26 * T * T; return -v * (S.trop - S.roue) - v * T - acc; };
-export const ecartMasses = (t: number) => t < S.trop ? 0.10 + 0.03 * Math.sin(t * 9) : 0.10 + 0.90 * doux((t - S.trop - 0.3) / (S.bloque - S.trop - 0.3));
+const course = (t: number) => { if (t < S.trop) return -9 * (t - S.roue); const v = 9, T = Math.min(t, S.bloque) - S.trop, acc = 0.5 * 26 * T * T; return -v * (S.trop - S.roue) - v * T - acc; };
+const ecartMasses = (t: number) => t < S.trop ? 0.10 + 0.03 * Math.sin(t * 9) : 0.10 + 0.90 * doux((t - S.trop - 0.3) / (S.bloque - S.trop - 0.3));
 
-export type Corps = {position: V3; tour: number; pose: Pose4; tete: keyof Tex4['tetes']; regard: [number, number]};
-export type Etat = {y: number; serre: number; etincelles?: number; attaches: boolean[]; tendus: boolean[]; rompu?: number; use?: number; heros: Corps; voisin?: Corps; levier: number};
-const tousV = (f: (i: number) => boolean) => CABLES.map((_, i) => f(i));
-const SEUL = 3;
-export const MONTEE = JEU / PENTE;
 /** Pose des cinq autres câbles, un par un. */
-export const poseCable = (t: number, i: number) => { const o = [0, 5, 1, 4, 2].indexOf(i); if (o < 0) return 0; const a = S.plusieurs + 0.35 + o * 0.30, u = (t - a) / 0.26; return u < 0 ? 200 : u < 1 ? 46 * (1 - u * u) : 0.7 * Math.abs(Math.sin((u - 1) * 5)) * Math.exp(-(u - 1) * 2.4); };
-export const POSES = [0, 1, 2, 3, 4].map((o) => S.plusieurs + 0.35 + o * 0.30 + 0.26);
+const poseCable = (t: number, i: number) => { const o = [0, 5, 1, 4, 2].indexOf(i); if (o < 0) return 0; const a = S.plusieurs + 0.35 + o * 0.30, u = (t - a) / 0.26; return u < 0 ? 200 : u < 1 ? 46 * (1 - u * u) : 0.7 * Math.abs(Math.sin((u - 1) * 5)) * Math.exp(-(u - 1) * 2.4); };
+const POSES = [0, 1, 2, 3, 4].map((o) => S.plusieurs + 0.35 + o * 0.30 + 0.26);
 /** Les cinq câbles s'écartent : 0 = en place, 1 = partis sur les côtés. */
-export const ecarteCable = (t: number) => t < S.suffit || t > S.controle ? 0 : doux((t - S.suffit - 0.15) / 0.5);
-export const etat = (t: number): Etat => {
+const ecarteCable = (t: number) => t < S.suffit || t > S.controle ? 0 : doux((t - S.suffit - 0.15) / 0.5);
+const etat = (t: number): Etat => {
 	const y = yCabine(t), tr = 0.02 * Math.sin(t * 31), bras = {gauche: saisir(-1, -BARRE.x * 10, BARRE.y * 10), droite: saisir(1, BARRE.x * 10, BARRE.y * 10)};
 	const accroche: Pose4 = {tete: [0.42 + tr, 0.10 + 0.08 * Math.sin(t * 5), 0.06], penche: [0, 0, 0.012 * Math.sin(t * 9)], ...bras};
 	const peur: Corps = {position: [0, 0, 0.6], tour: Math.PI, pose: accroche, tete: 'heros-peur', regard: [0, 0.25]};
@@ -134,6 +139,9 @@ export const etat = (t: number): Etat => {
 	return {...base, serre: 1, attaches: pleins, tendus: tousV((i) => i !== 4), rompu: 9, heros: h, voisin: {position: [3.1, 0, -0.6], tour: Math.PI - 0.42 * vers, tete: parle ? 'voisin-parle' : 'voisin', regard: [-0.25 * vers, 0.05], pose: {tete: [0.02, -0.34 * vers, -0.07 * vers], droite: {epaule: [0.05 + 0.23 * vers, 0, 0.10], coude: [0.3 + (1.65 + 0.12 * Math.sin(t * 9)) * vers, 0.25 * vers, 0]}, gauche: {epaule: [0.05, 0, 0.12], coude: [0.4, 0, 0]}}}};
 };
 /** Démonstration de 1854. */
-export const demo = (t: number) => { const h = S.corde - 0.08, m = (x: number) => PF.bas + (PF.haut - PF.bas) * doux((x - S.monte + 0.2) / (S.couper - S.monte + 0.2)), u = t - h;
+const demo = (t: number) => { const h = S.corde - 0.08, m = (x: number) => PF.bas + (PF.haut - PF.bas) * doux((x - S.monte + 0.2) / (S.couper - S.monte + 0.2)), u = t - h;
 	return {y: (t < S.monte - 0.2 ? (t < S.york ? 16 : PF.bas) : m(t)) - (u > 0 ? 1.7 * Math.min(1, (u / 0.10) ** 2) : 0), coupe: u, hache: t < S.couper + 0.3 ? 0.9 + 0.05 * Math.sin(t * 5) : u < 0 ? 0.9 + 0.35 * doux((t - S.couper - 0.3) / 0.3) - 1.25 * borne((t - h + 0.09) / 0.09) : 0, joie: t - S.reste - 0.05, bras: t >= S.couper && t < S.corde + 0.45}; };
+	return {S, PLANS, yCabine, course, ecartMasses, poseCable, POSES, ecarteCable, etat, demo};
+};
+export type Jeu = ReturnType<typeof creer>;
 void MACH;
