@@ -3,7 +3,8 @@ import {Episode1} from './episodes/ep1/Episode';
 import {VERSIONS} from './episodes/ep1/versions';
 import {Episode2} from './episodes/ep2/Episode';
 import {VERSIONS2} from './episodes/ep2/versions';
-import {DUREE3, Episode3} from './episodes/ep3/Episode';
+import {Episode3} from './episodes/ep3/Episode';
+import {VERSIONS3} from './episodes/ep3/versions';
 import {DUREE4, Episode4} from './episodes/ep4/Episode';
 import {Episode5} from './episodes/ep5/Episode';
 import {VERSIONS5} from './episodes/ep5/versions';
@@ -16,7 +17,8 @@ export const Root: React.FC = () => (
 		<Composition id="ep1-en" component={Episode1} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS.en.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep2" component={Episode2} durationInFrames={Math.round(VERSIONS2.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep2-en" component={Episode2} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS2.en.duree * 30)} fps={30} width={1080} height={1920} />
-		<Composition id="ep3" component={Episode3} durationInFrames={Math.round(DUREE3 * 30)} fps={30} width={1080} height={1920} />
+		<Composition id="ep3" component={Episode3} durationInFrames={Math.round(VERSIONS3.fr.duree * 30)} fps={30} width={1080} height={1920} />
+		<Composition id="ep3-en" component={Episode3} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS3.en.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep4" component={Episode4} durationInFrames={Math.round(DUREE4 * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep5" component={Episode5} durationInFrames={Math.round(VERSIONS5.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep6" component={Episode6} durationInFrames={Math.round(VERSIONS6.fr.duree * 30)} fps={30} width={1080} height={1920} />
@@ -30,6 +32,8 @@ export const Root: React.FC = () => (
 		<Composition id="planche2-en" component={Episode2} defaultProps={{images: [0], langue: 'en' as const}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche3" component={Episode3} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
+			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
+		<Composition id="planche3-en" component={Episode3} defaultProps={{images: [0], langue: 'en' as const}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche4" component={Episode4} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />

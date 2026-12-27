@@ -33,7 +33,7 @@ const Ventilo: React.FC<{t: number}> = ({t}) => {
 	);
 };
 
-export const CuisineEte: React.FC<{tex: TexEte; t: number; /** centre x du passage laissé au frigo dans le meuble */ niche?: number; /** table et chaises */ table?: boolean; /** mur côté couloir retiré, pour reculer la caméra */ ouvert?: boolean; /** lumière chaude au fond, quand on regarde depuis le frigo */ contreJour?: number; /** thermomètre mural */ degres?: number}> = ({tex, t, niche = 0, table = true, ouvert = false, contreJour = 0, degres = 30}) => {
+export const CuisineEte: React.FC<{tex: TexEte; t: number; /** centre x du passage laissé au frigo dans le meuble */ niche?: number; /** table et chaises */ table?: boolean; /** mur côté couloir retiré, pour reculer la caméra */ ouvert?: boolean; /** lumière chaude au fond, quand on regarde depuis le frigo */ contreJour?: number; /** thermomètre mural, en °C */ degres?: number; /** graduer le thermomètre en °F */ fahrenheit?: boolean}> = ({tex, t, niche = 0, table = true, ouvert = false, contreJour = 0, degres = 30, fahrenheit}) => {
 	const {gl, scene} = useThree();
 	const R = useMemo(() => {
 		const mat = (m: Matiere, rx: number, ry: number, c: THREE.ColorRepresentation = 0xffffff, o: THREE.MeshPhysicalMaterialParameters = {}) => { const k = (q: THREE.Texture) => { const u = q.clone(); u.repeat.set(rx, ry); u.needsUpdate = true; return u; }; return new THREE.MeshPhysicalMaterial({map: k(m.diff), normalMap: k(m.relief), roughnessMap: k(m.rug), color: c, ...o}); };
@@ -83,7 +83,7 @@ export const CuisineEte: React.FC<{tex: TexEte; t: number; /** centre x du passa
 				{[-2.7, -0.6, 1.5].map((x) => <mesh key={x} material={R.lait} position={[x, 13.5, 0.75]} rotation-x={Math.PI / 2 + 0.16} castShadow><cylinderGeometry args={[1.05, 0.8, 0.12, 48]} /></mesh>)}{pose('cruche', [3, 12.4, 0.3], 2)}{pose('vase', [-2.6, 16.4, 0.3], 0, 'vv', 9)}{[-0.6, 0.1, 0.9, 1.6].map((x, i) => M(R.B(0.6, 2.2 + 0.3 * (i % 2), 1.4, 0.05), R.livres[i], [x, 17.6, 0.3], `li${x}`))}{pose('pot', [3, 16.4, 0.3], 1, 'pp', 7)}{pose('marmite', [2.4, 8.4, 0], 2, 'ma')}{pose('panier', [-1.8, 8.4, 0], 0, 'pa')}
 			</group>}
 			{ouvert ? null : [[10.6, 15.4, 2.2, 2.9, 1]].map(([x, y, a, b, i]) => <group key={x} position={[x, y, z1 - 0.12]}>{M(R.B(a, b, 0.2, 0.04), R.bois, [0, 0, 0], 'c')}{M(R.B(a - 0.4, b - 0.4, 0.1, 0.02), R.lait, [0, 0, -0.08], 'f')}{M(R.B(a - 1.3, b - 1.5, 0.05, 0.02), R.livres[i ? 1 : 2], [0, 0.1, -0.13], 'i')}</group>)}
-			{ouvert ? null : <Thermometre degres={degres} position={[5.9, 18.8, z1 - 0.1]} />}
+			{ouvert ? null : <Thermometre degres={degres} fahrenheit={fahrenheit} position={[5.9, 18.8, z1 - 0.1]} />}
 			{/* fenêtre et dehors */}
 			<mesh material={R.ciel} position={[-46, 14, 8]} rotation-y={Math.PI / 2}><planeGeometry args={[90, 45]} /></mesh>
 			{M(R.B(2.2, 0.5, 13), R.blanc, [-X - 0.3, 9, 8], 'ap')}{M(R.B(1.7, 0.5, 13), R.blanc, [-X - 0.4, 22, 8], 'li')}{[1.9, 14.1].map((z) => M(R.B(1.7, 13.4, 0.5), R.blanc, [-X - 0.4, 15.5, z], `mo${z}`))}
@@ -125,14 +125,16 @@ export const Vapeur: React.FC<{t: number; position: V3; taille: [number, number]
 	return <mesh material={m} position={position} rotation={rotation} renderOrder={20}><planeGeometry args={taille} /></mesh>;
 };
 
-/** Grand thermomètre mural, tourné vers −z. 10 à 40 °C. */
-export const Thermometre: React.FC<{degres: number; position: V3}> = ({degres, position}) => {
+/** Grand thermomètre mural, tourné vers −z. 10 à 40 °C ; `degres` reste en °C, `fahrenheit` ne change que la face (50 à 104 °F). */
+export const Thermometre: React.FC<{degres: number; position: V3; fahrenheit?: boolean}> = ({degres, position, fahrenheit = false}) => {
 	const R = useMemo(() => {
 		const c = document.createElement('canvas'); c.width = 512; c.height = 1280; const x = c.getContext('2d')!; x.fillStyle = '#fbf7ec'; x.fillRect(0, 0, 512, 1280); x.fillStyle = x.strokeStyle = '#22303a'; x.font = '700 92px sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'right';
-		x.font = '700 80px sans-serif'; x.fillText('°C', 450, 90); for (let d = 10; d <= 40; d += 2) { const y = 1010 - (d - 10) * 28; x.lineWidth = d % 10 ? 7 : 12; x.beginPath(); x.moveTo(300, y); x.lineTo(d % 10 ? 340 : 370, y); x.stroke(); if (d % 10 === 0) x.fillText(String(d), 482, y); }
+		x.font = '700 80px sans-serif'; x.fillText(fahrenheit ? '°F' : '°C', 450, 90); if (fahrenheit) x.font = '700 64px sans-serif';
+		if (fahrenheit) for (let d = 50; d <= 104; d += 2) { const y = 1010 - ((d - 32) / 1.8 - 10) * 28; x.lineWidth = d % 10 ? 5 : 12; x.beginPath(); x.moveTo(300, y); x.lineTo(d % 10 ? 335 : 362, y); x.stroke(); if (d % 10 === 0) x.fillText(String(d), 486, y); }
+		else for (let d = 10; d <= 40; d += 2) { const y = 1010 - (d - 10) * 28; x.lineWidth = d % 10 ? 7 : 12; x.beginPath(); x.moveTo(300, y); x.lineTo(d % 10 ? 340 : 370, y); x.stroke(); if (d % 10 === 0) x.fillText(String(d), 482, y); }
 		const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
 		return {face: new THREE.MeshPhysicalMaterial({map: t, roughness: 0.4, clearcoat: 0.6}), bois: new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.42, 0.22, 0.09), roughness: 0.5}), rouge: new THREE.MeshPhysicalMaterial({color: new THREE.Color(0.75, 0.02, 0.01), roughness: 0.2, clearcoat: 1}), tube: new THREE.MeshPhysicalMaterial({color: 0xdfe8ea, roughness: 0.1, clearcoat: 1}), cadre: new RoundedBoxGeometry(2.7, 6.3, 0.3, 4, 0.14)};
-	}, []);
+	}, [fahrenheit]);
 	const Y = (d: number) => 3 - (1010 - (d - 10) * 28) * (6 / 1280), y0 = Y(4), h = Y(degres) - y0;
 	return <group position={position} rotation-y={Math.PI}><mesh geometry={R.cadre} material={R.bois} castShadow /><mesh material={R.face} position-z={0.17}><planeGeometry args={[2.4, 6]} /></mesh><mesh material={R.tube} position={[-0.2, (y0 + Y(41)) / 2, 0.2]}><capsuleGeometry args={[0.15, Y(41) - y0, 8, 20]} /></mesh><mesh material={R.rouge} position={[-0.2, y0 + h / 2, 0.3]}><cylinderGeometry args={[0.10, 0.10, h, 20]} /></mesh><mesh material={R.rouge} position={[-0.2, y0 - 0.1, 0.25]}><sphereGeometry args={[0.32, 28, 20]} /></mesh></group>;
 };
