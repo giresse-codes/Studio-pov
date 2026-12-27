@@ -22,6 +22,24 @@ duree = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format
                              capture_output=True, text=True).stdout)
 silences = list(zip(debuts, fins))
 
+
+def niveau(a, b):
+    """Niveau RMS (dB) entre a et b."""
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', f'{a:.4f}', '-t', f'{b - a:.4f}', '-i', src, '-af', 'volumedetect', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    m = re.search(r'mean_volume: (-?[\d.]+)', r)
+    return float(m.group(1)) if m else -91.0
+
+
+# une respiration (courte et très faible) entre deux silences ne compte pas comme de la voix : une seule pause
+fusion = []
+for s, e in silences:
+    if fusion and 0 < s - fusion[-1][1] < 0.3 and niveau(fusion[-1][1], s) < -38:
+        fusion[-1] = (fusion[-1][0], e)
+    else:
+        fusion.append((s, e))
+silences = fusion
+
 coupes = []  # intervalles [a, b[ retirés de l'original
 retire = 0.0
 for s, e in silences:
