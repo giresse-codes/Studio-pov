@@ -8,7 +8,8 @@ Commande Claude Code : `#newmoney N`. `NN` = N sur 2 chiffres. « New Money » e
 
 - Applique les règles visuelles de `finance/new-finance.md` (formats FACE CAMÉRA et 2,5D, code couleur, hook, silences, fin), sauf ce qui est précisé ici.
 - **Tout le texte à l'écran est en anglais américain.** Montants écrits `$1,000`, pourcentages `24%`. Quand la voix parle du Royaume-Uni ou de l'Australie, utilise £ ou A$.
-- **Présentateur** : `finance/presentateur/presentateur-en.mp4`. S'il est absent, utilise `presentateur.mp4` et signale-le-moi.
+- **Présentatrice, à partir de `#newmoney 5`** : `finance/presentateur/presentatrice-en.mp4` pour toutes les vidéos FACE CAMÉRA, avec une voix de femme. Prépare la piste avec `SRC=../finance/presentateur/presentatrice-en.mp4 bash outils/presentateur-en.sh …` (même cadrage que le présentateur) et enregistre-la sous un nom propre à la vidéo, sans écraser les pistes des vidéos 1 et 3.
+- **Vidéos 1 à 4** : déjà faites avec le présentateur homme (`presentateur-en.mp4`) et une voix d'homme. Ne les refais pas sauf demande explicite.
 - **Une mise en scène différente à chaque vidéo.** Pour FACE CAMÉRA, le script indique une mise en scène A à E :
   - **A** : Cartes latérales : le présentateur se décale, les cartes néon glissent à côté de lui.
   - **B** : Écran coupé : présentateur en bas (45 %), scène néon en haut (55 %).
