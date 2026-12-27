@@ -1,8 +1,10 @@
 """Bande-son de l'épisode 3, entièrement synthétisée (aucun son externe), mixée sous la voix.
-python outils/sons3.py videos/3/voix.mp3 public/mixage-3.wav (instants : videos/3/temps.json)"""
-import re, subprocess, sys
+python outils/sons3.py videos/3/voix.mp3 public/mixage-3.wav (instants : videos/3/temps.json)
+Version anglaise : 3e argument = JSON des instants, produit par outils/reperes-en.sh 3"""
+import json, re, subprocess, sys
 import numpy as np
-SR = 48000; D = 73.06; N = int(D * SR); rng = np.random.default_rng(23)
+Z = json.load(open(sys.argv[3] if len(sys.argv) > 3 else 'videos/3/temps.json'))
+SR = 48000; D = Z.get('duree', 73.06); N = int(D * SR); rng = np.random.default_rng(23)
 t = np.arange(N) / SR
 
 def bande(n, bas, haut, pente=0.0):
@@ -37,8 +39,6 @@ def oiseau(s, g, pan):
     for k in range(rng.integers(2, 5)): f = rng.uniform(2700, 3900); poser(glissando(f, f * rng.uniform(.8, 1.25), .09), s + k * .13, g * rng.uniform(.6, 1), pan)
 
 # ambiances : cuisine l'été (oiseaux, ventilateur), moteur du frigo, rue
-import json
-Z = json.load(open('videos/3/temps.json')); g_ = lambda k: Z[k]
 ete = bande(N, 90, 900, -6) * .009; rum = bande(N, 90, 700, -6) * .018
 for a, b in ((0, Z['clim']), (Z['ferme'], D)): mix += (ete * env(a, b, .15))[:, None]
 for s in np.arange(.4, D - 1, 2.3): oiseau(s + rng.uniform(0, 1), .007, rng.uniform(-.9, .9))

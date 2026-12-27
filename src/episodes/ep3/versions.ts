@@ -33,7 +33,9 @@ export const S_EN: Instants = {
 	ferme: avant('So close the'), fin: avant('The yogurt stays'),
 };
 const en: Version = {
-	mots: motsEn, duree: 73.1, S: S_EN, plans: planifier(S_EN), question: ['WHY DOES YOUR KITCHEN', 'GET *HOTTER* WHEN YOU', 'LEAVE THE *FRIDGE OPEN*?'], fahrenheit: true, // son : mixage anglais à produire avec la vidéo entière
+	mots: motsEn, duree: 73.1, son: 'mixage-en-3.mp3', S: S_EN, plans: planifier(S_EN), question: ['WHY DOES YOUR KITCHEN', 'GET *HOTTER* WHEN YOU', 'LEAVE THE *FRIDGE OPEN*?'], fahrenheit: true,
 	etiquettes: etiquettes(S_EN, {tiede: '+4 °F', froid: 'COLD', cuisine: 'KITCHEN: 77 °F', compresseur: 'COMPRESSOR', tot: 0.4, pres: 0.7}),
 };
 export const VERSIONS3 = {fr, en};
+/** Pour outils/sons3.py : les bruitages suivent les mêmes instants que l'image. */
+export const SONS3_EN = {duree: en.duree, plans: en.plans.map((p) => p.debut), ...S_EN};
