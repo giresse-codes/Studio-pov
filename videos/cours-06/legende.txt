@@ -1,0 +1,8 @@
+HOOK
+TON IMAGE NE S'AFFICHE PAS ? C'EST SÛREMENT ÇA.
+
+LÉGENDE
+Image qui ne s'affiche pas ? Vérifie ton chemin. Leçon 6/20 🖼️
+
+HASHTAGS
+#html #apprendreacoder #developpementweb #coding #devweb #debug
