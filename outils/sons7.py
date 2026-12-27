@@ -98,7 +98,7 @@ vent(Z['aspire'] + .05, 1.5, .060); poser(glissando(300, 620, 1.0), Z['aspire'] 
 for k in range(3): u = Z['ajoute'] + .15 + k * .45 + .13; poser(choc(150 - 14 * k, .25, 1, .8), u, .20); poser(note(330 * 1.189 ** (k * 2), .3), u, .03)
 vent(Z['toit'], 1.5, .050); acier(Z['toit'] + .12, 520, .4, .035); vent(Z['air'], 1.2, .060); ding(Z['ventil'] + .15, .050); vent(Z['ventil'], .9, .040)
 # 7 : glouglou
-for k, d in enumerate((0, .17, .36, .62, .86)): bulle(Z['bulle'] + d + .24, .10, 210 + 35 * (k % 3))
+for k, d in enumerate((-.75, -.45, -.24, -.08, .10, .26)): bulle(Z['bulle'] + d + .24, .10, 210 + 35 * (k % 3))
 for k in range(6): bulle(Z['manque'] + .15 + k * .24, .055, 300 + 40 * (k % 3))
 # 8 : l'évaporation
 poser(note(147, 1.2), Z['ennemi'] + .1, .050); poser(note(139, 1.4), Z['ennemi'] + .7, .045); siffle(Z['evap'], 1.4, .010, 3200)
