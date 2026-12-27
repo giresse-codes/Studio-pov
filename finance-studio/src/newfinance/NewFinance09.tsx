@@ -176,11 +176,12 @@ const EcranLettres: React.FC = () => {
         {Array.from({length: n}).map((_, i) => {
           const a = a0 + i * pas;
           const k = interpolate(t, [a, a + 0.3], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
+          // la chute part sous la zone de texte (jamais derrière les mots)
           const dx = [0, 22, -16, 28, -24, 10, -30, 20, -8][i];
           const rot = [0, 1.5, -1.5, 2, -2.5, 1, -2, 3, -3][i];
           const c = i >= 6 ? C.rouge : C.blanc;
           return (
-            <div key={i} style={{position: 'absolute', left: 540 - 180 + dx, top: SOL - 148 - i * 82 - (1 - k) * 500, opacity: Math.min(1, k * 3), transform: `rotate(${rot * k}deg)`}}>
+            <div key={i} style={{position: 'absolute', left: 540 - 180 + dx, top: SOL - 148 - i * 82 - (1 - k) * Math.min(500, SOL - 148 - i * 82 - 560), opacity: Math.min(1, k * 3), transform: `rotate(${rot * k}deg)`}}>
               <Lettre l={360} couleur={c} />
             </div>
           );
