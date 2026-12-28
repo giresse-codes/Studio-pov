@@ -7,14 +7,14 @@ Usage : raccourcir_silences.py voix_in voix_out.wav mots_in.json mots_out.json
 - le silence avant le premier mot est ramené à 0,05 s.
 Les mots sont des objets {t|w, s, e} (secondes) ; les temps sont recalés.
 """
-import json, re, subprocess, sys
+import array, json, re, subprocess, sys
 
 src, dst, mots_in, mots_out = sys.argv[1:5]
 # marge optionnelle : l'encodage AAC allonge un peu les pauses mesurées dans le mp4
 MAX_DEBUT = float(sys.argv[5]) if len(sys.argv) > 5 else 0.15
 # pause max ensuite : 0,4 s, un peu moins si le mp4 encodé doit rester sous 0,4 s à -35 dB
 MAX_SUITE = float(sys.argv[6]) if len(sys.argv) > 6 else 0.4
-log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=noise=-35dB:d=0.05', '-f', 'null', '-'],
+log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=noise=-35dB:d=0.1', '-f', 'null', '-'],
                      capture_output=True, text=True).stderr
 debuts = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]
 fins = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
@@ -23,22 +23,38 @@ duree = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format
 silences = list(zip(debuts, fins))
 
 
-def niveau(a, b):
-    """Niveau RMS (dB) entre a et b."""
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', f'{a:.4f}', '-t', f'{b - a:.4f}', '-i', src, '-af', 'volumedetect', '-f', 'null', '-'],
-                       capture_output=True, text=True).stderr
-    m = re.search(r'mean_volume: (-?[\d.]+)', r)
-    return float(m.group(1)) if m else -91.0
+def pauses_rms(seuil=-36.0, pas=0.01, fenetre=0.03, pont=0.06):
+    """Pauses mesurées sur le volume moyen (RMS) : une respiration faible compte comme de la pause,
+    et un petit bruit de moins de `pont` s ne coupe pas une pause en deux."""
+    brut = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+    a = array.array('h', brut[:len(brut) // 2 * 2])
+    cumul = [0]
+    for x in a:
+        cumul.append(cumul[-1] + x * x)
+    lim = (32768 * 10 ** (seuil / 20)) ** 2
+    n, h = int(pas * 16000), int(fenetre * 8000)
+    calme = []
+    for c in range(0, len(a), n):
+        g, d = max(0, c - h), min(len(a), c + h)
+        calme.append((cumul[d] - cumul[g]) / (d - g) < lim)
+    res, deb = [], None
+    for k, q in enumerate(calme + [False]):
+        if q and deb is None:
+            deb = k * pas
+        elif not q and deb is not None:
+            if res and deb - res[-1][1] < pont:
+                res[-1] = (res[-1][0], k * pas)
+            else:
+                res.append((deb, k * pas))
+            deb = None
+    return [(x, min(y, duree)) for x, y in res if y - x >= 0.1]
 
 
-# une respiration (courte et très faible) entre deux silences ne compte pas comme de la voix : une seule pause
-fusion = []
-for s, e in silences:
-    if fusion and 0 <= s - fusion[-1][1] < 0.3 and niveau(fusion[-1][1], s) < -38:
-        fusion[-1] = (fusion[-1][0], e)
-    else:
-        fusion.append((s, e))
-silences = fusion
+# avant 3 s (texte monté serré) : détection fine par crêtes ; ensuite : volume moyen
+retire_debut = sum(max(0.0, e - s - MAX_DEBUT) for s, e in silences if s < 3.0)
+borne = 3.0 + retire_debut
+silences = [x for x in silences if x[0] < borne] + [x for x in pauses_rms() if x[0] >= borne]
+silences = [x for k, x in enumerate(silences) if k == 0 or x[0] >= silences[k - 1][1]]
 
 coupes = []  # intervalles [a, b[ retirés de l'original
 retire = 0.0
