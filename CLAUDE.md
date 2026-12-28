@@ -1,6 +1,6 @@
 # À ta place : règles de la chaîne
 
-Chaîne TikTok francophone d'histoires à dilemme, en plusieurs parties, racontées en « tu ». Rendu 3D : des figurines faites main dans des décors miniatures, avec une lumière de cinéma.
+Chaîne TikTok francophone d'histoires à dilemme, en plusieurs parties, racontées en « tu ». Rendu 3D : de vrais personnages, adultes ou enfants, dans des décors riches, avec une lumière de cinéma.
 Cette branche (`a-ta-place`) est **indépendante**. Les règles des autres branches ne s'appliquent pas ici. Travaille et pousse uniquement sur `a-ta-place`.
 
 **Modèle : Claude Opus 5.6.** Utilise-le à fond : regarde chaque image que tu calcules, critique-la, corrige-la, recommence. Un premier rendu n'est jamais le rendu final.
@@ -9,7 +9,7 @@ Cette branche (`a-ta-place`) est **indépendante**. Les règles des autres branc
 
 La voix off est déjà écrite dans `scripts/`. Ne la modifie pas, ne la résume pas. L'image sert l'histoire :
 
-- **Le spectateur est le héros.** Quand la voix dit « tu », c'est la figurine TOI qui agit.
+- **Le spectateur est le héros.** Quand la voix dit « tu », c'est le personnage TOI qui agit.
 - **Première image = le choc.** Dès l'image 0 : l'objet ou le visage choqué en gros plan, et la première phrase en grand. Aucune introduction, aucun logo.
 - **Un objet fil rouge par série** (clé, téléphone, ticket, photo, billet). Il apparaît dans chaque partie et c'est toujours l'élément le mieux éclairé.
 - **Une révélation toutes les 10 à 15 secondes.** À chaque révélation : changement de plan ET de lumière.
@@ -23,15 +23,26 @@ Choix impossible avec une heure limite ; un secret que seul « tu » connais ; p
 
 ## 2. Le style
 
-**Référence visuelle : `marque/reference-serie-1.png`** (code : `src/s1_couloir.py`). C'est le niveau MINIMUM. Fais mieux : cheveux, tissus, mains, décor plus riche.
+### Les personnages : de vrais humains (règle du 28 décembre 2026, prioritaire)
+**Interdit : têtes rondes, corps de jouet, adultes de la taille d'un enfant.** L'ancienne classe `Perso` et `figurine()` ne servent plus, sauf pour les petites photos encadrées.
+- Module : `outils/humains.py` (classe `Humain`), base anatomique libre CC0 dans `outils/humain/`. Exemples : `src/s1_essai_humains.py` (face à face, portrait, maman, animation) et `src/essai_ages.py` (de 6 à 81 ans).
+- **Chaque âge a sa taille et ses proportions.** Homme adulte : 1,70 à 1,85 m. Femme adulte : 1,60 à 1,72 m. Personne âgée : un peu voûtée (`tourner('buste', x=.12)`). Enfant de 6 ans : 1,14 m. La tête d'un adulte tient 7 à 7,5 fois dans sa hauteur.
+- **Chaque visage est différent** : mâchoire, pommettes, nez, front, lèvres, paupières, avec `visage={...}` (tous les noms sont dans `CIBLES`). Deux personnages ne partagent jamais le même visage. Une famille se ressemble : garde 2 ou 3 réglages communs.
+- **Jeu d'acteur :** `expression()` mélange les muscles du visage (`EXPR` : choc, peur, triste, froid, colere, sourire, parle_*). Sourcils, paupières, bouche et regard bougent ensemble. Le regard arrive AVANT la tête (2 à 4 poses). Clignements irréguliers. Mains vivantes (`bras()` : cinématique inverse, `MAIN`).
+- **Vêtements :** pull, pantalon, jupe et chaussures sont simulés sur le corps. Crée les autres sur le même principe (veste, chemise, manteau, robe, blouse), avec de vrais cols, boutons et coutures.
+- **Cheveux :** mèche par mèche (`boucles`, `ras`, `chignon`, `tresse`, `court`, `carre`).
+- **Animation :** construire une fois avec la simulation, puis `rejouer()` à chaque pose de tête, de regard ou d'expression. Si le corps ou les bras bougent beaucoup, reconstruire avec simulation.
+- **À améliorer en premier :** jambes trop droites (poids sur une jambe, genou plié), tenue des doigts autour des objets, rides et grain de peau, plis du jean, sourcils poil par poil, tenues trop semblables.
+
+**Références visuelles :** `marque/humains/` (niveau MINIMUM à dépasser). Les décors, la clé, les étiquettes et le montage déjà faits sont validés : garde-les. `marque/reference-serie-1.png` ne vaut plus que pour l'ambiance.
 
 Commun à toutes les séries (la signature de la chaîne) :
-- Figurines à grosse tête, **grands yeux brillants**, petit nez, bouche minuscule. L'émotion passe par les yeux, les sourcils et l'inclinaison de la tête.
-- Décors miniatures avec de vrais détails : objets usés, plinthes, poussière, petits accessoires.
+- Humains aux proportions réelles, rendus comme dans un film d'animation pour adultes : yeux à peine agrandis, peau vivante, jamais photo-réaliste.
+- Décors à taille humaine avec de vrais détails : objets usés, plinthes, poussière, petits accessoires.
 - Lumière à deux couleurs : une froide, une chaude. La chaude désigne toujours ce qu'il faut regarder.
 - **Rythme image par image** : 12 poses par seconde dans une vidéo à 24 i/s, avec de vraies tenues de pose. C'est voulu : ça fait « animé à la main ».
 
-**Ce qui change à chaque série : matière, palette et éclairage** (voir `scripts/PLAN.md`). Deux séries ne doivent jamais se ressembler. Les personnages sont décrits en haut de chaque série et restent identiques sur les 3 parties.
+**Ce qui change à chaque série : lieux, palette, éclairage, visages et tenues** (voir `scripts/PLAN.md`). La « matière » de la série (argile, papier, laine, porcelaine, maquette) s'applique aux décors, aux objets et aux étiquettes, JAMAIS à la forme des visages et des corps. Deux séries ne doivent jamais se ressembler. Les personnages sont décrits en haut de chaque série et restent identiques sur les 3 parties.
 
 Interdit : copier les personnages, le nom, la mise en page ou les histoires d'une autre chaîne ; personne réelle ; marque ou logo ; image ou vidéo générée par IA.
 
@@ -59,7 +70,7 @@ Ajoute-les UN PAR UN sur l'image test, en regardant l'image après chacun :
 
 ## 4. Technique
 
-- **Blender en Python** (`pip install bpy`, Python 3.13), moteur Cycles, processeur seul. Briques dans `outils/figurines.py` : matières, figurines, lampes, brume, caméra, `zone()`, `rendre()`. Améliore ce fichier, ne le recopie pas.
+- **Blender en Python** (`pip install bpy`, Python 3.13), moteur Cycles, processeur seul. Briques dans `outils/figurines.py` : matières, lampes, brume, caméra, `zone()`, `rendre()`. Améliore ce fichier, ne le recopie pas.
 - Un fichier par plan ou par lieu dans `src/`, réutilisable d'une partie à l'autre.
 - **Méthode pour tenir le temps de calcul** (mesuré sur 2 cœurs, 720x1280, 12 échantillons, débruitage, 3 rebonds) : image complète 55 s, image avec `zone()` 12 s. Donc :
   1. 20 à 28 plans par partie. Pour chaque plan, UNE image complète.
@@ -67,6 +78,7 @@ Ajoute-les UN PAR UN sur l'image test, en regardant l'image après chacun :
   3. Les mouvements de caméra (zoom lent, glissement, tremblement) se font au montage, en 24 i/s, sur une image calculée 10 % plus large.
   4. Clignements, regards et bouches : petites zones, réutilisées dans le plan.
   5. Un plan rendu n'est jamais recalculé : reprise possible après une coupure. Lance plusieurs plans en parallèle selon `nproc`.
+- **Temps mesurés pour les humains** (2 cœurs) : construction avec tissu 15 à 30 s par personnage ; chaque nouvelle pose avec `rejouer()` environ 25 s en 540x960 à 12 échantillons ; image fixe 1080x1920 à 26 échantillons, 5 à 10 min. Relance le calcul par paquets de 40 poses pour garder la mémoire propre, et saute les images déjà calculées.
 - Sortie : 1080x1920, 24 i/s, H.264, AAC. Compteurs et sous-titres dessinés à la taille finale, après l'agrandissement.
 - **Son** : voix au premier plan (−14 LUFS), ambiance du lieu, bruitages précis (clé, papier, porte), une nappe musicale très basse qui s'arrête à chaque révélation. Sons libres de droits ou synthétisés.
 
