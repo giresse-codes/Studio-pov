@@ -184,6 +184,8 @@ def coins(sortie):
 EXPO = {'panne': -.05, 'repare': .22}
 def calcul(sortie, amb, l=1296, ech=64):
     s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = l, l*16//9; coins(os.path.splitext(sortie)[0]+'.json')
+    b = os.environ.get('BORD')   # retouche : « x0,y0,x1,y1 » (0 à 1, origine en haut à gauche), le reste de l'image reste vide
+    if b: x0, y0, x1, y1 = map(float, b.split(',')); q = s.render; q.use_border = True; q.use_crop_to_border = False; q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = x0, x1, 1-y1, 1-y0
     s.cycles.adaptive_threshold = .035; rendre(sortie, l, l*16//9, ech, '#3a3f4c' if amb == 'panne' else '#6a5a48', EXPO[amb], int(os.environ.get('REBONDS', 6)))
 if __name__ == '__main__':
     a = sys.argv; construire(a[1], a[2]); calcul(os.path.abspath(a[3]), a[2], int(a[4]) if len(a) > 4 else 1296, int(a[5]) if len(a) > 5 else 64)

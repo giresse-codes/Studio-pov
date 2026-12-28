@@ -404,7 +404,10 @@ def _tissu(s, nom, faces, ecart, mat, sim, epais=.004, fixe=None, sub=1, raid=8,
     P = s.Vn; ang = np.arctan2(P[:, 0], -(P[:, 1]-s.cy))
     o, uu = _objet(nom, X, faces, mat, 0); Q = P[uu]; k = s.taille/1.75; sg = np.where(Q[:, 0] > 0, 1, -1); E, W, S0 = (s.jh[IO[q+'.L']] for q in ('lowerarm01', 'wrist', 'upperarm01')); Qa = Q*[1, 1, 1]; Qa[:, 0] = np.abs(Qa[:, 0]); ax = (W-S0)/np.linalg.norm(W-S0); d = Qa-S0; t = d@ax; ra = d-t[:, None]*ax; e1 = np.cross(ax, [0, 1, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
     bw = (WW[uu]*np.isin(WI[uu], [IO[b] for b in OS if b.startswith(('upperarm', 'lowerarm', 'wrist'))])).sum(1)
-    for nm, v in (('patron', np.stack([ang[uu]*.17/.0118, (Q[:, 2]-np.abs(Q[:, 0])*.8*np.clip((Q[:, 2]-(S0[2]-.07*k))/(.09*k), 0, 1))/k/.0108, 0*sg], 1)), ('patronb', np.stack([np.arctan2(ra@e2, ra@e1)*.062/.0118, t/k/.0108, 0*sg], 1))): o.data.attributes.new(nm, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', v.astype(np.float32).ravel())
+    for nm, v in (('patron', np.stack([ang[uu]*90/(2*math.pi), (Q[:, 2]-np.abs(Q[:, 0])*.8*np.clip((Q[:, 2]-(S0[2]-.07*k))/(.09*k), 0, 1))/k/.0108, 0*sg], 1)), ('patronb', np.stack([np.arctan2(ra@e2, ra@e1)*33/(2*math.pi), t/k/.0108, 0*sg], 1))): 
+        # par coin de face : le motif se referme sans couture (nombre entier de colonnes)
+        li = np.empty(len(o.data.loops), np.int32); o.data.loops.foreach_get('vertex_index', li); vc = v[li].astype(np.float64); pi_ = np.repeat(np.arange(len(o.data.polygons)), [len(q_.vertices) for q_ in o.data.polygons]); mx = np.full(len(o.data.polygons), -1e9); np.maximum.at(mx, pi_, vc[:, 0]); T_ = 90 if nm == 'patron' else 33; vc[:, 0] += T_*(mx[pi_]-vc[:, 0] > T_/2)
+        o.data.attributes.new(nm, 'FLOAT_VECTOR', 'CORNER').data.foreach_set('vector', vc.astype(np.float32).ravel())
     o.data.attributes.new('bras', 'FLOAT', 'POINT').data.foreach_set('value', bw.astype(np.float32))
     bpy.context.view_layer.objects.active = o; q = o.modifiers.new('d', 'SUBSURF'); q.levels = q.render_levels = sub
     if sim:
@@ -548,5 +551,5 @@ def capuche(coul='#d99a22', coul2=None):
 def bijoux(coul='#d8a441', oreilles=True, chaine=True):
     def f(s, sim=True):
         m = mat_simple('or', coul, .22, 0, 0, 60, 1.); k, an, R, cy, W = _cou(s, -.012); 
-        if chaine: c = bpy.data.curves.new('ch', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .0011*k; sp = c.splines.new('POLY'); sp.points.add(71); sp.use_cyclic_u = True; [setattr(sp.points[i], 'co', (*p, 1)) for i, p in enumerate(W(np.stack([np.sin(an)*(R+.005*k), cy-np.cos(an)*(R+.006*k), -.004*k-.016*k*(np.cos(an)*.5+.5)], 1)))]; o = bpy.data.objects.new('ch', c); bpy.context.collection.objects.link(o); c.materials.append(m); s.objets.append(o)
+        if chaine: c = bpy.data.curves.new('ch', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .0011*k; sp = c.splines.new('POLY'); sel = np.cos(an) > .1; an, R = an[sel], R[sel]; sp.points.add(len(an)-1); [setattr(sp.points[i], 'co', (*p, 1)) for i, p in enumerate(W(np.stack([np.sin(an)*(R+.005*k), cy-np.cos(an)*(R+.006*k), -.004*k-.016*k*(np.cos(an)*.5+.5)], 1)))]; o = bpy.data.objects.new('ch', c); bpy.context.collection.objects.link(o); c.materials.append(m); s.objets.append(o)
     return dict(f=f)

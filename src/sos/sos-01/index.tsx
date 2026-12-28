@@ -48,9 +48,9 @@ const Bureau: React.FC = () => {
 const Prof: React.FC = () => {
   const f = useCurrentFrame();
   const i = Math.min(14, Math.floor(f / 2.5));
-  const z = interpolate(f, [0, 9, 13, 35], [1.1, 1.12, 1.22, 1.26], {easing: Easing.out(Easing.quad)});
+  const z = interpolate(f, [0, 9, 13, 35], [1.04, 1.06, 1.15, 1.18], {easing: Easing.out(Easing.quad)});
   return (
-    <Cadre zoom={z} vers={[0.4, 0.3]} dx={secoue(f, 10, 12)}>
+    <Cadre zoom={z} vers={[0.7, 0.3]} dx={secoue(f, 10, 12)}>
       {Array.from({length: 15}, (_, k) => <div key={k} style={{opacity: k === i ? 1 : 0}}><Image src={`sos-01/B${nn(k)}`} /></div>)}
       <AbsoluteFill style={{mixBlendMode: 'screen', background: `radial-gradient(60% 42% at 88% 74%, rgba(235,242,255,${0.3 * Math.exp(-Math.max(0, f - 9) / 14) + 0.07}), transparent 100%)`}} />
     </Cadre>
