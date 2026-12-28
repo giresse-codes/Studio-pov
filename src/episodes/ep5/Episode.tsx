@@ -111,7 +111,7 @@ export const Episode5: React.FC<{images?: number[]; langue?: keyof typeof VERSIO
 	const res = useEp5(), {S, PL, groupes} = useMemo(() => { const s = instants(V); return {S: s, PL: plans(s), groupes: grouper(V.mots)}; }, [V]);
 	const P = PL.filter((q) => q.debut <= t).pop() ?? PL[0], v = vueA(PL, t, V.duree), cam = objetCamera(v, width / height);
 	const E: {texte: string; debut: number; fin: number; x: number; y: number; vise: V3; taille?: number}[] = [
-		{texte: V.textes.metres, debut: S.metres + 0.35, fin: S.pousse - 0.12, x: 540, y: 470, vise: [-20, 20, 0], taille: 84},
+		{texte: V.textes.metres, debut: S.metres + 0.35, fin: (PL[PL.findIndex((q) => q.nom === 'metres') + 1]?.debut ?? V.duree) - 0.12, x: 540, y: 470, vise: [-20, 20, 0], taille: 84},
 		...([['3', 2, 0.46, 250], ['2', 1, 0.76, 540], ['1', 0, 1.06, 830]] as const).map(([n, k, d, x]) => ({texte: n, debut: S.trois + d, fin: S.dehors - 0.12, x: 1080 - x, y: 360, vise: [0, 15, (VITRES[k].z0 + VITRES[k].z1) / 2] as V3, taille: 84})),
 		{texte: V.textes.repos, debut: S.repose + 0.4, fin: S.lache - 0.12, x: 720, y: 470, vise: [0, 11, -4.4], taille: 76}, {texte: V.textes.froid, debut: S.moins, fin: S.humidite - 0.12, x: 400, y: 620, vise: [-8.5, 12, -9.7], taille: 100},
 	];
@@ -122,9 +122,9 @@ export const Episode5: React.FC<{images?: number[]; langue?: keyof typeof VERSIO
 				<Cadrage c={cam} /><Scene res={res} t={t} S={S} P={P} /><Rendu nettete={v.nettete} flou={v.flou} mouvement={v.mouvement} dirMouvement={v.dir} /><Dessin attente={attente} largeur={width} />
 			</ThreeCanvas> : null}
 			{E.filter((q) => t >= q.debut && t < q.fin).map((q) => { const p = projeter(cam, q.vise); return <Etiquette key={q.texte} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} taille={q.taille} />; })}
-			{t >= S.simple ? <SousTitres groupes={groupes} t={t} /> : null}
+			{t >= S[V.accroche] ? <SousTitres groupes={groupes} t={t} langue={langue} /> : null}
 			{croix ? <Croix age={t - S[croix[0]] - croix[2]} /> : null}
-			<Question lignes={V.question} t={t} fin={S.simple} haut={130} />
+			<Question lignes={V.question} t={t} fin={S[V.accroche]} haut={130} />
 		</AbsoluteFill>
 	);
 };
