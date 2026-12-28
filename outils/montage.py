@@ -63,7 +63,15 @@ def ecrire_wav(ch, x):
     w = wave.open(ch, 'wb'); w.setparams((1, 2, SR, 0, 'NONE', '')); w.writeframes((np.clip(x, -1, 1)*32767).astype('<i2').tobytes()); w.close()
 def lire_audio(ch, d=None):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', ch, *(['-t', str(d)] if d else []), '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').astype(np.float32)/32768
+def gain_lufs(son, cible=-14.):
+    """Gain mesuré puis limiteur : volume juste même sur un extrait court."""
+    g = 0.
+    for _ in range(4):
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-i', son, '-af', f'volume={g:.2f}dB,alimiter=limit=0.8:level=0,ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        g += cible-float(r.rsplit('I:', 1)[1].split()[0])
+    return f'volume={g:.2f}dB,alimiter=limit=0.8:level=0'
 def encoder(images, son, sortie, crf=16):
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{H}', '-r', str(IPS), '-i', '-', '-i', son, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:v', 'libx264', '-crf', str(crf), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', sortie], stdin=subprocess.PIPE)
+    af = gain_lufs(son)
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{H}', '-r', str(IPS), '-i', '-', '-i', son, '-af', af, '-ar', '48000', '-c:v', 'libx264', '-crf', str(crf), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', sortie], stdin=subprocess.PIPE)
     for im in images: p.stdin.write(im.convert('RGB').tobytes())
     p.stdin.close(); assert p.wait() == 0
