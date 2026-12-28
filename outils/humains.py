@@ -81,7 +81,7 @@ def mat_peau(coul, levres, chaud='#a8472c', barbe=None, ombre_barbe=0., rides=0.
         c = N.mel(N.plage(sp.outputs[1], 0, 1, 0, .8), c, fonce)
     strie = N.bruit(1, 3, .6, v, (620, 620, 90)); c = N.mel(N.op('MULTIPLY', lv, .75), c, levres); c = N.mel(N.op('MULTIPLY', lv, N.plage(strie, .5, .8, 0, .35)), c, fonce); N.met('Base Color', c)
     N.met('Roughness', N.op('SUBTRACT', N.plage(n3, .3, .7, .46, .64), N.op('MULTIPLY', lv, .13))); N.met('Subsurface Weight', .16); N.b.inputs['Subsurface Radius'].default_value = (.011, .0042, .0022); N.met('Subsurface Scale', 1.); N.met('Coat Weight', .06); N.met('Coat Roughness', .36); N.met('Specular IOR Level', .42)
-    r = N.relief(N.voro(1150, v), .34, .0007); r = N.relief(N.bruit(330, 4, .62, v), .36+.25*rides, .0010, r); r = N.relief(N.op('MULTIPLY', strie, lv), .5, .0011, r)
+    r = N.relief(N.voro(1500, v), .20, .0005); r = N.relief(N.bruit(460, 3, .55, v), .17+.25*rides, .0007, r); r = N.relief(N.op('MULTIPLY', strie, lv), .5, .0011, r)
     if rides: r = N.relief(N.bruit(1, 4, .62, v, (60, 60, 210)), .22*rides, .003, r)
     if h: r = N.relief(h, 1., .0042, r)
     N.met('Normal', r); return N.m
@@ -98,7 +98,7 @@ def mat_tissu(nom, coul, coul2=None, typ='maille', rug=.85):
     N = Noeuds(nom); uv = N.co.outputs['UV']; ob = N.co.outputs['Object']; g = N.bruit(14, 5); c2 = coul2 or coul
     c = N.mel(N.plage(g, .3, .75), coul, c2)
     if typ == 'maille':   # tricot : colonnes de V, calculées dans l'espace du corps au repos
-        sp = N.n.new('ShaderNodeSeparateXYZ'); a = N.n.new('ShaderNodeAttribute'); a.attribute_name = 'patron'; a2 = N.n.new('ShaderNodeAttribute'); a2.attribute_name = 'patronb'; mv_ = N.n.new('ShaderNodeMix'); mv_.data_type = 'VECTOR'; N.l.new(N.op('GREATER_THAN', N.attr('bras'), .5), mv_.inputs[0]); N.l.new(a.outputs['Vector'], mv_.inputs[4]); N.l.new(a2.outputs['Vector'], mv_.inputs[5]); N.l.new(mv_.outputs[1], sp.inputs[0]); u, v = sp.outputs[0], sp.outputs[1]
+        sp = N.n.new('ShaderNodeSeparateXYZ'); a = N.n.new('ShaderNodeAttribute'); a.attribute_name = 'patron'; a2 = N.n.new('ShaderNodeAttribute'); a2.attribute_name = 'patronb'; mv_ = N.n.new('ShaderNodeMix'); mv_.data_type = 'VECTOR'; N.l.new(N.op('GREATER_THAN', N.attr('bras'), .5), mv_.inputs[0]); N.l.new(a.outputs['Vector'], mv_.inputs[4]); N.l.new(a2.outputs['Vector'], mv_.inputs[5]); N.l.new(mv_.outputs[1], sp.inputs[0]); u, v = N.op('MULTIPLY', sp.outputs[0], N.op('ADD', .5, N.op('MULTIPLY', N.op('GREATER_THAN', sp.outputs[2], .052), .5))), sp.outputs[1]   # diminutions près du col, comme un vrai tricot
         pu = N.op('PINGPONG', u, .5); vv = N.op('ADD', v, N.op('MULTIPLY', pu, 1.1)); mv = N.op('SINE', N.op('MULTIPLY', vv, 6.2832)); col = N.op('SINE', N.op('MULTIPLY', pu, 6.2832))
         h = N.op('ADD', N.op('MULTIPLY', mv, .35), N.op('MULTIPLY', col, .8)); c = N.mel(N.plage(h, -.9, .5, .55, 0), c, '#120a06'); r = N.relief(h, .75, .0022); r = N.relief(N.bruit(420, 3), .35, .001, r)
         N.met('Sheen Weight', .35); N.met('Sheen Roughness', .4)
@@ -472,7 +472,7 @@ def _tissu(s, nom, faces, ecart, mat, sim, epais=.004, fixe=None, sub=1, raid=8,
         vg = -g_*.97
     o, uu = _objet(nom, X, faces, mat, 0); Q = P[uu]; k = s.taille/1.75; sg = np.where(Q[:, 0] > 0, 1, -1); E, W, S0 = (s.jh[IO[q+'.L']] for q in ('lowerarm01', 'wrist', 'upperarm01')); Qa = Q*[1, 1, 1]; Qa[:, 0] = np.abs(Qa[:, 0]); ax = (W-S0)/np.linalg.norm(W-S0); d = Qa-S0; t = d@ax; ra = d-t[:, None]*ax; e1 = np.cross(ax, [0, 1, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
     bw = (WW[uu]*np.isin(WI[uu], [IO[b] for b in OS if b.startswith(('upperarm', 'lowerarm', 'wrist'))])).sum(1)
-    for nm, v in (('patron', np.stack([np.round(ang[uu]*0, 0)+ang[uu]*(.155*k)/.0095, vg[uu]/.0088, 0*sg], 1)), ('patronb', np.stack([np.arctan2(ra@e2, ra@e1)*.062/.0095, t/.0088, 0*sg], 1))): o.data.attributes.new(nm, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', v.astype(np.float32).ravel())
+    for nm, v in (('patron', np.stack([np.round(ang[uu]*0, 0)+ang[uu]*(.155*k)/.0095, vg[uu]/.0088, (-vg[uu]/.97 if col_geo else 0*sg+1)], 1)), ('patronb', np.stack([np.arctan2(ra@e2, ra@e1)*.062/.0095, t/.0088, 0*sg+1], 1))): o.data.attributes.new(nm, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', v.astype(np.float32).ravel())
     o.data.attributes.new('bras', 'FLOAT', 'POINT').data.foreach_set('value', bw.astype(np.float32))
     o.data.attributes.new('repos', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', Q.astype(np.float32).ravel())
     for nm, fa in (attrs or {}).items(): o.data.attributes.new(nm, 'FLOAT', 'POINT').data.foreach_set('value', fa(Q).astype(np.float32))
@@ -540,7 +540,7 @@ def pull(coul='#c98a2a', coul2=None, col=.0, bas=.0, ample=.015, mat=None, typ='
         s.pull = _tissu(s, nom, Fg, ec, m, sim, .005 if typ == 'maille' else .003, fx, 1, 6 if typ == 'maille' else 3, ample, plis=pl, col_geo=typ == 'maille')
         if typ == 'maille' and bords:
             mc = mat_tissu('cote', coul, coul2 or coul, 'toile', .9); cz = s.point('neck01').z
-            _bord(s, s.pull, lambda c, ry: ((.026*k, .0045*k, mc, .010*k) if col >= 0 else (.017*k, .0038*k, mc, -.002*k)) if c[2] > cz-.12*k and ry < .14*k and np.linalg.norm((c-s.pos)[:2]) < .14*k else ((.05*k, .0042*k, mc, .006*k) if ry < .08*k else (.055*k, .005*k, mc, .008*k)))
+            _bord(s, s.pull, lambda c, ry: ((.026*k, .0045*k, mc, .010*k) if col >= 0 else (.017*k, .0038*k, mc, -.002*k)) if c[2] > cz-.12*k and ry < .14*k and np.linalg.norm((c-s.pos)[:2]) < .14*k else ((.05*k, .0042*k, mc, .006*k) if ry < .08*k else (.055*k, .006*k, mc, -.004*k)))
     def cache(s): P = s.Vn; w = _region(s, HAUT, np.arange(len(P))[:, None]); br = _region(s, ('upperarm', 'lowerarm'), np.arange(len(P))[:, None]); L = s.jh[IO['wrist.L']]-s.jh[IO['lowerarm01.L']]; Q = P.copy(); Q[:, 0] = np.abs(Q[:, 0]); t = ((Q-s.jh[IO['lowerarm01.L']])@L)/(L@L); return ((w > .6) & (P[:, 2] < s.jh[IO['neck01']][2]-.03+col*2-(.075 if col < 0 else 0)*(P[:, 1] < s.jh[IO['neck01']][1]-.02)) & (br < .5) & (P[:, 2] > .55*s.taille)) | ((br > .5) & (t < (.86 if manche >= 1 else manche*2-1.12)))
     return dict(f=f, cache=cache)
 def pantalon(coul='#26364f', coul2='#4a6184', typ='jean', ample=.035):
@@ -548,7 +548,7 @@ def pantalon(coul='#26364f', coul2='#4a6184', typ='jean', ample=.035):
         Ft = F['helper-tights']; c = s.Vn[Ft].mean(1); k = s.taille/1.75; ok = (c[:, 2] < s.jh[IO['upperleg01.L']][2]+.10*k) & (c[:, 2] > .055*k) & (_region(s, ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'), Ft) < .3) & ~((c[:, 2] < .12*k) & (c[:, 1] < s.jh[IO['foot.L']][1]-.05*k))
         ec = lambda P: .004+.018*np.clip((.86*k-P[:, 2])/(.6*k), 0, 1); fx = lambda P: np.clip((P[:, 2]-(s.jh[IO['upperleg01.L']][2]+.03*k))/.03, 0, 1)
         hx = abs(s.jh[IO['upperleg01.L']][0]); hz = s.jh[IO['upperleg01.L']][2]; ph = lambda R: np.arctan2((np.abs(R[:, 0])-hx*np.interp(R[:, 2], [0, hz], [1.15, 1.])), -(R[:, 1]-.01))
-        def pl(R): z = R[:, 2]; am = .0075 if typ == 'jean' else .005; return am*(.85*_gs(z, .50*k, .085*k)+1.25*_gs(z, .13*k, .085*k)+.75*_gs(z, .83*k, .075*k)+.16), ph(R)*1.5+(R[:, 0] > 0)*11, z*21+np.abs(ph(R))*.9
+        def pl(R): z = R[:, 2]; am = .0075 if typ == 'jean' else .005; return am*(.85*_gs(z, .50*k, .085*k)+1.25*_gs(z, .13*k, .085*k)+.30*_gs(z, .80*k, .06*k)+.16*(z < .82*k)), ph(R)*1.5+(R[:, 0] > 0)*11, z*21+np.abs(ph(R))*.9
         at = dict(couture=lambda R: ((ph(R)-math.pi/2+math.pi) % (2*math.pi)-math.pi)*.075, delave=lambda R: np.clip(np.cos(ph(R)), 0, 1)**1.5*(.75*_gs(R[:, 2], .66*k, .16*k)+.6*_gs(R[:, 2], .48*k, .06*k)))
         _tissu(s, 'pantalon', Ft[ok], ec, mat_tissu('pantalon', coul, coul2, typ, .8), sim, .003, fx, 2, 5, ample, 26, plis=pl, attrs=at)
     def cache(s): z = s.Vn[:, 2]; a = _region(s, ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'), np.arange(len(z))[:, None]); return (z < .58*s.taille) & (z > .06*s.taille) & (a < .3)
@@ -626,13 +626,13 @@ def _boutons(s, objs, z0, z1, pas=.075, coul='#e6d9bd', r=.0058, x=0.):
         h = min(H, key=lambda h: h[3]); bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=.0026, vertices=24, location=Vector(h[0])-Vector(d)*.0022); o = bpy.context.object; n_ = h[1] if h[1].dot(Vector(d)) < 0 else -h[1]; o.rotation_euler = n_.to_track_quat('Z', 'Y').to_euler(); b = o.modifiers.new('b', 'BEVEL'); b.width = .0009; b.segments = 3; o.data.materials.append(md); s.objets.append(o)
 def robe(coul='#5a1424', coul2='#74202f', bas=.30, ceinture='#33100f', bouton='#d9c39a', col='#6b1a2a'):
     """Robe chemisier : corsage, jupe, ceinture nouée, col et boutons."""
-    ht = pull(coul, coul2, col=-.016, bas=.06, typ='toile', pres=.0045, ample=.012, bords=False, nom='corsage'); jp = jupe(coul, coul2, bas)
+    ht = pull(coul, coul2, col=-.016, bas=.06, typ='toile', pres=.0028, ample=.014, bords=False, nom='corsage'); jp = jupe(coul, coul2, bas)
     def f(s, sim=True):
         jp['f'](s, sim); ju = s.objets[-1]; ht['f'](s, sim); k = s.taille/1.75; m = mat_tissu('col', col, coul2, 'toile'); _col_chemise(s, s.pull, m); _boutons(s, [s.pull, ju], s.jh[IO['neck01']][2]-.075*k, .34*s.taille, coul=bouton)
         i = IO['spine04']; X = []; B = [_dessus(s, s.pull), _dessus(s, ju)]; Z = s.Vn[np.unique(F['helper-skirt'])][:, 2]; zt = Z.max()-.022*k; bpy.context.view_layer.update()
         for a in np.linspace(0, 2*math.pi, 80, endpoint=False):
-            d = np.array([math.sin(a), -math.cos(a), 0]); c = np.array([0, s.cy*.0+s.jh[i][1], zt+.004*math.sin(a*2+1)]); D = euler(z=s.rot)@s.G[i]@d; o = s.monde(s.G[i]@(c-s.jh[i])+s.T[i]); h = [q for q in (b.ray_cast(Vector(o), Vector(D)) for b in B) if q[0] is not None and q[3] < .24]; X.append((np.array(max(h, key=lambda q: q[3])[0]) if h else o+D*.14)+D*.0045)
-        X = np.array(X)
+            d = np.array([math.sin(a), -math.cos(a), 0]); c = np.array([0, s.cy*.0+s.jh[i][1], zt+.004*math.sin(a*2+1)]); D = euler(z=s.rot)@s.G[i]@d; o = s.monde(s.G[i]@(c-s.jh[i])+s.T[i]); h = [q for q in (b.ray_cast(Vector(o), Vector(D)) for b in B) if q[0] is not None and q[3] < .24]; X.append((np.array(max(h, key=lambda q: q[3])[0]) if h else o+D*.14)+D*.007)
+        X = np.array(X); c = X.mean(0); d = X-c; q = np.linalg.norm(d, axis=1); q2 = np.max([np.roll(q, j) for j in range(-4, 5)], 0); X = c+d*(q2/q)[:, None]
         for _ in range(8): X = .5*X+.25*(np.roll(X, 1, 0)+np.roll(X, -1, 0))
         up = euler(z=s.rot)@s.G[i]@np.array([0, 0, 1.]); c = X.mean(0); N = X-c; N /= np.linalg.norm(N, axis=1, keepdims=True); S = [(-.021, -.003), (-.0205, .003), (0, .0042), (.0205, .003), (.021, -.003)]; V = np.concatenate([X+up*a+N*b for a, b in S]); n = len(X); mb = mat_tissu('ceinture', ceinture, ceinture, 'toile', .6)
         s.objets.append(_objet('ceinture', V, np.array([[j*n+i_, j*n+(i_+1) % n, (j+1)*n+(i_+1) % n, (j+1)*n+i_] for j in range(4) for i_ in range(n)]), mb, 1)[0])
