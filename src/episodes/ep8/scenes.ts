@@ -71,7 +71,7 @@ export const etat = (nom: string, a: number, t: number, S: Zs): Etat => {
 		case 'fronce': cle('voisin', 0); r.phi = force(a, 0.05); break;
 		case 'cylindre': r.ecarte = doux((a - 0.75) / 0.6); r.e = {y: REP, chute: [200, 200, 200, 200, 200]}; r.cylindre = 60 * (1 - rebond((a - 0.05) / 0.7)); break;
 		case 'tourne1': r.e = {y: REP, chute: [200, 200, 200, 200, 200]}; r.phi = -1.35 * Math.sin(Math.min(Math.PI, Math.max(0, a - 0.1) * 2.1)); break;
-		case 'cloue': r.e = {y: REP, ...seule, ressorts: false, chute: [0, 1, 2, 3, 4].map((i) => 70 * (1 - rebond((a - 0.45 - i * 0.33) / 0.42)))}; break;
+		case 'cloue': r.e = {y: REP, ...seule, ressorts: false, chute: [0, 1, 2, 3, 4].map((i) => 45 * Math.abs(1 - rebond((a - 0.45 - i * 0.33) / 0.42)))}; break;
 		case 'goupilles': case 'traversent': r.e = {y: REP, ...seule}; if (nom === 'traversent') { r.ligne = CYAN; r.long = doux((a - 0.1) / 0.5); } break;
 		case 'rien': r.e = {y: REP, ...seule}; r.phi = force(a - 0.05, 0.05); r.ligne = a > 0.1 ? ROUGE : CYAN; break;
 		case 'tacle': cle('toi', 44 * (1 - doux((a - 0.1) / 0.85))); r.e.coupe = seule.coupe; r.phi = force(a - 1.1, 0.05); r.ligne = a > 1.25 ? ROUGE : null; break;
