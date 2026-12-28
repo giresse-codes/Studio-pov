@@ -48,9 +48,9 @@ const Bureau: React.FC = () => {
 const Prof: React.FC = () => {
   const f = useCurrentFrame();
   const i = Math.min(14, Math.floor(f / 2.5));
-  const z = interpolate(f, [0, 9, 13, 35], [1.0, 1.02, 1.1, 1.13], {easing: Easing.out(Easing.quad)});
+  const z = interpolate(f, [0, 9, 13, 35], [1.1, 1.12, 1.22, 1.26], {easing: Easing.out(Easing.quad)});
   return (
-    <Cadre zoom={z} vers={[0.46, 0.4]} dx={secoue(f, 10, 12)}>
+    <Cadre zoom={z} vers={[0.4, 0.3]} dx={secoue(f, 10, 12)}>
       {Array.from({length: 15}, (_, k) => <div key={k} style={{opacity: k === i ? 1 : 0}}><Image src={`sos-01/B${nn(k)}`} /></div>)}
       <AbsoluteFill style={{mixBlendMode: 'screen', background: `radial-gradient(60% 42% at 88% 74%, rgba(235,242,255,${0.3 * Math.exp(-Math.max(0, f - 9) / 14) + 0.07}), transparent 100%)`}} />
     </Cadre>
@@ -95,7 +95,7 @@ const Classe: React.FC = () => {
   const i = Math.min(20, Math.floor(f / 2.5));
   const c = coinsD as Coins;
   return (
-    <Cadre zoom={interpolate(f, [0, 53], [1.16, 1.27], {easing: Easing.out(Easing.quad)})} vers={[0.42, 0.42]} dx={interpolate(f, [0, 4], [70, 0], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)})}>
+    <Cadre zoom={interpolate(f, [0, 53], [1.03, 1.13], {easing: Easing.out(Easing.quad)})} vers={[0.44, 0.5]} dx={interpolate(f, [0, 4], [70, 0], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)})}>
       {Array.from({length: 21}, (_, k) => <div key={k} style={{opacity: k === i ? 1 : 0, filter: 'brightness(1.22)'}}><Image src={`sos-01/D${nn(k)}`} /></div>)}
       <Surface coins={c.ardoise} l={1650} h={1150} fusion="normal"><Tableau lignes={[]} l={1650} h={1150}><Robot d={2} /></Tableau></Surface>
     </Cadre>

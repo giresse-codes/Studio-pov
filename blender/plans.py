@@ -130,11 +130,11 @@ def soleil(force, coul, cible=(.1, 2.4, 1.6)):
 
 def lumieres2(amb, plan):
     r = amb == 'repare'
-    soleil((9500 if r else 4200)*(.45 if plan == 'tableau' else 1), '#ffc98a' if r else '#ff9d6a')
-    lampe((0, -3.4, 4.2), (.1, 1.6, 1.4), 165 if r else 78 if plan == 'large' else 40, '#fff0dc' if r else '#a9bdea', 2.4); lampe((2.8, -.8, 3.4), (.3, 1.6, 1.5), 60 if r else 34, '#c9dcff' if r else '#7f9bff', 1.2)
+    soleil((9500 if r else 4200)*(.45 if plan == 'tableau' else .5 if plan == 'prof' else .8 if plan == 'large' else 1), '#ffc98a' if r else '#ff9d6a')
+    lampe((0, -3.4, 4.2), (.1, 1.6, 1.4), 165 if r else 78 if plan in ('large', 'moyen') else 40, '#fff0dc' if r else '#a9bdea', 2.4); lampe((2.8, -.8, 3.4), (.3, 1.6, 1.5), 60 if r else 34, '#c9dcff' if r else '#7f9bff', 1.2)
     lampe((-2.2, 2.1, 3.3), (-.3, .9, 1.4), 260 if r else 120, '#ffd09a' if r else '#ff8a6a', .25, 'SPOT', 46)   # liseré
     if not r: lampe((.2, -1.2, 3.6), (.1, 2.45, 2.2), 260 if plan == 'tableau' else 55, '#b4cdc4' if plan == 'tableau' else '#8fb0c8', 1.6)   # l'ardoise reste lisible dans la pénombre
-    if plan == 'prof' and not r: lampe((.75, .55, 1.25), (-.62, 1.1, 1.85), 26, '#f2f6ff', .5); lampe((-2.4, .2, 1.9), (-.6, 1.3, 1.6), 38, '#ff3d2e', .5)   # écran blanc en plein visage, rouge derrière
+    if plan == 'prof' and not r: lampe((.75, .55, 1.25), (-.62, 1.1, 1.95), 26, '#f2f6ff', .5); lampe((-2.4, .2, 1.9), (-.6, 1.3, 1.6), 38, '#ff3d2e', .5)   # écran blanc en plein visage, rouge derrière
     if plan != 'tableau': lampe((-2.6, -2.6, 2.4), (.8, -1.6, 1), 34 if r else 14, '#ffd2a6', .8); lampe((2.7, -.6, 1.7), (0, -1.7, 1), 34 if r else 40, '#cfe0ff' if r else '#ff4a38', .8)
 
 def objets_bureau(amb, tel=(0, 0, 0), plan='large'):
@@ -148,25 +148,32 @@ def objets_bureau(amb, tel=(0, 0, 0), plan='large'):
     o = boudin([(-.05, 0, 0), (.05, 0, 0)], .013, fine('craie', '#ffffff', None, (.9, .95), .15, 30)); o.location = (.42 if not g else .36, .8 if not g else .6, z+.013); o.rotation_euler = (0, 0, .7)
     lampe((.72, .95, 1.5), (.72, .6, .9), 1.2 if r else .7, '#fff0dc' if r else '#ff5a45', .3)
 
-POSES = {
- 'calme': dict(bouche='sourire', regard=(.1, -.05), sourcils=(.03, 0), main_d=(.6, -.18, .82), pose_d='montre', dir_d=(.75, -.2, .55), main_g=(-.4, -.2, .42), tete=(0, .03, .12)),
- 'choc': dict(bouche='choc', regard=(.95, -.45), sourcils=(.05, .03), main_d=(.42, -.3, .84), pose_d='plat', dir_d=(.35, -.3, .9), main_g=(-.42, -.3, .8), pose_g='plat', dir_g=(-.35, -.3, .9), tete=(.05, -.06, .42)),
-}
-PLANS = ('large', 'tableau', 'bureau', 'telephone', 'prof')
-def construire(plan, amb, pose=None, tel=(0, 0, 0), leo={}, ines={}, prof_rot=.16):
-    salle2(plan)
+def tabourets():
+    for x in (-.93, .95):
+        o = tour([(.0, .455), (.17, .455), (.18, .47), (.17, .49), (0, .49)], veine('tabouret', '#a98660', '#d8bb90', 'x', 1, .35)); o.location = (x, -1.72, 0)
+        for a in (-.16, .16):
+            for b in (-.14, .14): boudin([(x+a, -1.72+b, 0), (x+a*.7, -1.72+b*.7, .46)], .016, uni('pied', '#39434d', .35, .8), n=8)
+def cahiers():
+    for x in (-.98, 1.): boite((x+.12, -.93, .652), (.3, .22, .02), fine('cahier', '#4f8f86' if x < 0 else '#d9614a', None), rot=(0, 0, .15), arrondi=.004)
+
+PLANS = ('large', 'tableau', 'bureau', 'telephone', 'prof', 'moyen')
+def construire(plan, amb, prof=None, tel=(0, 0, 0), leo=None, ines=None, gens=True):
+    """Décor, objets, vrais humains (equipe.py), lumière et cadrage. Rend les personnages construits, pour rejouer()."""
+    import equipe
+    salle2(plan); G = {}
     if plan != 'tableau': objets_bureau(amb, tel, 'bureau' if plan == 'telephone' else plan)
-    gens = {}
-    if plan in ('large', 'prof'):
-        gens['prof'] = perso((-.68, 1.35, 0), prof_rot, 1.16, style='prof', lunettes=True, corps=1.45, **(pose or POSES['calme' if amb == 'repare' else 'choc']))
-        if plan == 'large': eleves(leo, ines)
-    lumieres2(amb, plan)
-    if plan == 'large': camera((.03, -6.9, 2.55), (.06, 1.2, 1.98), 45, net=(-.5, 1.1, 1.6), ouverture=2.2)
-    if plan == 'prof': camera((.1, -2.6, 2.05), (-.55, 1.35, 1.83), 70, net=(-.62, .95, 1.9), ouverture=2.8)
+    if plan in ('large', 'prof', 'moyen') and gens:
+        G['prof'] = equipe.PROF(**(prof or {}))
+        if plan != 'prof': table(-.98, -.98); table(1., -.98); tabourets(); cahiers(); G['leo'] = equipe.LEO(**(leo or {})); G['ines'] = equipe.INES(**(ines or {}))
+    lumieres2(amb, plan); r = amb == 'repare'
+    if plan in ('large', 'prof', 'moyen'): lampe((.5, -1.3, 2.7), (-.62, 1.35, 1.8), 15 if r else 16, '#ffe9d2' if r else '#dfe8ff', .9)   # visage du prof toujours lisible
+    if plan == 'large': camera((.03, -6.9, 2.4), (.05, 1.2, 1.86), 47, net=(-.5, 1.1, 1.8), ouverture=2.8)
+    if plan == 'prof': camera((-.05, -2.7, 1.98), (-.50, 1.35, 1.73), 100, net=(-.62, 1.15, 2.0), ouverture=3.2)
+    if plan == 'moyen': camera((.03, -6.9, 2.3), (-.02, 1.2, 1.74), 51, net=(-.6, 1.2, 1.9), ouverture=3.4)
     if plan == 'tableau': camera((.1, -3.4, 2.32), (.1, 2.4, 2.32), 76, ouverture=8)
     if plan == 'bureau': camera((.74, -.62, 1.86), (.745, 1.12, 1.09), 36.5, net=(.74, 1.3, 1.1), ouverture=4)
     if plan == 'telephone': camera((.66, -.02, 1.62), (.68, .7, .9), 60, net=(.66, .66, .88), ouverture=4)
-    return gens
+    return G
 
 def coins(sortie):
     from bpy_extras.object_utils import world_to_camera_view as v
