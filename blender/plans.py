@@ -133,7 +133,7 @@ def lumieres2(amb, plan):
     soleil((9500 if r else 4200)*(.45 if plan == 'tableau' else 1), '#ffc98a' if r else '#ff9d6a')
     lampe((0, -3.4, 4.2), (.1, 1.6, 1.4), 165 if r else 78 if plan == 'large' else 40, '#fff0dc' if r else '#a9bdea', 2.4); lampe((2.8, -.8, 3.4), (.3, 1.6, 1.5), 60 if r else 34, '#c9dcff' if r else '#7f9bff', 1.2)
     lampe((-2.2, 2.1, 3.3), (-.3, .9, 1.4), 260 if r else 120, '#ffd09a' if r else '#ff8a6a', .25, 'SPOT', 46)   # liseré
-    if not r: lampe((.2, -1.2, 3.6), (.1, 2.45, 2.2), 55, '#8fb0c8', 1.6)   # l'ardoise reste lisible dans la pénombre
+    if not r: lampe((.2, -1.2, 3.6), (.1, 2.45, 2.2), 260 if plan == 'tableau' else 55, '#b4cdc4' if plan == 'tableau' else '#8fb0c8', 1.6)   # l'ardoise reste lisible dans la pénombre
     if plan == 'prof' and not r: lampe((.75, .55, 1.25), (-.62, 1.1, 1.85), 26, '#f2f6ff', .5); lampe((-2.4, .2, 1.9), (-.6, 1.3, 1.6), 38, '#ff3d2e', .5)   # écran blanc en plein visage, rouge derrière
     if plan != 'tableau': lampe((-2.6, -2.6, 2.4), (.8, -1.6, 1), 34 if r else 14, '#ffd2a6', .8); lampe((2.7, -.6, 1.7), (0, -1.7, 1), 34 if r else 40, '#cfe0ff' if r else '#ff4a38', .8)
 

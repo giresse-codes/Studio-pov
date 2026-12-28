@@ -24,7 +24,7 @@ export const PLAN_B = 41; // « … tout blanc » : le prof découvre l'écran
 export const PLAN_C = 76; // « Elle t'appelle »
 export const PLAN_D = 107; // « Et c'est l'IA qui a tout codé »
 const CLES = ['blanc', "t'appelle", "l'IA", 'Nadia', 'rouge', 'Console', 'undefined', 'prix', 'quarante-deux', 'vide'];
-const ACCROCHE = [{t: 'TON SITE', taille: 176}, {t: 'EST BLANC.', taille: 160, c: '#ffd84a'}, {t: 'TA CLIENTE APPELLE.', taille: 86}];
+const ACCROCHE = [{t: 'TON SITE', taille: 152}, {t: 'EST BLANC.', taille: 142, c: '#ffd84a'}, {t: 'TA CLIENTE APPELLE.', taille: 82}];
 
 const nn = (i: number) => String(i).padStart(2, '0');
 /** vibration du téléphone : par salves, posé entre deux */
@@ -36,10 +36,10 @@ const Bureau: React.FC = () => {
   const i = vib(f);
   const c = ([coinsA, coinsA1, coinsA2] as Coins[])[i];
   return (
-    <Cadre zoom={interpolate(f, [0, 41], [1.0, 1.075], {easing: Easing.out(Easing.quad)})} vers={[0.47, 0.42]} dx={secoue(f, 0, 9)} dy={secoue(f, 1, 7)}>
+    <Cadre zoom={interpolate(f, [0, 41], [1.06, 1.13], {easing: Easing.out(Easing.quad)})} vers={[0.45, 0]} dx={secoue(f, 0, 9)} dy={secoue(f, 1, 7)}>
       {[0, 1, 2].map((k) => <div key={k} style={{opacity: k === i ? 1 : 0}}><Image src={`sos-01/A${nn(k)}`} /></div>)}
       {/* image 0 : la page est déjà en train de s'écrouler */}
-      <Surface coins={c.portable} l={1340} h={800}><PageNadia chute={0.13 + f / 30} /></Surface>
+      <Surface coins={c.portable} l={1340} h={800}><PageNadia chute={0.29 + f / 30} /></Surface>
       <Surface coins={c.telephone} l={470} h={1000} rayon={58}><AppelNadia f={f} /></Surface>
     </Cadre>
   );
@@ -48,7 +48,7 @@ const Bureau: React.FC = () => {
 const Prof: React.FC = () => {
   const f = useCurrentFrame();
   const i = Math.min(14, Math.floor(f / 2.5));
-  const z = interpolate(f, [0, 9, 13, 35], [1.04, 1.06, 1.15, 1.18], {easing: Easing.out(Easing.quad)});
+  const z = interpolate(f, [0, 9, 13, 35], [1.0, 1.02, 1.1, 1.13], {easing: Easing.out(Easing.quad)});
   return (
     <Cadre zoom={z} vers={[0.46, 0.4]} dx={secoue(f, 10, 12)}>
       {Array.from({length: 15}, (_, k) => <div key={k} style={{opacity: k === i ? 1 : 0}}><Image src={`sos-01/B${nn(k)}`} /></div>)}
@@ -110,9 +110,9 @@ const Coupe: React.FC<{children: React.ReactNode; sens?: number}> = ({children, 
 };
 
 const effets: Effet[] = [
-  {f: 0, son: 'vibration', vol: 0.75, dur: 38}, {f: 0, son: 'buzzer-erreur', vol: 0.3, dur: 30},
+  {f: 0, son: 'vibration', vol: 0.5, dur: 38}, {f: 0, son: 'buzzer-erreur', vol: 0.3, dur: 30},
   {f: PLAN_B - 3, son: 'whoosh', vol: 0.3, dur: 26}, {f: PLAN_B + 10, son: 'gag-boing', vol: 0.28, dur: 30},
-  {f: PLAN_C, son: 'vibration', vol: 0.6, dur: 31}, {f: PLAN_D - 3, son: 'whoosh', vol: 0.26, dur: 26},
+  {f: PLAN_C, son: 'vibration', vol: 0.45, dur: 31}, {f: PLAN_D - 3, son: 'whoosh', vol: 0.26, dur: 26},
   {f: PLAN_D + 2, son: 'craie', vol: 0.42, dur: 26}, {f: PLAN_D + 24, son: 'pop', vol: 0.4, dur: 20},
 ];
 
@@ -127,11 +127,24 @@ export const Sos01Extrait: React.FC = () => {
       <Poussiere n={22} couleur="255,214,190" />
       <Etalonnage ambiance="panne" pulse={f < PLAN_B || (f >= PLAN_C && f < PLAN_D) ? 0.55 + 0.45 * Math.sin(f / 3.4) : 0.25} />
       <Accroche lignes={ACCROCHE} fin={PLAN_B} />
-      <SousTitresSOS mots={mots as Mot[]} cles={CLES} y={f < PLAN_B ? 1085 : 1345} />
+      <SousTitresSOS mots={mots as Mot[]} cles={CLES} y={f < PLAN_B ? 1090 : f >= PLAN_C && f < PLAN_D ? 1400 : 1360} />
       <Bande voix="videos/sos-01/voix.mp3" mots={mots as Mot[]} effets={effets} ambiance="ambiances/classe.mp3" musique="musiques/tech-leger.mp3" volAmbiance={0.12} volMusique={0.09} />
     </AbsoluteFill>
   );
 };
+
+/** Dessin : la boîte « produit » ouverte et vide, un petit fantôme de croissant s'en échappe */
+const BoiteVide: React.FC = () => (
+  <g transform="translate(330 1385)">
+    <TraitCraie d="M-130-30L0 8L130-30V72L0 116L-130 72ZM0 8V116M-130-30L-182-82L-54-104L0-70M130-30L182-82L54-104L0-70L-130-30M0-70L130-30" ep={7} />
+    <TraitCraie d="M-92 34L-34 52M-92 60L-52 72" ep={6} />
+    <TraitCraie d="M196-58C224-88 214-112 246-122M262-60C284-80 280-96 300-108" ep={5} />
+    <g transform="translate(400 -36)">
+      <TraitCraie d="M-92 34C-90-36-44-70 0-70S90-36 92 34C94 52 76 56 66 40C50 8 26-6 0-6S-50 8-66 40C-76 56-94 52-92 34M-50-58L-32-2M50-58L32-2M-14-70L-10-8M20-68L12-8" c="jaune" ep={7} />
+      <TraitCraie d="M-128 84L128-108" c="rouge" ep={9} />
+    </g>
+  </g>
+);
 
 /* ───── plans fixes de validation ───── */
 const T = 63;
@@ -150,7 +163,8 @@ export const Sos01Tableau: React.FC = () => (
     <Image src="tableau-panne" />
     <Tableau lignes={ERREUR} l={1080} h={1920}>
       <TraitCraie d="M66 846Q300 838 480 846T902 842" ep={5} />
-      <TraitCraie d="M812 716C846 688 922 696 926 742C930 790 846 800 812 776C784 754 800 712 850 700" c="rouge" ep={7} />
+      <TraitCraie d="M838 704C868 684 926 692 930 738C934 790 868 806 834 784C808 764 816 716 862 696" c="rouge" ep={8} />
+      <BoiteVide />
     </Tableau>
     <Poussiere n={26} /><Etalonnage ambiance="panne" pulse={0.35} />
   </AbsoluteFill>

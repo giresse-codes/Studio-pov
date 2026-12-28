@@ -15,8 +15,8 @@ export const FiltreCraie: React.FC<{id?: string; force?: number}> = ({id = 'crai
   <filter id={id} x="-3%" y="-20%" width="106%" height="140%">
     <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="b" />
     <feDisplacementMap in="SourceGraphic" in2="b" scale={force} xChannelSelector="R" yChannelSelector="G" result="d" />
-    <feTurbulence type="fractalNoise" baseFrequency="0.55 0.75" numOctaves="3" seed="9" result="g" />
-    <feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -5.2 3.75" result="m" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.2 0.34" numOctaves="4" seed="9" result="g" />
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -6.5 4.55" result="m" />
     <feComposite in="d" in2="m" operator="in" result="net" />
     <feGaussianBlur in="d" stdDeviation="5" result="halo" />
     <feComponentTransfer in="halo" result="h2"><feFuncA type="linear" slope="0.2" /></feComponentTransfer>
@@ -42,7 +42,7 @@ export const Tableau: React.FC<{lignes: Ligne[]; l: number; h: number; children?
                 k += b.t.length;
                 return [...b.t].map((ch, m) =>
                   deb + m >= vus || ch === ' ' ? null : (
-                    <text key={`${j}-${m}`} x={x0 + (deb + m) * L.taille * LARG} y={L.y + (rand(i * 31 + deb + m) - 0.5) * L.taille * 0.05} fontFamily={MONO} fontWeight={700} fontSize={L.taille} fill={TON[b.c ?? 'blanc']}>
+                    <text key={`${j}-${m}`} x={x0 + (deb + m) * L.taille * LARG} y={L.y + (rand(i * 31 + deb + m) - 0.5) * L.taille * 0.05} fontFamily={MONO} fontWeight={700} fontSize={L.taille} fill={TON[b.c ?? 'blanc']} stroke={TON[b.c ?? 'blanc']} strokeWidth={L.taille * 0.034} strokeLinejoin="round">
                       {ch}
                     </text>
                   ),
