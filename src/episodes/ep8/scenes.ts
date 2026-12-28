@@ -38,8 +38,8 @@ export const plans = (S: Zs): Plan8[] => {
 		p('creux', 'coupe', S.creux, [-104, 34, 30], [0, -1, -9], [-92, 24, 6], [0, -1, -15], 38, 0.7),
 		p('clics', 'coupe', S.clics - 0.45, [-58, 15, 6], [0, 2, -8], [-58, 13, -28], [0, 2, -28], 38, 0.9),
 		p('tourne', 'coupe', S.tourne, [-140, 60, 80], [0, -6, -10], [-128, 50, 62], [0, -8, -14], 42, 0.4),
-		p('pene1', 'verre', S.tourne2 + 0.42, [-150, 96, 250], [34, -34, -10], [-118, 78, 214], [44, -34, -14], 42, 0.3),
-		p('voisin', 'coupe', S.voisin, [-170, 52, 84], [0, -4, 0], [-130, 36, 40], [0, -3, -10], 40, 0.5, {coupe: D}),
+		p('pene1', 'verre', S.tourne2 + 0.54, [-150, 96, 250], [34, -34, -10], [-118, 78, 214], [44, -34, -14], 42, 0.3),
+		p('voisin', 'coupe', S.voisin + 0.30, [-170, 52, 84], [0, -4, 0], [-130, 36, 40], [0, -3, -10], 40, 0.5, {coupe: D}),
 		p('quatre', 'coupe', S.quatre - 0.12, [-88, 24, 10], [0, 1, -15], [-80, 20, -6], [0, 1, -17], 38, 0.7),
 		p('cinq', 'coupe', S.cinq, [-54, 16, -10], [0, 3, -27], [-46, 12, -22], [0, 3, -29], 36, 0.9),
 		p('bloque', 'coupe', S.bloque, [-120, 34, 92], [0, -3, 0], [-112, 30, 84], [0, -3, -2], 42, 0.6),
@@ -81,8 +81,8 @@ export const etat = (nom: string, a: number, t: number, S: Zs): Etat => {
 		case 'dents': cle('toi', 44 - 4 * doux(a / 1.7)); r.main = true; r.ligne = CYAN; break;
 		case 'creux': cle('toi', 40 * (1 - doux(a / (S.clics - 0.45 - S.creux)))); r.ligne = CYAN; r.e.anneau = tous(CYAN); break;
 		case 'clics': { cle('toi', 0); r.ligne = CYAN; const T = [0.12, 0.64, 1.26, 1.82, 2.19]; r.e.anneau = T.map((q) => { const u = t - S.clics - q; return u < 0 ? CYAN : [VERT[0] + 2.4 * Math.exp(-u * 10), VERT[1] + 2.4 * Math.exp(-u * 10), VERT[2] + 2.4 * Math.exp(-u * 10)] as V3; }); if (t > S.clics + 2.3) r.ligne = VERT; break; }
-		case 'tourne': case 'pene1': { cle('toi', 0); r.main = nom === 'tourne'; const k = doux((t - S.tourne2 - 0.02) / 0.75); r.phi = -Math.PI * 0.62 * k; r.verrou = doux((t - S.tourne2 - 0.45) / 0.4); r.ligne = VERT; r.e.anneau = tous(VERT); break; }
-		case 'voisin': cle('voisin', 42 * (1 - doux((a - 0.05) / 1.0))); r.ligne = CYAN; break;
+		case 'tourne': case 'pene1': { cle('toi', 0); r.main = nom === 'tourne'; const k = doux((t - S.tourne2 + 0.06) / 0.5); r.phi = -Math.PI * 0.62 * k; r.verrou = doux((t - S.tourne2 - 0.74) / 0.32); r.ligne = VERT; r.e.anneau = tous(VERT); break; }
+		case 'voisin': cle('voisin', 42 * (1 - doux((a - 0.05) / 0.8))); r.ligne = CYAN; break;
 		case 'quatre': cle('voisin', 0); r.ligne = CYAN; r.e.anneau = [0, 1, 2, 3, 4].map((i) => i < 4 && a > 0.12 + i * 0.18 ? VERT : CYAN); break;
 		case 'cinq': cle('voisin', 0); r.ligne = CYAN; r.e.anneau = [VERT, VERT, VERT, VERT, t > S.haute ? (Math.sin((t - S.haute) * 16) > -0.3 ? ROUGE : [1.2, 0.05, 0.03]) : CYAN]; if (t > S.haute) r.ligne = ROUGE; break;
 		case 'bloque': case 'bute': case 'pene': cle('voisin', 0); r.ligne = ROUGE; r.e.anneau = [VERT, VERT, VERT, VERT, ROUGE]; r.main = nom !== 'pene'; r.phi = force(a - (nom === 'bute' ? 0.35 : 0.1), nom === 'bute' ? 0.065 : 0.05); break;
