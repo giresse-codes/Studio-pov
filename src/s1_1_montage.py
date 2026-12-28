@@ -74,13 +74,13 @@ def film(apercu=0):
     v = lire_audio(os.path.join(R0, 'videos', '1.1', 'voix.mp3'), VOIX); n = int(DUREE*SR); m = np.zeros(n); poser(m, v*np.minimum(1, (len(v)-np.arange(len(v)))/(.03*SR)), 0, .16/np.sqrt((v[np.abs(v) > .02]**2).mean())); X = np.zeros(n)
     D = {p[0]: (p[1], p[2]) for p in P}
     def amb(a, b, s, g_): poser(X, bord(s(b-a+.1), .06, .08), a, g_)
-    for a, b, q in ((0, D['horloge'][0], .20), (D['horloge'][0], 8.92, .12), (12.92, 25.75, .13), (25.75, 31.33, .62), (40.5, 53.92, .11), (64., VOIX, .15)): amb(a, b, lambda d: pluie(d, int(a*7)+1), q)
+    for a, b, q in ((0, D['horloge'][0], .20), (D['horloge'][0], 8.92, .12), (12.92, 25.75, .13), (25.75, 31.33, .38), (40.5, 53.92, .11), (64., VOIX, .15)): amb(a, b, lambda d: pluie(d, int(a*7)+1), q)
     amb(8.92, 12.92, ronron, .30); amb(31.33, 37.42, lambda d: ronron(d, 50), .32); amb(57.5, 64., ronron, .30); amb(37.42, 40.5, lambda d: _filtre(np.random.default_rng(8).normal(size=int(d*SR)), 500, 60), .10)
     for a, b in ((0, 4.58), (7.0, 22.35), (23.6, 47.75), (50.8, 69.2), (69.9, 75.2)):   # la nappe s'arrête net à chaque révélation
         poser(X, nappe(b-a+.05, b-a), a, .55)
     for t0, s, q in ((0, souffle_grave(), .16), (.02, cliquetis(3), .16), (2.36, cliquetis(4), .30), (2.9, cliquetis(5), .2), (3.45, cliquetis(6), .12), (4.64, tonnerre(), .20), (5.68, souffle_grave(), .14),
                      (8.94, metal_son(.6, 2.2, 2), .07), (12.95, etoffe(.6, 2), .12), (15.0, etoffe(.5, 3), .1), (16.4, carton_son(1), .22), (17.1, carton_son(2), .16), (19.45, etoffe(.7, 4), .3), (20.0, etoffe(.6, 5), .25), (20.9, cliquetis(7), .22), (22.42, souffle_grave(), .2), (22.45, cliquetis(8, .8), .2),
-                     (23.7, cliquetis(9), .2), (24.4, cliquetis(10), .13), (25.75, bord(moteur(2.6, 55, 95), .8, .05), .30), (28.33, bord(moteur(3., 92, 58), .02, 2.2), .30), (28.36, souffle_grave(), .18), (33.4, papier_son(.4, 3), .08), (36.0, souffle_grave(), .1), (37.6, cliquetis(11), .12), (38.4, cliquetis(12), .08), (39.80, plouf(), .30),
+                     (23.7, cliquetis(9), .2), (24.4, cliquetis(10), .13), (25.75, bord(moteur(2.6, 55, 95), .8, .05), .19), (28.33, bord(moteur(3., 92, 58), .02, 2.2), .17), (28.36, souffle_grave(), .18), (33.4, papier_son(.4, 3), .08), (36.0, souffle_grave(), .1), (37.6, cliquetis(11), .12), (38.4, cliquetis(12), .08), (39.80, plouf(), .30),
                      (40.6, cliquetis(13), .15), (43.8, papier_son(.8, 5), .30), (44.6, papier_son(.5, 6), .2), (47.75, souffle_grave(), .16), (50.7, papier_son(.35, 7), .14), (60.6, metal_son(.9, 1.6, 3), .10), (60.75, grincement(.9), .12), (62.42, metal_son(.55, 2.4, 4), .20), (67.0, cliquetis(14, .7), .2), (67.05, etoffe(.3, 6), .2), (68.1, etoffe(.5, 7), .18), (69.27, tonnerre(), .13), (69.27, souffle_grave(), .28), (68.7, grincement(.6, 2), .10), (70.4, cliquetis(15), .08), (76.4, cliquetis(16), .07)): poser(X, s, t0, q)
     for i in range(4): poser(X, tic(i % 2), 7.05+i*.5, .22)
     for i in range(9): poser(X, tic(i % 2), 64.1+i*.5, .06)
