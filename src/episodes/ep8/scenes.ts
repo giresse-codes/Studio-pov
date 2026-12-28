@@ -38,8 +38,8 @@ export const plans = (S: Zs): Plan8[] => {
 		p('creux', 'coupe', S.creux, [-104, 34, 30], [0, -1, -9], [-92, 24, 6], [0, -1, -15], 38, 0.7),
 		p('clics', 'coupe', S.clics - 0.45, [-58, 15, 6], [0, 2, -8], [-58, 13, -28], [0, 2, -28], 38, 0.9),
 		p('tourne', 'coupe', S.tourne, [-140, 60, 80], [0, -6, -10], [-128, 50, 62], [0, -8, -14], 42, 0.4),
-		p('pene1', 'verre', S.tourne2 + 0.42, [-150, 96, 250], [34, -34, -10], [-118, 78, 214], [44, -34, -14], 42, 0.3),
-		p('voisin', 'coupe', S.voisin, [-170, 52, 84], [0, -4, 0], [-130, 36, 40], [0, -3, -10], 40, 0.5, {coupe: D}),
+		p('pene1', 'verre', S.tourne2 + 0.54, [-150, 96, 250], [34, -34, -10], [-118, 78, 214], [44, -34, -14], 42, 0.3),
+		p('voisin', 'coupe', S.voisin + 0.30, [-170, 52, 84], [0, -4, 0], [-130, 36, 40], [0, -3, -10], 40, 0.5, {coupe: D}),
 		p('quatre', 'coupe', S.quatre - 0.12, [-88, 24, 10], [0, 1, -15], [-80, 20, -6], [0, 1, -17], 38, 0.7),
 		p('cinq', 'coupe', S.cinq, [-54, 16, -10], [0, 3, -27], [-46, 12, -22], [0, 3, -29], 36, 0.9),
 		p('bloque', 'coupe', S.bloque, [-120, 34, 92], [0, -3, 0], [-112, 30, 84], [0, -3, -2], 42, 0.6),
@@ -52,7 +52,7 @@ export const plans = (S: Zs): Plan8[] => {
 		p('cotes', 'porte', S.cotes, [44, 30, 128], [0, -8, 0], [26, 20, 112], [0, -7, 0], 40, 0.5),
 		p('retire', 'coupe', S.retire, [-170, 60, 96], [0, -4, 12], [-150, 46, 70], [0, -4, 6], 42, 0.5, {coupe: D}),
 		p('ressorts', 'coupe', S.ressorts, [-104, 26, 18], [0, 6, -16], [-88, 30, 0], [0, 4, -17], 40, 0.7),
-		p('claque', 'palier', S.claque, [-84, 150, 184], [36, 118, 24], [-76, 148, 176], [36, 118, 24], 60, 0, {coupe: H}),
+		p('claque', 'palier', S.claque - 0.25, [-84, 150, 184], [36, 118, 24], [-76, 148, 176], [36, 118, 24], 60, 0, {coupe: H}),
 		p('fin', 'palier', S.palier, [-98, 150, 52], [26, 143, 30], [-88, 150, 50], [26, 143, 34], 56, 0.2, {coupe: G}),
 	];
 };
@@ -71,7 +71,7 @@ export const etat = (nom: string, a: number, t: number, S: Zs): Etat => {
 		case 'fronce': cle('voisin', 0); r.phi = force(a, 0.05); break;
 		case 'cylindre': r.ecarte = doux((a - 0.75) / 0.6); r.e = {y: REP, chute: [200, 200, 200, 200, 200]}; r.cylindre = 60 * (1 - rebond((a - 0.05) / 0.7)); break;
 		case 'tourne1': r.e = {y: REP, chute: [200, 200, 200, 200, 200]}; r.phi = -1.35 * Math.sin(Math.min(Math.PI, Math.max(0, a - 0.1) * 2.1)); break;
-		case 'cloue': r.e = {y: REP, ...seule, ressorts: false, chute: [0, 1, 2, 3, 4].map((i) => 70 * (1 - rebond((a - 0.45 - i * 0.33) / 0.42)))}; break;
+		case 'cloue': r.e = {y: REP, ...seule, ressorts: false, chute: [0, 1, 2, 3, 4].map((i) => 45 * Math.abs(1 - rebond((a - 0.45 - i * 0.33) / 0.42)))}; break;
 		case 'goupilles': case 'traversent': r.e = {y: REP, ...seule}; if (nom === 'traversent') { r.ligne = CYAN; r.long = doux((a - 0.1) / 0.5); } break;
 		case 'rien': r.e = {y: REP, ...seule}; r.phi = force(a - 0.05, 0.05); r.ligne = a > 0.1 ? ROUGE : CYAN; break;
 		case 'tacle': cle('toi', 44 * (1 - doux((a - 0.1) / 0.85))); r.e.coupe = seule.coupe; r.phi = force(a - 1.1, 0.05); r.ligne = a > 1.25 ? ROUGE : null; break;
@@ -81,8 +81,8 @@ export const etat = (nom: string, a: number, t: number, S: Zs): Etat => {
 		case 'dents': cle('toi', 44 - 4 * doux(a / 1.7)); r.main = true; r.ligne = CYAN; break;
 		case 'creux': cle('toi', 40 * (1 - doux(a / (S.clics - 0.45 - S.creux)))); r.ligne = CYAN; r.e.anneau = tous(CYAN); break;
 		case 'clics': { cle('toi', 0); r.ligne = CYAN; const T = [0.12, 0.64, 1.26, 1.82, 2.19]; r.e.anneau = T.map((q) => { const u = t - S.clics - q; return u < 0 ? CYAN : [VERT[0] + 2.4 * Math.exp(-u * 10), VERT[1] + 2.4 * Math.exp(-u * 10), VERT[2] + 2.4 * Math.exp(-u * 10)] as V3; }); if (t > S.clics + 2.3) r.ligne = VERT; break; }
-		case 'tourne': case 'pene1': { cle('toi', 0); r.main = nom === 'tourne'; const k = doux((t - S.tourne2 - 0.02) / 0.75); r.phi = -Math.PI * 0.62 * k; r.verrou = doux((t - S.tourne2 - 0.45) / 0.4); r.ligne = VERT; r.e.anneau = tous(VERT); break; }
-		case 'voisin': cle('voisin', 42 * (1 - doux((a - 0.05) / 1.0))); r.ligne = CYAN; break;
+		case 'tourne': case 'pene1': { cle('toi', 0); r.main = nom === 'tourne'; const k = doux((t - S.tourne2 + 0.06) / 0.5); r.phi = -Math.PI * 0.62 * k; r.verrou = doux((t - S.tourne2 - 0.74) / 0.32); r.ligne = VERT; r.e.anneau = tous(VERT); break; }
+		case 'voisin': cle('voisin', 42 * (1 - doux((a - 0.05) / 0.8))); r.ligne = CYAN; break;
 		case 'quatre': cle('voisin', 0); r.ligne = CYAN; r.e.anneau = [0, 1, 2, 3, 4].map((i) => i < 4 && a > 0.12 + i * 0.18 ? VERT : CYAN); break;
 		case 'cinq': cle('voisin', 0); r.ligne = CYAN; r.e.anneau = [VERT, VERT, VERT, VERT, t > S.haute ? (Math.sin((t - S.haute) * 16) > -0.3 ? ROUGE : [1.2, 0.05, 0.03]) : CYAN]; if (t > S.haute) r.ligne = ROUGE; break;
 		case 'bloque': case 'bute': case 'pene': cle('voisin', 0); r.ligne = ROUGE; r.e.anneau = [VERT, VERT, VERT, VERT, ROUGE]; r.main = nom !== 'pene'; r.phi = force(a - (nom === 'bute' ? 0.35 : 0.1), nom === 'bute' ? 0.065 : 0.05); break;
@@ -99,7 +99,7 @@ export const voisin = (nom: string, a: number, t: number, S: Zs): Corps8 | null 
 	switch (nom) {
 		case 'debut': return {tete: 'sur', position: P, tour: 0, penche: [-0.05, 0, 0], inclTete: [-0.16 + r, 0.10, 0.04], regard: [0.14, -0.26], cle: [36, 112, etat(nom, a, t, S).d / 10 + 1.85], axe: [0, 0, -1], dans: true};
 		case 'fronce': return {tete: 'fronce', position: P, tour: 0, penche: [-0.08, 0, 0], inclTete: [-0.20 + r, -0.06 + 0.05 * Math.sin(a * 13), 0.05 * Math.sin(a * 9)], regard: [0.20, -0.36], cle: [36, 112, 1.85], axe: [0, 0, -1], dans: true};
-		case 'claque': return {tete: a > 0.3 ? 'surpris' : 'fronce', position: [30, 0, 84], tour: 0.25, penche: [0.05 * doux((a - 0.24) / 0.1), 0, 0], inclTete: [0, 0.1, 0], regard: [0, 0], cle: [40, 104, 52], axe: [-0.2, 0.4, -1], dans: false};
+		case 'claque': return {tete: a > 0.55 ? 'surpris' : 'fronce', position: [30, 0, 84], tour: 0.25, penche: [0.05 * doux((a - 0.49) / 0.1), 0, 0], inclTete: [0, 0.1, 0], regard: [0, 0], cle: [40, 104, 52], axe: [-0.2, 0.4, -1], dans: false};
 		case 'fin': { const k = doux((t - S.palier - 0.52) / 0.24) , q = doux((t - S.lui - 0.42) / 0.30); return {tete: q > 0.3 ? 'gene' : 'fronce', position: [20, 0, 46], tour: 0.15 - 0.15 * k + 0.75 * q, penche: [0, 0, 0], inclTete: [-0.22 + 0.20 * k, 0.12 - 0.72 * k + 1.28 * q, 0.03 + 0.05 * q], regard: [0.05 + 0.4 * k - 0.45 * q, -0.42 * (1 - k) + 0.02], cle: [16 - 10 * q, 131 - 3 * q, 15 + 2 * q], axe: [-0.55, 0.62, -0.5], dans: false}; }
 		case 'murE': return {tete: 'surpris', position: [-66, 0, 90], tour: -0.2, penche: [0.06, 0, 0], inclTete: [0.32, 0.1 * Math.sin(a * 2), 0], regard: [0, 0.3], cle: [-50, 118, 52], axe: [0, 0.6, -1], dans: false};
 		default: return null;

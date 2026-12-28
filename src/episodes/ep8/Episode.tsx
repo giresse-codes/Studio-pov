@@ -32,7 +32,7 @@ const Scene: React.FC<{res: Tex8; t: number; S: Zs; P: Plan8[]}> = ({res, t, S, 
 	const tenue = (perso: boolean) => E.cle ? <><Cle C={E.C} m={E.cle === 'toi' ? m.or : m.argent} d={E.d} />{perso && E.main ? <MainCle geo={E.cle === 'toi' ? res.pinceToi : res.pinceVoisin} peau={peau} d={E.d} /> : null}</> : null;
 	const fermee = <Serrure m={m} e={E.e} interieur={false} />;
 	if (lieu === 'mur') return <><color attach="background" args={['#2a211a']} /><Lumieres R={R} c={[0, 230, 0]} rayon={320} dir={[-0.5, 0.62, 0.72]} env={0.75} applique={false} /><MurDeCles R={R} m={m} t={t} depuis={debut} />{V ? <Voisin res={res} m={m} c={V} /> : null}</>;
-	if (lieu === 'palier') { const ouvre = nom === 'claque' ? 1.05 * (1 - Math.min(1, Math.max(0, a / 0.3)) ** 2) : 0;
+	if (lieu === 'palier') { const ouvre = nom === 'claque' ? 1.05 * (1 - Math.min(1, Math.max(0, (a - 0.25) / 0.3)) ** 2) : 0;
 		return <><color attach="background" args={['#3a2d20']} /><Lumieres R={R} c={[10, 110, 40]} rayon={190} /><Palier R={R} tex={res.palier} ouvre={ouvre} serrure={<Serrure m={m} e={E.e} phi={E.phi} interieur={false}>{tenue(false)}</Serrure>} serrure2={fermee} />{V ? <Voisin res={res} m={m} c={V} /> : null}</>; }
 	const o: V3 = [-SER.x * 10, -SER.y * 10, 0]; let s: React.ReactNode;
 	if (nom === 'trou' || nom === 'derriere') s = <Trou m={m} verrou={0} />;

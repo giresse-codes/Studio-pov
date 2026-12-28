@@ -98,10 +98,10 @@ bute(Z['alignent'] - .6, .13); poser(note(165, .8), Z['alignent'] - .55, .040); 
 acier(Z['dents'] + .25, 2100, .5, .030); rentre(Z['creux'], Z['clics'] - .45 - Z['creux'], .05)
 for k, d in enumerate((.12, .64, 1.26, 1.82, 2.19)): cran(Z['clics'] + d, 1700 + 110 * k, .24); poser(note((523, 587, 659, 784, 880)[k], .35), Z['clics'] + d + .01, .040)
 # 6 : ça tourne
-poser(bande(int(.5 * SR), 500, 3000, -3) * np.sin(np.pi * np.linspace(0, 1, int(.5 * SR))), Z['tourne2'], .04); pene(Z['tourne2'] + .72, .30)
-for k, f in enumerate((523, 659, 784)): poser(note(f, .6), Z['tourne2'] + .75 + k * .09, .034)
+poser(bande(int(.5 * SR), 500, 3000, -3) * np.sin(np.pi * np.linspace(0, 1, int(.5 * SR))), Z['tourne2'], .04); pene(Z['tourne2'] + .92, .30)
+for k, f in enumerate((523, 659, 784)): poser(note(f, .6), Z['tourne2'] + .95 + k * .09, .034)
 # 7 : la clé du voisin
-rentre(Z['voisin'] + .05, .95, .06)
+rentre(Z['voisin'] + .35, .8, .06)
 for k in range(4): cran(Z['quatre'] + k * .18, 1700 + 110 * k, .15); poser(note((523, 587, 659, 784)[k], .3), Z['quatre'] + k * .18, .026)
 poser(note(233, .7), Z['haute'], .055); poser(note(247, .7), Z['haute'], .045); bute(Z['bloque'] + .1, .19); bute(Z['bloque'] + .50, .14); bute(Z['bute'] + .35, .20); poser(choc(82, .3, 1, .6), Z['bute'] + .5, .14); bute(Z['pene'] + .1, .13); bute(Z['pene'] + .5, .09)
 # 8 : toutes les combinaisons
@@ -133,4 +133,4 @@ out = mix * duc[:, None] * .92 + v[:, None]
 out *= np.clip((D - t) / .12, 0, 1)[:, None]
 out = np.tanh(out / .92) * .92
 print('voix rms %.3f  effets rms %.4f  crête %.2f' % (np.std(v), np.std(mix), np.abs(out).max()))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11,volume=1.4dB,alimiter=limit=0.86:level=0', '-ar', str(SR), sys.argv[2]], input=out.astype('<f4').tobytes(), check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11,volume=.7dB,alimiter=limit=0.86:level=0', '-ar', str(SR), sys.argv[2]], input=out.astype('<f4').tobytes(), check=True)
