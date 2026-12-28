@@ -4,7 +4,7 @@ import {avecRelief} from './Mains';
 
 type V3 = [number, number, number];
 export type GeoPerso = {corps: THREE.BufferGeometry; bras: THREE.BufferGeometry; avant: THREE.BufferGeometry; poing?: THREE.BufferGeometry};
-export type Membre = {epaule: V3; coude: V3; /** main fermée sur une barre */ serre?: boolean};
+export type Membre = {epaule: V3; coude: V3; /** main fermée sur une barre */ serre?: boolean; /** autre avant-bras (main qui tient quelque chose) */ main?: THREE.BufferGeometry};
 export type Pose4 = {gauche: Membre; droite: Membre; tete: V3; penche?: V3};
 /** Bras qui va saisir une barre (axe z) : cible en cm dans le repère du corps, côté `s`. Deux segments, coude vers l'extérieur. */
 export const saisir = (s: number, x: number, y: number): Membre => {
@@ -47,7 +47,7 @@ export const Perso4: React.FC<{geo: GeoPerso; tete: THREE.BufferGeometry; pose: 
 		<group position={[s * 19, 137.5, 0.5]} scale={[s, 1, 1]}>
 			<group rotation={a.epaule}>
 				<mesh geometry={geo.bras} material={R.corps} castShadow receiveShadow />
-				<group position={[0, -27, 0]} rotation={a.coude}><mesh geometry={a.serre && geo.poing ? geo.poing : geo.avant} material={R.peau} castShadow receiveShadow /></group>
+				<group position={[0, -27, 0]} rotation={a.coude}><mesh geometry={a.main ? a.main : a.serre && geo.poing ? geo.poing : geo.avant} material={R.peau} castShadow receiveShadow /></group>
 			</group>
 		</group>
 	);
