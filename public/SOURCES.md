@@ -57,3 +57,10 @@
 - Salle de bain, siphon, eau, odeur, maison en coupe, toit, évier, valise, calendrier : dessinés dans le code.
 - Plantes, panier, meuble, fauteuil, lampe, vase, cruche et matières : Poly Haven (CC0), déjà listés plus haut.
 - Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons7.py`.
+
+## Épisode 8
+
+- Voisin (`objets/p8-*.bin`) : têtes et mains calculées par `outils/perso8.py`, corps de l'épisode 4 retouché par `outils/corps8.py`.
+- Serrure, clés, goupilles, palier, porte, mur de 7 776 clés, tournevis, cuillère : dessinés dans le code.
+- Plante, meuble et matières : Poly Haven (CC0), déjà listés plus haut.
+- Bande-son : voix de l'épisode + sons entièrement synthétisés par `outils/sons8.py`.
