@@ -54,7 +54,7 @@ def film(apercu=0):
         t = f/IPS
         if f >= N-3: return Image.new('RGB', (L, H))
         t = min(t, GEL); q = [p for p in P if p[1] <= t+1e-6][-1]; n, d, e, z0, z1, dx, dy, so = q; u = min(1, (t-d)/(e-d)); us = u*u*(3-2*u)*.5+u*.5
-        im = Image.open(pose(n, min(int(round((e-d)*12))-1, int((t-d)*12+1e-6)))).convert('RGB'); s = math.exp(-(t-d)*3.5)*.006 if n in ('c', 'porte') else (.0011 if n in ('phares', 'fuite', 'serre') else 0); k = f if t < GEL else int(GEL*IPS)
+        im = Image.open(pose(n, min(int(round((e-d)*12))-1, int((t-d)*12+1e-6)))).convert('RGB'); im = im.crop([int(v) for v in (.05*im.width, .075*im.height, .85*im.width, .875*im.height)]) if n == 'serre' else im; s = math.exp(-(t-d)*3.5)*.006 if n in ('c', 'porte') else (.0011 if n in ('phares', 'fuite', 'serre') else 0); k = f if t < GEL else int(GEL*IPS)
         im = cadrer(im, z0+(z1-z0)*us, s*T[k, 0]+dx*(us-.5), s*T[k, 1]+dy*(us-.5)); A = np.asarray(im, np.float32)
         if so: lu = A@np.array([.3, .59, .11], np.float32); A = (A*.72+lu[..., None]*.28*np.array([.92, 1., 1.12], np.float32))*vig; A *= min(1, .25+(t-d)*5) if n in ('phares', 'police', 'fleuve', 'noel') else 1
         else: A = A*vn
