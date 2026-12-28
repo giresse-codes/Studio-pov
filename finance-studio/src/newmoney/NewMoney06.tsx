@@ -306,7 +306,7 @@ const Monde: React.FC = () => {
           ['BANK BALANCE', w(43), 'banque', -120],
         ] as const
       ).map(([nom, a, ic, y], i) => (
-        <Couche key={nom} x={X1} y={y} z={900 - i * 25} largeur={820} hauteur={180} reflet={0} opacity={prog(t, w(33) - 0.2 + i * 0.12, 0.3) * (1 - prog(t, w(46) - 0.1, 0.35))}>
+        <Couche key={nom} x={X1} y={y} z={900 - i * 25} largeur={820} hauteur={180} reflet={0} opacity={prog(t, w(33) - 0.2 + i * 0.12, 0.3) * (1 - prog(t, w(45) - 0.3, 0.25))}>
           <Boite couleur={t > a ? 'gris' : 'blanc'} style={{justifyContent: 'flex-start', padding: '0 34px', gap: 28}}>
             <div style={{width: 100, height: 100, flex: 'none'}}>
               <IconeNeon nom={ic} couleur="blanc" epaisseur={5} />
@@ -322,7 +322,7 @@ const Monde: React.FC = () => {
       ))}
       {t > w(45) - 0.3 && t < w(58) && (
         <>
-          <Couche x={X1} y={-560} z={1600} largeur={560} hauteur={200} reflet={0} opacity={prog(t, w(45), 0.4)}>
+          <Couche x={X1} y={-560} z={1600} largeur={560} hauteur={200} reflet={0} opacity={prog(t, w(45) - 0.05, 0.3)}>
             <Titre couleur="gris" taille={150} style={{letterSpacing: 0}}>
               $160
             </Titre>
@@ -386,7 +386,7 @@ const Monde: React.FC = () => {
       {t > w(83) &&
         t < w(92) &&
         ['WEEKS AHEAD', 'MONTH 2', 'MONTH 3'].map((m, i) => (
-          <Couche key={m} x={X2 + [0, 40, -40][i]} y={-70} z={ZP + i * PAS} largeur={760} hauteur={650} reflet={0} opacity={prog(t, w(84) - 0.4, 0.35) * (1 - prog(t, TP(i) + 0.3, 0.22))}>
+          <Couche key={m} x={X2 + [0, 40, -40][i]} y={-70} z={ZP + i * PAS} largeur={760} hauteur={650} reflet={0} opacity={prog(t, w(84) - 0.4, 0.35) * (1 - prog(t, TP(i) + 0.14, 0.2))}>
             <Calendrier titre={m} a={TP(i) - 0.35} />
           </Couche>
         ))}
