@@ -1,111 +1,78 @@
-# Studio — règles du studio
+# DevsTeach : règles de la chaîne (relance)
 
-## ⚠️ DevsTeach : nouvelle série « Cours en classe » (À LIRE EN PREMIER)
+Chaîne TikTok francophone pour **ceux qui créent des sites et des applis avec l'IA, et ceux qui apprennent le développement web en 2026**.
+La promesse : **« L'IA code. Toi, tu comprends. »** Le jour où ça casse, ou quand un client appelle, tu sais où regarder.
 
-DevsTeach change de format. La commande `#cours N` (ou `cours#N`) produit la leçon N de la série « Cours en classe ». Pour cette commande, applique UNIQUEMENT les règles de cette section : pas de vue subjective avec les mains, pas de Max, pas de SMS, pas de bandeau contexte, pas d'écran « TU FERAIS QUOI ? », pas de partie a / partie b. Les anciens scripts `scripts/devsteach/` sont mis de côté : ne les produis plus sauf demande explicite. Les règles plus bas ne concernent plus que `#astuce` et `#survie`.
+Cette branche (`devsteach-relance`) contient tout DevsTeach. Travaille et pousse uniquement ici. Les anciennes règles sont dans `archives/CLAUDE-ancien.md` : elles ne s'appliquent plus, sauf la commande technique de rendu existante.
+**On ne jette rien :** les leçons déjà faites, les voix et les sons Pixabay restent et servent.
 
-### Concept
+**Modèle : Claude Opus 5.6.** Utilise-le à fond : regarde chaque image, critique-la, corrige-la, recommence.
 
-Une vraie salle de classe en 3D. Le spectateur est assis au fond de la classe et suit le cours comme un élève. Une seule voix off, celle du prof. Deux élèves récurrents, Léo (curieux, lève la main) et Inès (maligne), réagissent sans parler : leurs questions sont rapportées par la voix et affichées dans une petite bulle. Les 20 scripts sont dans `scripts/cours-classe.md`, sous les titres `### cours#N — titre` (hook, voix off, contenu du tableau, prompt de scène, légende et hashtags). Lis aussi la section « Règles du hook » de ce fichier avant la première vidéo.
+## 1. Les deux séries
 
-### Style (validé par le test `ClasseTest3D`)
+| Commande | Série | Contenu |
+|---|---|---|
+| `#sos N` | **SOS** (15 épisodes, `scripts/sos/N.md`) | Une vraie panne chez Nadia, boulangère et cliente. On la répare, et on apprend la notion : console, mise en ligne, codes d'erreur, front et back, base de données, SQL, PHP, sécurité, Git, travail avec l'IA, performance. |
+| `#cours N` | **Cours** (20 leçons, `scripts/cours/N.md`) | Les leçons HTML, CSS, JavaScript, avec une nouvelle accroche. |
+| `#accroche N` | Leçons 1 à 7, déjà produites | On garde la voix et l'animation, on remplace seulement le début. |
 
-- **Base** : reprends et améliore les composants du test validé dans `src/test-classe-3d/` (salle, personnages, tableau, texte à la craie, caméra). Range les versions réutilisables dans `src/cours/` et ajoute une composition `Cours` pilotée par un fichier de données par leçon.
-- **Moteur** : Remotion + `@remotion/three` (@react-three/fiber, @react-three/drei), 3D low-poly, formes simples, couleurs douces et chaleureuses, lumière ambiante + directionnelle avec ombres légères. Format 1080x1920, 30 fps, MP4 H.264. La durée suit la voix.
-- **Décor** : salle de classe (sol, mur du fond, fenêtre lumineuse, grand tableau noir central, bureau du prof, tables des élèves). Toujours le même décor, pour qu'on reconnaisse la chaîne.
-- **Personnages** : le prof (narrateur) à côté du tableau, qui écrit, pointe, se retourne vers la classe ; Léo et Inès au premier plan, vus de trois-quarts. Petits mouvements idle lents.
-- **Le tableau est le cœur de la vidéo** : le code et les schémas de la section « Tableau » du script s'écrivent à la craie, ligne par ligne, **au moment où la voix les explique**. Police monospace lisible sur mobile. Mots-clés entourés ou soulignés à la craie de couleur. Quand le script parle du résultat, une petite fenêtre de navigateur dessinée sur le tableau, à droite du code, montre le rendu.
-- **Caméra** : plan large au début, puis zoom doux vers le tableau dès que le code arrive ; le tableau doit remplir l'écran pendant les explications pour que le code soit lisible ; petits plans sur Léo ou Inès quand la voix parle d'eux ; dézoom à la fin. Mouvements lents, jamais brusques.
-- **Texte à l'écran** :
-  - hook affiché EN ENTIER en haut dès la première demi-seconde (ligne « Hook » du script), puis il s'efface ;
-  - sous-titres mot à mot synchronisés à la voix, dans le tiers inférieur, police grasse blanche avec une ombre douce (pas de gros contour noir), mots-clés en jaune ;
-  - petit badge `LEÇON N/20` en haut à droite ;
-  - bulles des élèves : petite bulle blanche au-dessus de leur tête, texte court tiré du prompt ;
-  - fin : le titre de la leçon suivante, tel qu'écrit dans le prompt de scène.
-  - Ne JAMAIS afficher les balises entre crochets de la voix off (`[complice]`, `[rire]`…).
-- **Humour** : léger et visuel uniquement (main levée, petit sourire, élève qui clique douze fois, craie qui barre une erreur). **Pas de cris, pas de bruitages agressifs, pas d'agitation** : le cours doit rester clair et calme. Le contenu passe avant les gags.
-- **Son** : ambiance de classe très discrète (craie, légers bruits de chaise) à 10-15 %, petit son de craie quand le code s'écrit, musique douce à 8-10 % avec ducking. Réutilise `sons/` ; s'il manque un son, ajoute-le à `sons/LISTE.md` et dis-le-moi.
+Ordre de publication : `scripts/PLAN-RELANCE.md`.
 
-### Commande `#cours N`
+## 2. L'accroche (ce qui faisait bloquer les vidéos)
 
-`NN` = N sur 2 chiffres.
+1. **Image 0 = la panne.** L'écran cassé, le message d'erreur ou la réaction du client remplit l'image. Jamais un plan large calme, jamais « bonjour », jamais de logo.
+2. Le texte « Écran » du script est affiché en entier dès l'image 0, énorme, 2 à 3 lignes.
+3. Un son net dans la première demi-seconde (vibration, erreur, craie qui casse).
+4. Un changement de plan avant 1,5 s, un deuxième avant 3 s.
+5. Un début de réponse avant 12 s. On ne fait jamais attendre pour rien.
+6. Tout au long : une image nouvelle toutes les 2 à 3 s. Un changement de lumière quand la panne est réparée (rouge vers chaud).
+7. Fin : la question du script, puis coupe nette. Pas d'annonce de la leçon suivante à l'écran, pas de « abonne-toi ».
 
-1. Lis le `### cours#N` dans `scripts/cours-classe.md`.
-2. Récupère la voix dans `videos/cours-NN/voix.wav` (ou `.mp3`). Si elle est absente, arrête-toi et dis-le-moi.
-3. Calcule le timing mot à mot de la voix (whisper si disponible, sinon alignement avec le texte du script, sans les balises entre crochets).
-4. Découpe en scènes en suivant le prompt de scène ; synchronise l'écriture du tableau sur la voix.
-5. Rends `out/cours-NN.mp4` et écris `videos/cours-NN/legende.txt` : hook (1 ligne), légende prête à publier et hashtags du script.
-6. Vérifie le rendu avec une planche de captures : code lisible sur téléphone, tableau qui remplit l'écran pendant les explications, aucune balise affichée, pas d'agitation. Corrige, puis commit et push sur la branche `test-classe-3d`.
+## 3. Le style : la même classe, en beaucoup plus beau
 
----
+**Références : `marque/reference-classe.png`** (code : `blender/reference.py`, `blender/classe.py`). C'est le niveau MINIMUM.
 
-Tu es le studio vidéo de mes 3 chaînes TikTok / YouTube Shorts francophones (public : France). Ces règles s'appliquent à CHAQUE vidéo.
+- **Même décor, mêmes personnages :** le prof (pull orange, cheveux bruns, lunettes rondes noires), Léo (jaune, cheveux bruns bouclés), Inès (corail, chignon noir). Léo et Inès sont vus de dos ou de trois quarts. Nadia existe par téléphone, par messages, et dans des dessins à la craie.
+- **Figurines** à grands yeux brillants, vraie matière, vraies ombres, bois, ardoise, lumière du soir par la fenêtre.
+- **Deux ambiances :** PANNE (reflets rouges, pièce plus sombre) et RÉPARÉ (chaud, lumineux).
+- **Le tableau est le cœur de la vidéo.** Le code s'écrit à la craie au moment où la voix l'explique. Pendant l'explication, il remplit l'écran. 34 caractères maximum par ligne : les lignes plus longues des scripts se coupent proprement ou s'affichent en deux temps. Lisible sur un téléphone à bout de bras. Couleurs de craie : blanc = code, jaune = ce qu'on regarde, rouge = l'erreur, vert = la correction.
+- Le code affiché doit être **juste** et identique au script. Teste-le quand c'est possible.
+- **Humour visuel**, jamais du bruit : regard caméra, dessin à la craie qui prend vie, Léo qui clique douze fois.
+- **Sous-titres** mot à mot, 2 à 4 mots, tiers inférieur, gras, blanc, ombre douce, mot clé en jaune. Ne JAMAIS afficher les balises entre crochets. Le code n'est jamais caché par un sous-titre.
+- Rien d'important dans les 12 % du haut, les 22 % du bas et les 15 % de droite.
 
-## Les 3 chaînes
+### Les 12 réglages du rendu, un par un, en regardant l'image à chaque fois
+Texture procédurale, relief, rugosité, occlusion ambiante, éclairage d'ambiance, ombres douces, reflets, diffusion sous la surface (peau), particules (poussière de craie), rayons par la fenêtre (plans fixes), flou de mouvement (panoramiques, au montage), étalonnage.
 
-| Tag | Chaîne | Contenu | Ton | Personnages |
-|---|---|---|---|---|
-| `#devsteach` | DevsTeach | Apprendre la programmation et le dev web pas à pas, dans l'ordre d'apprentissage, jusqu'à savoir créer un site (HTML, CSS, JS, PHP, base de données, GitHub, IA) + rubrique actualités | Prof sympa, drôle | **Toi** (stagiaire dev) + **Max**, chef de projet stressé |
-| `#astuce` | Astuces | Galères du quotidien + explication de COMMENT ÇA MARCHE | Très drôle | **Toi** + **Bobo**, colocataire maladroit |
-| `#survie` | Mode Survie | Situations extrêmes, ambiance documentaire sombre et tendue | Grave, PAS d'humour | **Toi**, seul |
+## 4. Technique
 
-Le plan des 90 vidéos (15 histoires × 2 parties par chaîne) est dans `scripts/PLAN.md`.
+**Blender pour le décor, Remotion pour tout ce qui change.** Le décor est toujours le même : on le calcule une seule fois, très beau, puis on le réutilise dans toutes les vidéos.
 
-## Le style (obligatoire) — « vie simulée façon jeu vidéo 2D »
+1. `pip install bpy` (Python 3.13). `blender/classe.py` : `salle()`, `prof()`, `eleve()`, `portable()`, `texte()`, `lumieres()`. `blender/figurines.py` : matières, figurines, caméra, `zone()`, `rendre()`.
+2. **À faire une fois : la bibliothèque de plans** dans `public/plans/`, en deux ambiances, sans texte au tableau, 1296x2304 pour pouvoir zoomer :
+   `large` (classe entière), `tableau` (ardoise plein cadre), `prof` (buste), `leo`, `ines` (trois quarts), `bureau` (portable et téléphone).
+3. Prof, Léo et Inès : séries de poses calculées sur fond transparent (`film_transparent`), réutilisables : parler (3 bouches), cligner, montrer, se retourner, lever la main, sourire, se gratter la tête. Cadence 12 poses par seconde.
+4. Dans Remotion : composer plan + poses, écrire la craie (`src/cours/TexteCraie.tsx`, `src/cours/Craie.tsx` existent), écrans de téléphone et de portable, sous-titres, caméra 2D (zoom, glissement, légère parallaxe), poussière. Dans les plans face au tableau, l'ardoise est parallèle à l'écran : le texte se pose à plat.
+5. Temps mesuré : 540x960, 20 échantillons, environ 45 s par image sur 2 cœurs. La bibliothèque est longue à calculer, mais une seule fois. Rends-la reprenable et pousse-la dans le dépôt en JPG/WebP.
 
-Animation **2D vectorielle flat**, comme un jeu de simulation de vie vu de côté : une **pièce en coupe** (façon maison de poupée), caméra fixe de profil qui **zoome et glisse** vers la zone où se passe l'action.
+Sortie : 1080x1920, 30 i/s, H.264, AAC. La durée suit la voix.
+**Sons :** tout est déjà dans `sons/` (Pixabay), voir `sons/LISTE.md`. Voix 100 %, effets 40 %, ambiance 12 %, musique 9 % avec baisse sous la voix. S'il manque un son, propose-le avant.
 
-- Format **1080x1920, 30 fps, MP4 H.264**. La scène occupe tout l'écran vertical (pas de bandes noires) : les décors sont dessinés pour un cadrage vertical, et la caméra se déplace dans une scène plus large que l'écran.
-- **Personnages silhouettes** : tête ronde **noire** et lisse, **grands yeux blancs** très expressifs (sourcils, paupières, petite bouche blanche quand il faut une émotion), corps simple aux couleurs vives, mains et pieds simplifiés, animation souple (marche, gestes, sursauts, épaules qui tombent). Aucun trait de visage réaliste.
-  - **Toi** : sweat à capuche violet, jean gris, baskets blanches. C'est le héros de toutes les chaînes (la voix off lui parle à la 2e personne).
-  - **Max** : chemise bleue froissée, badge, café à la main, cheveux en bataille qui dépassent de la tête noire.
-  - **Bobo** : t-shirt jaune taché, short, claquettes, cheveux frisés.
-- **Décors détaillés et chaleureux**, flat avec ombres douces : murs colorés, fenêtre avec vue sur la ville, rideaux, guirlande lumineuse, posters, étagères, bureau avec PC gaming, plantes, tapis, parquet. Un **cycle jour / nuit** visible par la fenêtre et la lumière de la pièce.
-- **HUD de jeu** en haut à droite, présent toute la vidéo : un grand **compteur** + une **barre verte** avec une petite icône. Il bouge avec l'histoire (augmente, baisse, devient rouge, clignote) :
-  - `#devsteach` : compteur = minutes avant la deadline ; barre = stress de Max (icône ⏱️).
-  - `#astuce` : compteur = dégâts causés par Bobo en € ; barre = ta patience (icône 🏠).
-  - `#survie` : compteur = heure ou % de batterie ; barre = énergie / chaleur du corps (icône ❤️).
-- **Cartes de jeu** qui surgissent en tournant (effet carte retournée, bord doré, fond bleu nuit) pour les infos clés : `ASTUCE N° X`, `NOTION : CSS`, `RÈGLE : S.T.O.P.`, avec titre en blanc gras et détail en vert.
-- **Appels et messages** : bulle de téléphone « EN DIRECT » (appel vidéo avec le personnage dans un cadre arrondi, badge rouge), notifications SMS qui glissent, petite icône de téléphone qui vibre.
-- **Objets qui apparaissent** avec un petit rebond et des étincelles (`pop`), étiquettes de prix ou de valeur au-dessus des objets (« 999 € », « 9 % »).
-- **Sous-titres** en bas de l'écran, mot à mot, synchronisés à la voix, police grasse blanche avec contour noir, mot clé en jaune. Les balises entre crochets du script (`[complice]`, `[grave]`…) sont des indications de jeu pour la voix : ne JAMAIS les afficher.
-- **Transitions** : zoom rapide d'une zone à l'autre de la pièce, changement de pièce par un glissement latéral, et pour les ellipses une carte plein écran `9 MINUTES PLUS TARD`.
-- **Fin de partie 1** : carte de jeu géante `TU FERAIS QUOI ?` avec 2 gros boutons (🟢 vert / 🔴 rouge, textes dans le script), puis `Écris-le en commentaire 👇 pour la partie 2`.
-- **Partie 2** : rappel rapide de la partie 1 + résultat du choix, puis la bonne réponse expliquée avec des cartes, des schémas animés et du code à l'écran pour DevsTeach. Fin : `Abonne-toi pour la prochaine situation`.
-- Le visuel suit EXACTEMENT la voix : chaque phrase = une action visible à l'écran. Quand la voix dit « tu », c'est le personnage **Toi** qui agit.
-- **Humour visuel** sur `#devsteach` et `#astuce` (réactions exagérées, chutes, objets qui volent, Bobo qui fait n'importe quoi en arrière-plan) — jamais sur `#survie`.
-- Ambiance `#survie` : mêmes personnages et même style, mais palette sombre et froide, nuit, brume, peu de lumière, HUD qui passe à l'orange puis au rouge.
+## 5. Commandes
 
-## Voix
+`NN` = N sur 2 chiffres. Voix : `videos/sos-NN/voix.mp3`, `videos/cours-NN/voix.mp3` ou `videos/cours-NN/accroche.mp3` (.wav accepté). Si je la joins au message, copie-la là.
 
-UNE SEULE voix off, toujours. Le narrateur parle au spectateur à la 2e personne (« Tu entends un bruit. Ton téléphone vibre. »). Les répliques des autres personnages passent par les SMS, les appels « EN DIRECT », les cartes ou le narrateur qui les rapporte. La durée suit la voix : pas de plafond (1 à 3 min possible), pas de remplissage.
+### `#sos N` et `#cours N`
+1. Lis le script. Cale chaque mot (`outils/timing.py`).
+2. **La toute première vidéo seulement (`#sos 1`) :** fais les plans `large`, `tableau` et `bureau`, montre-moi 3 images fixes et les 5 premières secondes animées, donne le temps de calcul prévu, et ATTENDS mon accord. Ensuite, va jusqu'au bout sans demander.
+3. Monte la vidéo. Rends `out/sos-NN.mp4` ou `out/cours-NN.mp4`.
+4. **Contrôle :** les 3 premières secondes image par image, puis une image par plan. Code lisible et juste, aucune balise affichée, rien de coupé. Corrige avant de livrer.
+5. Écris `videos/<nom>/legende.txt`, commit, push, envoie-moi le MP4.
 
-## Visuels — 100 % en code, AUCUNE image à générer
+### `#accroche N` (leçons 1 à 7)
+1. Lis `scripts/cours/N.md` : la nouvelle accroche et la phrase où l'ancienne voix reprend.
+2. Coupe l'ancienne voix juste avant cette phrase, colle `accroche.mp3` devant avec 0,2 s de silence, ajuste le niveau pour qu'on n'entende pas le raccord.
+3. Refais le début dans le nouveau style et recale le reste (`src/cours/lecons/cours-NN/`). Remplace le décor par la nouvelle classe si la bibliothèque de plans existe. Retire l'annonce de la leçon suivante à l'écran.
+4. Rends `out/cours-NN.mp4`, contrôle, commit, push.
 
-Tout est dessiné en code avec **Remotion** (React + SVG). Aucune image externe.
-
-- `src/personnages/` : un composant par personnage (Toi, Max, Bobo) avec des poses et des expressions animables (neutre, surpris, paniqué, fier, coupable, soulagé, triste, concentré) et des animations réutilisables (marcher, s'asseoir, taper au clavier, téléphoner, sursauter, tomber).
-- `src/decors/` : un composant par pièce, réutilisable : `chambre-dev` (bureau, PC), `bureau-startup`, `salon-coloc`, `cuisine-coloc`, `foret` (jour, crépuscule, nuit), puis les autres au fil des épisodes. Chaque décor gère le jour / la nuit.
-- `src/ui/` : HUD, carte de jeu, bulle « EN DIRECT », notification SMS, sous-titres, carte de transition, écran de choix.
-- `src/camera/` : un composant caméra qui zoome et glisse en douceur vers une zone (avec une courbe d'accélération), plus un léger mouvement permanent pour que l'image ne soit jamais figée.
-
-## Sons
-
-Bibliothèque réutilisable dans `sons/` (`ambiances/`, `effets/`, `musiques/`), décrite dans `sons/LISTE.md`. Je télécharge les sons UNE fois. Si un son manque pour une vidéo, ajoute-le à `sons/LISTE.md` et dis-le-moi.
-
-Mixage : voix 100 %, effets 40-60 %, ambiance 15-20 %, musique 10-15 % avec baisse automatique (ducking) pendant que la voix parle.
-
-## Commandes
-
-Quand j'écris `#devsteach 1a`, `#astuce 1a`, `#survie 1b`… (numéro de l'histoire + `a` = partie 1, `b` = partie 2) :
-
-1. Lis le script correspondant dans `scripts/<chaine>/<numero>.md` (voix off, choix, hook, légende, hashtags).
-2. Récupère la voix off que je dépose dans `videos/<chaine>-<numero>/voix.wav` (ou .mp3).
-3. Calcule le timing mot à mot de la voix (whisper si disponible, sinon alignement avec le texte du script, sans les balises entre crochets).
-4. Découpe en scènes, réutilise ou crée les décors et personnages nécessaires, puis anime directement. Le « Bandeau » du script devient la carte d'ouverture (jour, heure, lieu).
-5. Rends `out/<chaine>-<numero>.mp4` et écris `videos/<chaine>-<numero>/legende.txt` : hook (1 ligne), légende prête à publier, hashtags.
-6. Vérifie le rendu (captures d'images clés), corrige ce qui ne va pas, puis commit et push.
-
-## Première tâche (une seule fois)
-
-Installe le projet (Remotion), crée la structure (`src/personnages`, `src/decors`, `src/ui`, `src/camera`), puis fais un **TEST de 15 secondes** dans le décor `chambre-dev` : la nuit, Toi devant son PC ; le HUD en haut à droite ; un appel « EN DIRECT » de Max qui surgit ; une carte `NOTION : CSS` qui se retourne ; un zoom caméra sur le bureau ; un passage au jour par la fenêtre ; puis la carte `TU FERAIS QUOI ?`. Ce test sert à valider le dessin des personnages, les décors, la caméra, le HUD et les cartes. Rends `out/test.mp4`.
+Aucune personne réelle, aucun logo de marque dessiné. Sur les sujets de sécurité : toujours « teste uniquement ton propre site ».
