@@ -1,8 +1,10 @@
 """Bande-son de l'épisode 5, entièrement synthétisée (aucun son externe), mixée sous la voix.
-python outils/sons5.py videos/5/voix.mp3 mixage.wav (instants : videos/5/temps.json)"""
-import re, subprocess, sys
+python outils/sons5.py videos/5/voix.mp3 mixage.wav (instants : videos/5/temps.json)
+Version anglaise : 3e argument = JSON des instants, produit par outils/reperes-en.sh 5"""
+import json, re, subprocess, sys
 import numpy as np
-SR = 48000; D = 76.1; N = int(D * SR); rng = np.random.default_rng(51)
+Z = json.load(open(sys.argv[3] if len(sys.argv) > 3 else 'videos/5/temps.json'))
+SR = 48000; D = Z.get('duree', 76.1); N = int(D * SR); rng = np.random.default_rng(51)
 t = np.arange(N) / SR
 
 def bande(n, bas, haut, pente=0.0):
@@ -37,11 +39,9 @@ def oiseau(s, g, pan):
     for k in range(rng.integers(2, 5)): f = rng.uniform(2700, 3900); poser(glissando(f, f * rng.uniform(.8, 1.25), .09), s + k * .13, g * rng.uniform(.6, 1), pan)
 
 # ambiance : souffle de cabine, vent du dehors
-import json
-Z = json.load(open('videos/5/temps.json'))
 cab = bande(N, 50, 380, -4) * .012 + bande(N, 300, 1800, -5) * .004; vent = bande(N, 250, 2600, -4); moteur = bande(N, 40, 220, -3)
 mix += cab[:, None]
-for a, b, g in ((Z['haut'], Z['gonfle'], .030), (Z['metres'], Z['pousse'], .030), (Z['vol'], Z['bas'], .030)): mix += ((vent + moteur) * g * env(a, b, .15))[:, None]
+for a, b, g in ((Z['haut'], Z['gonfle'], .030), (Z['metres'], Z.get('metresFin', Z['pousse']), .030), (Z['vol'], Z['bas'], .030)): mix += ((vent + moteur) * g * env(a, b, .15))[:, None]
 for a, b, g in ((Z['sortir'], Z['fissure'], .014), (Z['rien'], Z['trois'], .055), (Z['casse'], Z['oui'], .030), (Z['relais'], Z['souci'], .012), (Z['souci'], Z['humidite'], .026)): mix += (vent * g * env(a, b, .12))[:, None]
 for s in Z['plans'][1:]: poser(souffle(), s - .1, .022, rng.uniform(-.3, .3))
 def claque(s, g=.20): poser(choc(95, .35, 1, .9), s, g); poser(verre(1500, .4), s, g * .3)
@@ -94,6 +94,7 @@ siffle(Z['echappe'], 2.2, .022, 1900); poser(glissando(500, 900, 1.0), Z['aussi'
 # 11 : les nuages, le doigt, le trou
 poser(note(523, .8), Z['nuages'] + .1, .035); poser(note(784, .9), Z['nuages'] + .28, .030)
 for s0 in (Z['toucher'], Z['derriere']):
+    if s0 is None: continue  # plan absent de cette langue
     for k in range(2): poser(verre(900, .15), s0 + .28 + k * .57, .06); poser(choc(210, .08, 1, .4), s0 + .28 + k * .57, .06)
 gel(Z['rien2'], .9, .018); poser(note(392, .7), Z['expres'] + .05, .035); poser(note(523, .8), Z['expres'] + .2, .035)
 

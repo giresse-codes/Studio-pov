@@ -10,7 +10,9 @@ export const borne = (x: number) => Math.max(0, Math.min(1, x)), doux = (x: numb
 export type Lieu = 'macro' | 'cabine' | 'coupe' | 'dehors' | 'section' | 'avion';
 export type Plan5 = Plan & {nom: string; lieu: Lieu; soleil?: [V3, number]};
 const vu = (pos: V3, cible: V3, fov: number, nettete: number, flou: number): Vue => ({pos, cible, fov, nettete, flou});
-export const plans = (S: Record<Cle, number>): Plan5[] => {
+/** Dans l'ordre de la voix ; un plan sans repère dans cette langue est retiré. */
+export const plans = (S: Record<Cle, number>): Plan5[] => tous(S).filter((q) => q.debut < Infinity).sort((a, b) => a.debut - b.debut);
+const tous = (S: Record<Cle, number>): Plan5[] => {
 	const p = (nom: string, lieu: Lieu, debut: number, p0: V3, c0: V3, p1: V3, c1: V3, fov: number, flou = 0, o: Partial<Plan5> & {net?: number} = {}): Plan5 => { const d = (a: V3, b: V3) => o.net ?? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); return {nom, lieu, debut, de: vu(p0, c0, fov, d(p0, c0), flou), a: vu(p1, c1, fov, d(p1, c1), flou), ...o}; };
 	const D: [number, number] = [1, 0], G: [number, number] = [-1, 0], B: [number, number] = [0, -1], H: [number, number] = [0, 1];
 	return [

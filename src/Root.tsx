@@ -25,6 +25,7 @@ export const Root: React.FC = () => (
 		<Composition id="ep4" component={Episode4} durationInFrames={Math.round(VERSIONS4.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep4-en" component={Episode4} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS4.en.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep5" component={Episode5} durationInFrames={Math.round(VERSIONS5.fr.duree * 30)} fps={30} width={1080} height={1920} />
+		<Composition id="ep5-en" component={Episode5} defaultProps={{langue: 'en' as const}} durationInFrames={Math.round(VERSIONS5.en.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep6" component={Episode6} durationInFrames={Math.round(VERSIONS6.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		<Composition id="ep7" component={Episode7} durationInFrames={Math.round(VERSIONS7.fr.duree * 30)} fps={30} width={1080} height={1920} />
 		{/* contrôle : n'importe quelle liste d'images, voir outils/planche.sh */}
@@ -45,6 +46,8 @@ export const Root: React.FC = () => (
 		<Composition id="planche4-en" component={Episode4} defaultProps={{images: [0], langue: 'en' as const}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche5" component={Episode5} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
+			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
+		<Composition id="planche5-en" component={Episode5} defaultProps={{images: [0], langue: 'en' as const}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
 		<Composition id="planche6" component={Episode6} defaultProps={{images: [0]}} durationInFrames={1} fps={30} width={1080} height={1920}
 			calculateMetadata={({props}) => ({durationInFrames: (props as {images: number[]}).images.length})} />
