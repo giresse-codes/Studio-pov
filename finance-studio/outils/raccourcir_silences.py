@@ -14,7 +14,7 @@ src, dst, mots_in, mots_out = sys.argv[1:5]
 MAX_DEBUT = float(sys.argv[5]) if len(sys.argv) > 5 else 0.15
 # pause max ensuite : 0,4 s, un peu moins si le mp4 encodé doit rester sous 0,4 s à -35 dB
 MAX_SUITE = float(sys.argv[6]) if len(sys.argv) > 6 else 0.4
-log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=noise=-35dB:d=0.1', '-f', 'null', '-'],
+log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=noise=-35dB:d=0.05', '-f', 'null', '-'],
                      capture_output=True, text=True).stderr
 debuts = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]
 fins = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
@@ -34,7 +34,7 @@ def niveau(a, b):
 # une respiration (courte et très faible) entre deux silences ne compte pas comme de la voix : une seule pause
 fusion = []
 for s, e in silences:
-    if fusion and 0 < s - fusion[-1][1] < 0.3 and niveau(fusion[-1][1], s) < -38:
+    if fusion and 0 <= s - fusion[-1][1] < 0.3 and niveau(fusion[-1][1], s) < -38:
         fusion[-1] = (fusion[-1][0], e)
     else:
         fusion.append((s, e))
