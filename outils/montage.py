@@ -22,7 +22,7 @@ def sous_titre(im, mots, actif, cle, taille=84, y=.68, coul=(84, 150, 255)):
         w = d.textlength(m, f)
         if larg+w > 800 and ligs[-1]: ligs.append([]); larg = 0
         ligs[-1].append((i, m, w)); larg += w+esp
-    couche = Image.new('RGBA', im.size, (0, 0, 0, 0)); dc = ImageDraw.Draw(couche); pos = []; yy = y*H-(len(ligs)-1)*taille*.55
+    couche = Image.new('RGBA', im.size, (0, 0, 0, 0)); dc = ImageDraw.Draw(couche); pos = []; yy = y*H
     for l in ligs:
         x = 500-(sum(w for *_, w in l)+esp*(len(l)-1))/2      # centré dans la zone libre (bouton TikTok à droite)
         for i, m, w in l:

@@ -3,3 +3,4 @@ __pycache__/
 references/
 videos/**/voix.*
 rendus/
+out/

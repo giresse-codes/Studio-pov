@@ -6,7 +6,7 @@ CLE = {'prison', 'coupable', 'clé', 'bleue', 'ça'}
 def compteurs(im, g, d, t=1.):
     etiquette(im, f'{ET}/{g}.png', 50, 236, 3.2, 176, t=t); etiquette(im, f'{ET}/{d}.png', 914, 250, -2.2, 160, droite=True, t=max(0, t-.12) if t < 1 else 1)
 def partie(im, a=1.):
-    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((500, 1452), 'Partie 1/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(120*a))); im.alpha_composite(c)
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((500, 1508), 'Partie 1/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(120*a))); im.alpha_composite(c)
 
 # plan, début (s), poses, zoom début -> fin, glissement vertical, tremblement
 PLANS = [('a', 0, 28, 1.0, 1.075, 0, 0), ('b', 28/12, 27, 1.045, 1.0, 0, 0), ('c', 55/12, 13, 1.03, 1.075, 0, 1)]
@@ -36,7 +36,7 @@ def extrait():
 
 def fixes():
     for nom, g, d, mots, ta in (('1_choc', 'g1', 'd1', 'Ton frère est en prison', 112), ('2_revelation', 'g2', 'd2', 'Une clé bleue.', 104), ('3_fin', 'g3', 'd3', '« Repose ça. »', 104)):
-        im = Image.open(f'{R}/fixes/{nom}.png').convert('RGBA').resize((L, H)); compteurs(im, g, d); w = mots.replace('« ', '«\u00a0').replace(' »', '\u00a0»').split(' '); sous_titre(im, w, 99, CLE, ta)
+        im = Image.open(f'{R}/fixes/{nom}.png').convert('RGBA').resize((L, H)); compteurs(im, g, d); w = mots.replace('« ', '«\u00a0').replace(' »', '\u00a0»').split(' '); sous_titre(im, w, 99, CLE, ta, .70 if nom[0] == '3' else .68)
         if nom[0] == '1': partie(im)
         im.convert('RGB').save(f'{OUT}/1.1-image-{nom}.png')
 if __name__ == '__main__': globals()[sys.argv[1]]()
