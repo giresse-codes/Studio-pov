@@ -1,6 +1,7 @@
 """Série 1, partie 1 : montage. Usage : s1_1_montage.py fixes | extrait"""
 import sys, os; R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.insert(0, os.path.join(R0, 'outils'))
 from montage import *
+from montage import _filtre
 R = os.path.join(R0, 'rendus', '1.1'); ET = os.path.join(R0, 'marque', 'serie-1'); OUT = os.path.join(R0, 'out'); os.makedirs(OUT, exist_ok=True)
 CLE = {'prison', 'coupable', 'clé', 'bleue', 'ça'}
 def compteurs(im, g, d, t=1.):
@@ -66,9 +67,9 @@ def film(apercu=0):
         elif not 47.7 < t < 50.6:      # pendant la lettre, l'écriture de maman EST le texte
             for a, b, w in G:
                 if t < 2.3 and a < 1.1: continue
-                if a <= t < b: sous_titre(im, [q['m'] for q in w], sum(q['d'] <= t+.03 for q in w)-1, cles, 88 if max(len(w), 3) > 3 or sum(len(q['m']) for q in w) > 14 else 104)
+                if a <= t < b: sous_titre(im, [q['m'] for q in w], sum(q['d'] <= t+.03 for q in w)-1, cles, 88 if max(len(w), 3) > 3 or sum(len(q['m']) for q in w) > 14 else 104, y=.705 if n in ('b', 'porte', 'finale', 'connais') else .68)
         return im.convert('RGB')
-    if apercu: return image
+    if apercu == 1: return image
     # ---- son
     v = lire_audio(os.path.join(R0, 'videos', '1.1', 'voix.mp3'), VOIX); n = int(DUREE*SR); m = np.zeros(n); poser(m, v*np.minimum(1, (len(v)-np.arange(len(v)))/(.03*SR)), 0, .16/np.sqrt((v[np.abs(v) > .02]**2).mean())); X = np.zeros(n)
     D = {p[0]: (p[1], p[2]) for p in P}
@@ -89,6 +90,7 @@ def film(apercu=0):
     poser(X, bord(bo, .02, .5), 53.98, .09)
     env = np.convolve(np.abs(m), np.ones(4800)/4800, 'same')[::480]; duck = 1-.35*np.clip(np.interp(np.arange(n), np.arange(len(env))*480, env)/.05, 0, 1); X *= duck
     fi = int(VOIX*SR); X[fi:] = 0; X[fi-600:fi] *= np.linspace(1, 0, 600); ecrire_wav(f'{R}/son.wav', m+X)      # fin coupée net, silence
+    if apercu: return
     with ThreadPoolExecutor(4) as ex: encoder(ex.map(image, range(N)), f'{R}/son.wav', f'{OUT}/1.1.mp4', 17)
     print('film', DUREE, N)
 
