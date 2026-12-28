@@ -206,7 +206,7 @@ const Boite: React.FC<{op: number}> = ({op}) => {
       <Trait a={[BOITE.g, BOITE.bas]} b={[BOITE.d, BOITE.bas]} debut={L.boite + 3} duree={6} ep={0.02} opacite={op} />
       <Trait a={[BOITE.d, BOITE.bas]} b={[BOITE.d, BOITE.haut]} debut={L.boite + 9} duree={5} ep={0.02} opacite={op} />
       <TexteG texte="<ul>" x={BOITE.g + 0.2} y={BOITE.bas - 0.1} taille={0.075} debut={L.boite + 12} duree={5} couleur={CRAIE.jaune} opacite={op} />
-      <TexteG texte="= la boîte" x={BOITE.g + 0.39} y={BOITE.bas - 0.1} taille={0.055} debut={L.boite + 16} couleur={CRAIE.jaune} opacite={op} />
+      <TexteG texte="= la boîte" x={BOITE.g + 0.44} y={BOITE.bas - 0.1} taille={0.055} debut={L.boite + 16} couleur={CRAIE.jaune} opacite={op} />
       {[0, 1, 2].map((i) => {
         const debut = L.lesLi + i * 6;
         if (f < debut) return null;
