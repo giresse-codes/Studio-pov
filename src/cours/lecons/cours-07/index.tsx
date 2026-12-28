@@ -97,7 +97,6 @@ const poseProf = (f: number): PoseProf => ({
       [0, 0.45],
       [8, 0.5],
       [L.ul - 18, 0.5],
-      [L.ul - 8, 0.45],
       ...ecrit(L.ul, L.menu + 16),
       ...ecrit(L.ol, L.dans + 6),
       ...ecrit(L.boite, L.lesLi + 16),
