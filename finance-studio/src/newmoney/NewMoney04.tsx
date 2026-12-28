@@ -101,26 +101,26 @@ const CAMERA: CleCamera[] = [
 
 /* ---------- Objets ---------- */
 
-const Entre: React.FC<{a: number; children: React.ReactNode; d?: number}> = ({a, children, d = 0.35}) => {
+export const Entre: React.FC<{a: number; children: React.ReactNode; d?: number}> = ({a, children, d = 0.35}) => {
   const t = useT();
   const k = interpolate(t, [a, a + d], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   return <div style={{width: '100%', height: '100%', opacity: k, transform: `translateY(${(1 - k) * 18}px)`}}>{children}</div>;
 };
 
-const Titre: React.FC<{couleur?: string; taille?: number; children: React.ReactNode; style?: React.CSSProperties}> = ({couleur, taille = 34, children, style}) => (
+export const Titre: React.FC<{couleur?: string; taille?: number; children: React.ReactNode; style?: React.CSSProperties}> = ({couleur, taille = 34, children, style}) => (
   <TexteNeon couleur={couleur} taille={taille} style={{textAlign: 'center', whiteSpace: 'nowrap', ...style}}>
     {children}
   </TexteNeon>
 );
 
-const Boite: React.FC<{couleur?: string; children?: React.ReactNode; style?: React.CSSProperties}> = ({couleur = 'blanc', children, style}) => {
+export const Boite: React.FC<{couleur?: string; children?: React.ReactNode; style?: React.CSSProperties}> = ({couleur = 'blanc', children, style}) => {
   const c = resoudre(couleur);
   return (
     <div style={{position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: 26, border: `4px solid ${c}`, background: 'rgba(8,12,20,0.96)', boxShadow: `0 0 20px ${c}55`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...style}}>{children}</div>
   );
 };
 
-const Barre: React.FC<{a: number; top: string; rot?: number}> = ({a, top, rot = -3}) => {
+export const Barre: React.FC<{a: number; top: string; rot?: number}> = ({a, top, rot = -3}) => {
   const t = useT();
   return <div style={{position: 'absolute', left: -10, right: -10, top, height: 11, borderRadius: 6, background: C.rouge, boxShadow: `0 0 16px ${C.rouge}`, transform: `rotate(${rot}deg) scaleX(${prog(t, a, 0.3)})`, transformOrigin: '0 50%'}} />;
 };

@@ -33,6 +33,7 @@ import {NewMoney02, DUREE_NM02} from './newmoney/NewMoney02';
 import {NewMoney03, DUREE_NM03} from './newmoney/NewMoney03';
 import {NewMoney04, DUREE_NM04} from './newmoney/NewMoney04';
 import {NewMoney05, DUREE_NM05} from './newmoney/NewMoney05';
+import {NewMoney06, DUREE_NM06} from './newmoney/NewMoney06';
 import {Finance500Ep01, DUREE_F500_01} from './serie-500/Finance500Ep01';
 import {Serie500Episode02, DUREE_S500_02} from './serie-500/Episode02';
 import {ClasseTest3D, DUREE_CLASSE_TEST} from './test-classe-3d/ClasseTest3D';
@@ -71,6 +72,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="newmoney-03" component={NewMoney03} durationInFrames={Math.round(DUREE_NM03 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="newmoney-04" component={NewMoney04} durationInFrames={Math.round(DUREE_NM04 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="newmoney-05" component={NewMoney05} durationInFrames={Math.round(DUREE_NM05 * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="newmoney-06" component={NewMoney06} durationInFrames={Math.round(DUREE_NM06 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="ClasseTest3D" component={ClasseTest3D} durationInFrames={DUREE_CLASSE_TEST * FPS} fps={FPS} width={W} height={H} />
     <Composition id="finance500-01" component={Finance500Ep01} durationInFrames={Math.round(DUREE_F500_01 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="serie500-02" component={Serie500Episode02} durationInFrames={Math.round(DUREE_S500_02 * FPS)} fps={FPS} width={W} height={H} />
