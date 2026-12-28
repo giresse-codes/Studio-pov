@@ -75,3 +75,47 @@ def encoder(images, son, sortie, crf=16):
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{H}', '-r', str(IPS), '-i', '-', '-i', son, '-af', af, '-ar', '48000', '-c:v', 'libx264', '-crf', str(crf), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', sortie], stdin=subprocess.PIPE)
     for im in images: p.stdin.write(im.convert('RGB').tobytes())
     p.stdin.close(); assert p.wait() == 0
+
+# --- Sous-titres et sons pour une partie entière ---------------------------------------
+def groupes(mots, fin):
+    """2 à 4 mots par écran, coupés sur le sens : ponctuation, silences, jamais un petit mot en fin d'écran."""
+    petits = {'la', 'le', 'les', 'de', 'un', 'une', 'et', 'qui', 'que', 'a', 'à', 'est', 'ne', "n'a", "s'est", 'il', "qu'il", 'elle', 'tu', 'te', 'ta', 'ton', 'au', 'ce', 'lui', 'pour', 'dans', 'sous', 'met', "c'est", 'y', 'avait', 'ans', "m'a", 'vingt-deux', 'en', 'chaque', 'pas'}
+    F = [[]]
+    for w in mots:
+        g = F[-1]
+        if g and (g[-1]['m'].rstrip('\u00a0»')[-1] in '.,?!…:' and w['d']-g[-1]['f'] > .12 or w['d']-g[-1]['f'] > .55 or g[-1]['m'].rstrip('\u00a0»')[-1] in '.?…:'): F.append([]); g = F[-1]
+        g.append(w)
+    G = []
+    for f in F:
+        n = len(f); best = [(0, None)]+[(1e9, None)]*n
+        for b in range(1, n+1):
+            for a in range(max(0, b-4), b):
+                c = len(' '.join(q['m'] for q in f[a:b])); k = b-a; e = best[a][0]+1+(3 if k == 1 and n > 1 else 0)+(4 if c > 24 else 0)+(2.5 if b < n and f[b-1]['m'].lower() in petits else 0)+(-1 if b < n and f[b-1]['m'][-1] == ',' else 0)+(1.5 if any(q['m'][-1] == ',' for q in f[a:b-1]) else 0)
+                if e < best[b][0]: best[b] = (e, a)
+        b, L_ = n, []
+        while b: a = best[b][1]; L_.append(f[a:b]); b = a
+        G += L_[::-1]
+    return [(g[0]['d'], min(G[i+1][0]['d'] if i+1 < len(G) else fin, g[-1]['f']+.55), g) for i, g in enumerate(G)]
+def bruit_court(d, bas, haut, att=.01, dec=8, g=1):
+    n = int(d*SR); t = np.arange(n)/SR; return _filtre(np.random.default_rng(g).normal(size=n), bas, haut)*np.minimum(1, t/att)*np.exp(-t*dec)
+def tic(k=0): return bruit_court(.06, 5200, 1700, .0005, 95, 5+k)*1.2+.12*np.sin(2*np.pi*(2100-300*k)*np.arange(int(.06*SR))/SR)*np.exp(-np.arange(int(.06*SR))/SR*90)
+def papier_son(d=.6, g=1):
+    r = np.random.default_rng(g); x = np.zeros(int(d*SR))
+    for _ in range(int(26*d)): poser(x, bruit_court(.09, 9000, 1500, .002, 45, int(r.integers(1e6))), r.uniform(0, d-.1), r.uniform(.1, .7))
+    return x*.5
+def etoffe(d=.7, g=1): n = int(d*SR); return _filtre(np.random.default_rng(g).normal(size=n), 2400, 350)*np.sin(np.pi*np.arange(n)/n)**2*.5
+def carton_son(g=1): return bruit_court(.5, 1500, 140, .03, 7, g)*.9+papier_son(.5, g)*.4
+def metal_son(f=1., d=2.2, g=1):
+    n = int(d*SR); t = np.arange(n)/SR; r = np.random.default_rng(g); return sum(a*np.sin(2*np.pi*q*f*t+r.uniform(0, 6))*np.exp(-t*k) for q, a, k in ((187, .5, 3), (311, .4, 4), (523, .3, 5), (871, .22, 7), (1390, .15, 10), (2230, .08, 14)))+bruit_court(d, 3000, 200, .001, 30, g)
+def grincement(d=.9, g=1): n = int(d*SR); t = np.arange(n)/SR; f = 330+90*np.sin(2*np.pi*.9*t)+30*np.sin(2*np.pi*7*t); ph = np.cumsum(f)/SR; return _filtre(((ph*2 % 1)-.5)*(.6+.4*np.sin(2*np.pi*23*t)), 2600, 500)*np.sin(np.pi*t/d)*.3
+def plouf():
+    n = int(1.6*SR); t = np.arange(n)/SR; x = bruit_court(1.6, 1800, 180, .004, 6, 4)*1.3; r = np.random.default_rng(6)
+    for _ in range(12): u = r.uniform(.08, .8); q = np.maximum(t-u, 0); x += (t > u)*np.sin(2*np.pi*(r.uniform(380, 900)*q+900*q*q))*np.exp(-q*26)*.16
+    return x
+def moteur(d, f0=62, f1=80): n = int(d*SR); t = np.arange(n)/SR; ph = np.cumsum(np.linspace(f0, f1, n))/SR; return _filtre(sum(np.sin(2*np.pi*ph*k+.4*np.sin(k*t*3))/k for k in (1, 2, 3, 5)), 420)*.35+_filtre(np.random.default_rng(3).normal(size=n), 900, 200)*.12
+def coeur(d, bpm=66):
+    x = np.zeros(int(d*SR)); t = np.arange(int(.3*SR))/SR; b = np.sin(2*np.pi*(58*t-40*t*t))*np.exp(-t*17); u = 0
+    while u < d-.4: poser(x, b, u, 1); poser(x, b, u+.24, .65); u += 60/bpm
+    return x
+def ronron(d, f=100): t = np.arange(int(d*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*t) for k, a in ((1, .5), (2, .3), (3, .15), (6, .06)))*.15
+def bord(x, a=.15, b=.2): n = len(x); t = np.arange(n)/SR; return x*np.minimum(1, t/a)*np.minimum(1, (n/SR-t)/b)
