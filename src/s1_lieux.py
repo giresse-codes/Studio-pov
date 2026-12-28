@@ -20,8 +20,10 @@ def chambre_maman():
     dr = argile('drap', '#cfc6b4', .85, .3, 0); boite((.45, .35, .5), (2.55, 1.14, .24), dr, None, .09)
     f = lambda P: ell(P, (-.52, .3, .7), (.36, .46, .13))+.012*np.sin(P[:, 0]*16+3*np.sin(P[:, 1]*7))*np.exp(-((P[:, 0]+.3)/.3)**2)+bosses(P, .012, 7, 4)
     sculpter('oreiller', f, (-1, -.25, .5), (-.05, .85, .92), .011, dr)
-    g = lambda P: smin(ell(P, (.92, .3, .62), (.85, .42, .3)), ell(P, (.55, .32, .55), (.62, .66, .16)), .16)+.016*np.sin(P[:, 0]*11+2*np.sin(P[:, 1]*6))+bosses(P, .012, 6, 5)
-    sculpter('couverture', g, (-.15, -.5, .3), (1.95, 1.05, 1.02), .012, argile('couv', '#8c6a2f', .9, .1, 0, maille=image_maille()), None, lambda v: np.stack([v[:, 0]/.045, (v[:, 1]-v[:, 2])/.042], -1))
+    g = lambda P: smin(ell(P, (.92, .3, .62), (.85, .42, .3)), ell(P, (.55, .32, .55), (.62, .66, .16)), .16); g0 = g; g = lambda P: smin(g0(P), ell(P, (.24, .3, .66), (.36, .52, .27)), .12)+.016*np.sin(P[:, 0]*11+2*np.sin(P[:, 1]*6))+bosses(P, .012, 6, 5)
+    sculpter('couverture', g, (-.2, -.5, .3), (1.95, 1.05, 1.06), .012, argile('couv', '#8c6a2f', .9, .1, 0, maille=image_maille()), None, lambda v: np.stack([v[:, 0]/.045, (v[:, 1]-v[:, 2])/.042], -1))
+    h = lambda P: smin(ell(P, (-.02, .3, .7), (.125, .56, .285)), ell(P, (.0, -.17, .5), (.12, .1, .17)), .1)+.009*np.sin(P[:, 1]*17+3*np.sin(P[:, 0]*9))+bosses(P, .009, 8, 9)
+    sculpter('revers', h, (-.22, -.42, .3), (.2, .95, 1.06), .01, dr)
     # chevet, lampe, verre
     boite((-1.32, .72, .42), (.5, .45, .84), T); lt = metal_use('laiton', '#c89a45', .3); boule((-1.32, .72, .9), .075, lt, None, (1, 1, .7)); balayage('pied', [(-1.32, .72, .9), (-1.32, .72, 1.2)], .014, lt)
     a = np.linspace(0, 2*np.pi, 49); V = [(-1.32+r*math.cos(x), .72+r*math.sin(x), z) for x in a for r, z in ((.2, 1.18), (.115, 1.46))]; o = maillage('abat', V, [[2*i, 2*i+2, 2*i+3, 2*i+1] for i in range(48)], matiere('abat', '#ffb45e', .8, 0, emission=2.2)); o.visible_shadow = False

@@ -416,10 +416,10 @@ class Perso:
                 q = np.stack([P[:, 0]/rx, (P[:, 2]-z)/rz], -1); m = np.linalg.norm(q, axis=-1); an = np.sqrt(((m-1.12)*(rx+rz)/2)**2+(P[:, 1]-y0+.012)**2)-.0125
                 d = smin(d, an, .022); d = smax(d, -ell(P, (0, y0-.02, z), (rx, .1, rz)), .012)
             else:
-                c = {'neutre': 0, 'pince': .012, 'triste': .02}[bouche]; l = .055
+                c = {'neutre': 0, 'pince': .012, 'triste': .02}[bouche]; l = .055 if age else .074; g_ = 1 if age else .72
                 pt = [(-l, y0+.012, z-c), (-l*.5, y0-.005, z+.002), (0, y0-.008, z+.004), (l*.5, y0-.005, z+.002), (l, y0+.012, z-c)]
-                ep = .0135 if bouche != 'pince' else .009
-                d = smin(d, ligne(P, [(x, y, w+.013) for x, y, w in pt], [.004, ep, ep, ep, .004]), .022); d = smin(d, ligne(P, [(x*.8, y-.002, w-.014) for x, y, w in pt], [.004, ep*1.2, ep*1.25, ep*1.2, .004]), .022)
+                ep = (.0135 if bouche != 'pince' else .009)*(1 if age else .8)
+                d = smin(d, ligne(P, [(x, y, w+.013*g_) for x, y, w in pt], [.004, ep, ep, ep, .004]), .022); d = smin(d, ligne(P, [(x*.8, y-.002, w-.014*g_) for x, y, w in pt], [.004, ep*1.2, ep*1.25, ep*1.2, .004]), .022)
                 d = smax(d, -ligne(P, pt, .0035), .006)
             if age:   # rides creusées à l'ébauchoir : cernes, sillons, front
                 for pts, e in rides: d = d+e*np.exp(-(np.maximum(ligne(Q, pts, 0, .002), 0)/.0085)**2)

@@ -15,11 +15,12 @@ def cligner(i, d, h, b):   # 3 poses : mi-clos, fermé, mi-clos
 
 def dort():
     chambre_maman(); p = Perso((-.62, .32, .86), 0, jambes=False, **MAMAN); p.r.rotation_euler = (-math.pi/2, 0, math.pi/2); p.r.location = (.82, .32, .8); p.t.rotation_euler = (.1, 0, -1.02)
-    face(p, -.42, .42, .1, -.012, .25, b='pince')
-    lampe((-1.32, .55, 1.32), (-.5, .2, .9), 26, '#ffa550', .14, 'POINT', reflet=False); lampe((-1.9, -1.6, 2.2), (-.5, .2, .8), 20, '#ffb468', .7); lampe((1.6, -2.2, 2.4), (0, .3, .8), 85, '#7f9fff', 1.2)
-    camera((-.62, -3.7, 1.7), (-.66, .3, .98), 50, net=(-.55, -.0, .95), ouverture=2.4); cv = bpy.data.objects['couverture']
+    oter([o for o in bpy.data.objects if o.name.startswith('folle') or (o.parent == p.r and o != p.t)])
+    face(p, -.42, .42, .1, -.012, .25, b='neutre')
+    lampe((-1.32, .55, 1.32), (-.5, .2, .9), 26, '#ffa550', .14, 'POINT', reflet=False); lampe((-1.9, -1.6, 2.2), (-.5, .2, .8), 38, '#ffb468', .7); lampe((1.6, -2.2, 2.4), (0, .3, .8), 70, '#7f9fff', 1.2)
+    camera((-.5, -3.7, 1.75), (-.6, .3, 1.02), 63, net=(-.55, -.0, .95), ouverture=2.4); cv = bpy.data.objects['couverture']
     def pose(i): cv.scale = (1, 1, 1+.012*math.sin(i*.42))
-    return .55, pose, seq((0, 16, 4)), lambda: [cv]
+    return .55, pose, seq((0, 16, 4)), lambda: [cv, bpy.data.objects['revers']]
 
 def horloge_():
     chambre(couloir=False, tapis=False); s, m = horloge((-.29, 1.8, 2.58), .93)
