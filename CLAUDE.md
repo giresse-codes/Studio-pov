@@ -30,10 +30,21 @@ Ordre de publication : `scripts/PLAN-RELANCE.md`.
 
 ## 3. Le style : la même classe, en beaucoup plus beau
 
-**Références : `marque/reference-classe.png`** (code : `blender/reference.py`, `blender/classe.py`). C'est le niveau MINIMUM.
+### Les personnages : de vrais humains (règle du 28 décembre 2026, prioritaire)
+**Interdit : têtes rondes, corps de jouet, adultes de la taille d'un enfant.** L'ancienne classe `Perso` et `figurine()` ne servent plus, sauf pour les petites photos encadrées.
+- Module : `blender/humains.py` (classe `Humain`), base anatomique libre CC0 dans `blender/humain/`. Exemples : `blender/essai_adultes.py` (prof et élèves dans la classe).
+- **Chaque âge a sa taille et ses proportions.** Homme adulte : 1,70 à 1,85 m. Femme adulte : 1,60 à 1,72 m. Personne âgée : un peu voûtée (`tourner('buste', x=.12)`). Enfant de 6 ans : 1,14 m. La tête d'un adulte tient 7 à 7,5 fois dans sa hauteur.
+- **Chaque visage est différent** : mâchoire, pommettes, nez, front, lèvres, paupières, avec `visage={...}` (tous les noms sont dans `CIBLES`). Deux personnages ne partagent jamais le même visage. Une famille se ressemble : garde 2 ou 3 réglages communs.
+- **Jeu d'acteur :** `expression()` mélange les muscles du visage (`EXPR` : choc, peur, triste, froid, colere, sourire, parle_*). Sourcils, paupières, bouche et regard bougent ensemble. Le regard arrive AVANT la tête (2 à 4 poses). Clignements irréguliers. Mains vivantes (`bras()` : cinématique inverse, `MAIN`).
+- **Vêtements :** pull, pantalon, jupe et chaussures sont simulés sur le corps. Crée les autres sur le même principe (veste, chemise, manteau, robe, blouse), avec de vrais cols, boutons et coutures.
+- **Cheveux :** mèche par mèche (`boucles`, `ras`, `chignon`, `tresse`, `court`, `carre`).
+- **Animation :** construire une fois avec la simulation, puis `rejouer()` à chaque pose de tête, de regard ou d'expression. Si le corps ou les bras bougent beaucoup, reconstruire avec simulation.
+- **À améliorer en premier :** jambes trop droites (poids sur une jambe, genou plié), tenue des doigts autour des objets, rides et grain de peau, plis du jean, sourcils poil par poil, tenues trop semblables.
 
-- **Même décor, mêmes personnages :** le prof (pull orange, cheveux bruns, lunettes rondes noires), Léo (jaune, cheveux bruns bouclés), Inès (corail, chignon noir). Léo et Inès sont vus de dos ou de trois quarts. Nadia existe par téléphone, par messages, et dans des dessins à la craie.
-- **Figurines** à grands yeux brillants, vraie matière, vraies ombres, bois, ardoise, lumière du soir par la fenêtre.
+**Références visuelles :** `marque/humains/` (niveau MINIMUM à dépasser). La classe, le bureau, le tableau et le montage déjà faits sont validés : garde-les.
+
+- **Mêmes personnages, version humaine :** le prof, 32 ans (pull orange, cheveux bruns, lunettes rondes noires, barbe de deux jours). Léo, 20 ans (pull jaune, cheveux bruns bouclés). Inès, 20 ans (pull corail, chignon noir). Ce sont de jeunes adultes, pas des enfants. Nadia existe par téléphone, par messages, et dans des dessins à la craie.
+- **Échelle :** la classe est construite environ 1,2 fois plus grande que la réalité. Garde donc les tailles de `essai_adultes.py` (prof 2,18, Léo 2,0, Inès 1,9).
 - **Deux ambiances :** PANNE (reflets rouges, pièce plus sombre) et RÉPARÉ (chaud, lumineux).
 - **Le tableau est le cœur de la vidéo.** Le code s'écrit à la craie au moment où la voix l'explique. Pendant l'explication, il remplit l'écran. 34 caractères maximum par ligne : les lignes plus longues des scripts se coupent proprement ou s'affichent en deux temps. Lisible sur un téléphone à bout de bras. Couleurs de craie : blanc = code, jaune = ce qu'on regarde, rouge = l'erreur, vert = la correction.
 - Le code affiché doit être **juste** et identique au script. Teste-le quand c'est possible.
@@ -48,12 +59,13 @@ Texture procédurale, relief, rugosité, occlusion ambiante, éclairage d'ambian
 
 **Blender pour le décor, Remotion pour tout ce qui change.** Le décor est toujours le même : on le calcule une seule fois, très beau, puis on le réutilise dans toutes les vidéos.
 
-1. `pip install bpy` (Python 3.13). `blender/classe.py` : `salle()`, `prof()`, `eleve()`, `portable()`, `texte()`, `lumieres()`. `blender/figurines.py` : matières, figurines, caméra, `zone()`, `rendre()`.
+1. `pip install bpy` (Python 3.13). `blender/classe.py` : `salle()`, `prof()`, `eleve()`, `portable()`, `texte()`, `lumieres()`. `blender/figurines.py` : matières, caméra, `zone()`, `rendre()`.
 2. **À faire une fois : la bibliothèque de plans** dans `public/plans/`, en deux ambiances, sans texte au tableau, 1296x2304 pour pouvoir zoomer :
    `large` (classe entière), `tableau` (ardoise plein cadre), `prof` (buste), `leo`, `ines` (trois quarts), `bureau` (portable et téléphone).
 3. Prof, Léo et Inès : séries de poses calculées sur fond transparent (`film_transparent`), réutilisables : parler (3 bouches), cligner, montrer, se retourner, lever la main, sourire, se gratter la tête. Cadence 12 poses par seconde.
 4. Dans Remotion : composer plan + poses, écrire la craie (`src/cours/TexteCraie.tsx`, `src/cours/Craie.tsx` existent), écrans de téléphone et de portable, sous-titres, caméra 2D (zoom, glissement, légère parallaxe), poussière. Dans les plans face au tableau, l'ardoise est parallèle à l'écran : le texte se pose à plat.
 5. Temps mesuré : 540x960, 20 échantillons, environ 45 s par image sur 2 cœurs. La bibliothèque est longue à calculer, mais une seule fois. Rends-la reprenable et pousse-la dans le dépôt en JPG/WebP.
+- **Temps mesurés pour les humains** (2 cœurs) : construction avec tissu 15 à 30 s par personnage ; chaque nouvelle pose avec `rejouer()` environ 25 s en 540x960 à 12 échantillons ; image fixe 1080x1920 à 26 échantillons, 5 à 10 min. Relance le calcul par paquets de 40 poses pour garder la mémoire propre, et saute les images déjà calculées.
 
 Sortie : 1080x1920, 30 i/s, H.264, AAC. La durée suit la voix.
 **Sons :** tout est déjà dans `sons/` (Pixabay), voir `sons/LISTE.md`. Voix 100 %, effets 40 %, ambiance 12 %, musique 9 % avec baisse sous la voix. S'il manque un son, propose-le avant.
