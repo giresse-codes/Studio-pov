@@ -381,10 +381,10 @@ def _crane(d, off=0):
 
 class Perso:
     """Personnage d'argile articulé : tête de remplacement par bouche, paupières, regard, sourcils, bras (IK) et mains."""
-    def __init__(s, pos=(0, 0, 0), rot=0, peau='#7a4c36', levres='#5f2f2b', haut='#d1922a', bas='#2c3f5e', cheveux='#1b1412', coiffe='boucles', robe=False, age=0, iris=('#4a2610', '#a4622a'), pas=.0065, taille=1, h_tete=1.36, jambes=True, graine=3, tete=True, pupille=.33):
+    def __init__(s, pos=(0, 0, 0), rot=0, peau='#7a4c36', levres='#5f2f2b', haut='#d1922a', bas='#2c3f5e', cheveux='#1b1412', coiffe='boucles', robe=False, age=0, iris=('#4a2610', '#a4622a'), pas=.0065, taille=1, h_tete=1.36, jambes=True, graine=3, tete=True, pupille=.33, tricot=True, assis=0):
         s.r = vide('perso', pos, rot=(0, 0, rot)); s.r.scale = (taille,)*3; s.age, s.pas, s.robe, s.graine = age, pas, robe, graine
         s.t = vide('tete', (0, -.01, h_tete), s.r); s.P = argile('peau', peau, .5, 1, .2); s.L = argile('levres', levres, .42, .4, .2)
-        s.H = argile('haut', haut, .72, .15, 0, maille=None if robe else image_maille()); s.Hc = argile('cotes', haut, .7, .3, 0); s.B = argile('bas', bas, .75, .7, 0)
+        s.H = argile('haut', haut, .72, .15, 0, maille=None if robe or not tricot else image_maille()); s.Hc = argile('cotes', haut, .7, .3, 0); s.B = argile('bas', bas, .75, .7, 0)
         s.C = [argile('chev%d' % i, c, 0.62, .25, 0) for i, c in enumerate([cheveux, _teinte(cheveux, 1.25), _teinte(cheveux, .75)])]
         s.SO = argile('sourcil', _teinte(cheveux, .9), .55, .2, 0); s.creme = argile('creme', '#d9cbb0', .65, .6, 0); s.dedans = argile('gorge', '#2a0b0c', .35, 0, .1); s.dents = argile('dents', '#e9dfce', .3, 0, .2)
         s.ONG = argile('ongles', _teinte(peau, 1.5), .3, 0, .2, vernis=.4); s.oeil_m = mat_oeil('oeil', *iris, a_iris=.58+max(0, pupille-.33)*.7, a_pup=pupille)
@@ -394,7 +394,7 @@ class Perso:
             bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=64, radius=R_OEIL); o = bpy.context.object; o.parent = s.t; o.location = (c*OEIL[0], OEIL[1], OEIL[2]); _fin(o, s.oeil_m); s.yeux.append(o)
         s.coiffer(coiffe); s.regard(0, 0); s.paupieres(); s.sourcils(); s.bouche('neutre')
         if robe: s.corps_robe()
-        elif jambes: s.jambes()
+        elif jambes: s.jambes(avance=assis)
     # tête --------------------------------------------------------------------------
     def sdf_tete(s, bouche='neutre'):
         age = s.age; rides = []
@@ -574,19 +574,23 @@ class Perso:
             q.matrix_local = T@Matrix.Translation(p+dehors*.0125+ax*.001)@Matrix((Vector((1, 0, 0)), dehors, ax)).transposed().to_4x4()@Matrix.Diagonal((.82, .48, 1.02, 1)); L.append(q)
         s.prise = getattr(s, 'prise', {}); s.prise[c] = [T@Vector(q) for q in doigts[2]]+[T@Vector(th[-1])]
         return L
-    def jambes(s, ec=.13):
+    def jambes(s, ec=.13, avance=0):
+        """avance > 0 : assis, genoux en avant, pieds au sol."""
+        pied = vide('pieds', (0, -avance, 0), s.r) if avance else s.r
         for c in (-1, 1):
             f = lambda P: smin(cone(P, (c*.1, 0, .5), (c*ec, 0, .13), .128, .098), cone(P, (-.09, 0, .5), (.09, 0, .5), .13, .13, .9), .03)+.006*np.sin(P[:, 2]*70+P[:, 0]*20+2*np.sin(P[:, 1]*14))*np.exp(-((P[:, 2]-.2)/.1)**2)+bosses(P, .005, 14, 5+c)
-            sculpter('jean', f, (-.32, -.24, .06), (.32, .24, .68), .0085, s.B, s.r); boule((c*ec, 0, .13), .02, s.B, s.r)
-            bord_cote('revers', (c*ec, 0, .125), (0, 0, 1), .1, .017, .034, 0, argile('revers', '#5d7597', .75, .6, 0), s.r)
+            if avance:
+                f = lambda P: smin(smin(cone(P, (c*.1, .02, .52), (c*ec, -avance, .5), .132, .108), cone(P, (c*ec, -avance, .5), (c*ec, -avance, .13), .106, .096), .03), cone(P, (-.09, 0, .5), (.09, 0, .5), .13, .13, .9), .03)+bosses(P, .006, 14, 5+c)
+            sculpter('jean', f, (-.32, -.24-avance, .06), (.32, .24, .68), .0085, s.B, s.r); boule((c*ec, 0, .13), .02, s.B, pied)
+            bord_cote('revers', (c*ec, 0, .125), (0, 0, 1), .1, .017, .034, 0, argile('revers', '#5d7597', .75, .6, 0), pied)
             co = Vector((c*(ec+.012), -.06, 0)); bl = s.creme
             cx = c*(ec+.012); g1 = lambda P: smin(smin(ell(P, (cx, -.095, .062), (.092, .12, .062)), ell(P, (cx, .03, .085), (.078, .1, .082)), .04), ell(P, (cx, -.03, .115), (.05, .06, .05)), .03)
-            g = lambda P: smax(g1(P), -(P[:, 2]-.03), .008)+bosses(P, .0015, 25, 2); sculpter('basket', g, (cx-.14, -.26, 0), (cx+.14, .17, .2), .006, argile('toile', '#d8d2c4', .6, .8, 0), s.r)
+            g = lambda P: smax(g1(P), -(P[:, 2]-.03), .008)+bosses(P, .0015, 25, 2); sculpter('basket', g, (cx-.14, -.26, 0), (cx+.14, .17, .2), .006, argile('toile', '#d8d2c4', .6, .8, 0), pied)
             se = lambda P: smax(smin(ell(P*np.array([1, 1, .001], np.float32), (cx, -.085, 0), (.106, .137, 1)), ell(P*np.array([1, 1, .001], np.float32), (cx, .03, 0), (.09, .115, 1)), .05), np.abs(P[:, 2]-.024)-.022, .012)
-            sculpter('semelle', se, (cx-.14, -.26, -.01), (cx+.14, .19, .07), .006, argile('caoutchouc', '#e6dfd0', .5, .6, 0), s.r)
+            sculpter('semelle', se, (cx-.14, -.26, -.01), (cx+.14, .19, .07), .006, argile('caoutchouc', '#e6dfd0', .5, .6, 0), pied)
             for i in range(4):
-                y = -.115+i*.033; z = .117+i*.013; balayage('lacet', lisser_pts([(cx-.045, y+.006, z-.014), (cx, y, z+.008), (cx+.045, y-.004, z-.014)], 10), .0085, s.creme, s.r, 8)
-            for q in (-1, 1): balayage('boucle_lacet', lisser_pts([(cx, -.02, .166), (cx+q*.05, -.045, .185), (cx+q*.062, -.075, .155), (cx+q*.02, -.05, .16)], 16), .007, s.creme, s.r, 8)
+                y = -.115+i*.033; z = .117+i*.013; balayage('lacet', lisser_pts([(cx-.045, y+.006, z-.014), (cx, y, z+.008), (cx+.045, y-.004, z-.014)], 10), .0085, s.creme, pied, 8)
+            for q in (-1, 1): balayage('boucle_lacet', lisser_pts([(cx, -.02, .166), (cx+q*.05, -.045, .185), (cx+q*.062, -.075, .155), (cx+q*.02, -.05, .16)], 16), .007, s.creme, pied, 8)
     def corps_robe(s):
         def f(P):
             a = np.arctan2(P[:, 0], -P[:, 1]); t = np.clip((.66-P[:, 2])/.6, 0, 1); q = P*np.array([1, 1.22, 1], np.float32); rr = np.linalg.norm(q[:, :2], axis=-1)
@@ -630,3 +634,13 @@ def papier_peint(nom, fond, motif, pas=.2, rug=.85):
 
 def _teinte(h, k):
     h = h.lstrip('#'); return '#'+''.join('%02x' % max(0, min(255, int(int(h[i:i+2], 16)*k))) for i in (0, 2, 4))
+
+def zone_union(boites, marge=.02):
+    """Règle la zone de calcul sur l'union de rectangles (x0, y0, x1, y1) en coordonnées d'image."""
+    b = np.array(boites); r = bpy.context.scene.render; r.use_border = True; r.use_crop_to_border = False
+    r.border_min_x, r.border_min_y = max(0, b[:, 0].min()-marge), max(0, b[:, 1].min()-marge); r.border_max_x, r.border_max_y = min(1, b[:, 2].max()+marge), min(1, b[:, 3].max()+marge)
+    return r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y
+def cadre_ecran(objets):
+    from bpy_extras.object_utils import world_to_camera_view as v
+    s = bpy.context.scene; bpy.context.view_layer.update(); q = [v(s, s.camera, e.matrix_world@Vector(c)) for o in objets for e in [o, *o.children_recursive] if e.type in ('MESH', 'CURVE') and not e.hide_render for c in e.bound_box]
+    return min(a.x for a in q), min(a.y for a in q), max(a.x for a in q), max(a.y for a in q)

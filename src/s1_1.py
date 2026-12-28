@@ -6,15 +6,15 @@ def fin():
     chambre(); carton((-.93, -1.05, 0), .16); fenetre_pluie(2500, cible=(-.55, 2, 2.7), k=.42)
     p = Perso((-.2, -.5, 0), .1, **TOI); p.bouche('o'); p.t.rotation_euler = (.02, -.05, .5); p.regard(.42, .02); p.paupieres(.98, .8, .12); p.sourcils(.03, .75)
     p.bras(d=((.32, -.4, .84), (-.35, -.35, .85), (-.75, .1, -.3), 'crochet'), g=((-.36, -.2, .55), (.2, -.35, -.9), (.7, .5, 0), 'griffe'))
-    q = p.prise[1]; bpy.context.view_layer.update(); a = p.r.matrix_world@((q[1]+q[2])/2); cle(a+Vector((0, -.005, .012)), (0, .1, .25), 1.15, lueur=.22); lampe(a+Vector((-.02, -.12, -.2)), a+Vector((-.1, .3, -.2)), 1.1, '#2f7dff', .12, 'POINT', reflet=False)
+    q = p.prise[1]; bpy.context.view_layer.update(); a = p.r.matrix_world@((q[1]+q[2])/2); kk = cle(a+Vector((0, -.005, .012)), (0, .1, .25), 1.15, lueur=.22); lampe(a+Vector((-.02, -.12, -.2)), a+Vector((-.1, .3, -.2)), 1.1, '#2f7dff', .12, 'POINT', reflet=False)
     m = Perso((.8, 2.0, 0), -.1, **MAMAN); m.t.rotation_euler = (.1, 0, -.12); m.regard(-.3, -.24); m.paupieres(.40, .5, -.02); m.sourcils(-.01, -.10, .008); m.bouche('pince')
     m.bras(d=((.27, -.1, .47), (-.1, -.15, -1), (-1, 0, 0), 'repos'), g=((-.27, -.1, .47), (.1, -.15, -1), (1, 0, 0), 'repos'), coude=((.25, .5, -.2), (-.25, .5, -.2)))
-    lampe((1.0, 3.55, 2.95), (.35, -.4, .0), 2600, '#ff9d45', .1, 'SPOT', 80, reflet=False); lampe((.8, 2.75, 3.1), (.8, 3.7, 1.2), 130, '#ffa850', .8)
+    lampe((1.0, 3.55, 2.95), (.35, -.4, .0), 5200, '#ff9d45', .07, 'SPOT', 80, reflet=False); lampe((.8, 2.75, 3.1), (.8, 3.7, 1.2), 130, '#ffa850', .8)
     lampe((-2.3, -3.2, 2.5), (-.2, -.4, 1.1), 165, '#86adff', 1.1); lampe((1.9, -1.2, 1.7), (0, -.5, 1.2), 30, '#ffab66', .6)
-    lampe((.1, .5, 2.4), (.8, 1.9, 1.4), 1.5, '#ffc08a', .5, reflet=False); lampe((.9, .7, 2.5), (-.2, -.5, 1.5), 60, '#ff9c4a', .35, reflet=False)
+    lampe((.1, .5, 2.4), (.8, 1.9, 1.4), 1.5, '#ffc08a', .5, reflet=False); lampe((.9, .7, 2.5), (-.2, -.5, 1.5), 20, '#ff9c4a', .35, reflet=False)
     lampe((.2, -1.9, .5), (.12, -.9, .75), 5, '#cfe0ff', .3)
     lampe((1.45, 2.75, 2.2), (.8, 2.0, 1.4), 40, '#ffb066', .25, reflet=False); poussiere((.42, .9, 1.9), (.5, 1.2, 1.2), 26, .0016)
-    camera((.18, -6.0, 1.24), (.18, 0, .98), 56, net=(-.1, -.9, 1), ouverture=1.8); return .55
+    camera((.18, -6.0, 1.24), (.18, 0, .98), 56, net=(-.1, -.9, 1), ouverture=1.8); fin.p, fin.m, fin.k = p, m, kk; return .55
 
 def reflet_cle(p, ech=.2, dx=0, dz=0, force=.62):
     """La clé bleue se reflète dans tes deux yeux : silhouette lumineuse posée sur la cornée."""
