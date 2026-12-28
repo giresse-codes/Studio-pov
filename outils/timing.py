@@ -31,7 +31,8 @@ if section:
     txt = re.search(r"^### " + re.escape(section) + r"\b.*?(?=^### |\Z)", txt, re.S | re.M).group(0)
     bloc = re.search(r"\*\*Voix off\*\*\s*(.*?)(?=\n\*\*|\Z)", txt, re.S).group(1)
 else:
-    m_ = re.search(r"## Voix off\s*```(.*?)```", txt, re.S) or re.search(r"```(.*?)```", txt, re.S)  # sinon : 1er bloc de code
+    # séries SOS et Cours (relance) : « ## Voix off » sans bloc de code, avec une ligne « Style : » à ignorer
+    m_ = re.search(r"## Voix off\s*```(.*?)```", txt, re.S) or re.search(r"## Voix off\s*(?:Style :[^\n]*\n)?(.*?)(?=\n## |\Z)", txt, re.S) or re.search(r"```(.*?)```", txt, re.S)  # sinon : 1er bloc de code
     bloc = m_.group(1)
 bloc = re.sub(r"\[[^\]]*\]", " ", bloc)
 toks, phr = [], []
