@@ -263,8 +263,15 @@ class Humain:
         for j in range(WI.shape[1]):
             b = WI[ids, j]; R += WW[ids, j][:, None]*(np.einsum('nij,nj->ni', s.G[b], V-s.jh[b])+s.T[b])
         return R
-    def monde(s, P):
-        c, q = math.cos(s.rot), math.sin(s.rot); P = np.asarray(P, float); return P@np.array([[c, q, 0], [-q, c, 0], [0, 0, 1]])+s.pos
+    @property
+    def Rm(s): return s.orient if getattr(s, 'orient', None) is not None else euler(z=s.rot)
+    def monde(s, P): return np.asarray(P, float)@s.Rm.T+s.pos
+    def loc(s, P): return tuple((np.asarray(P, float)-s.pos)@s.Rm)
+    def vers(s, d): return tuple(np.asarray(d, float)@s.Rm)
+    def asseoir(s, siege=.46, avance=.44, ecart=.13, ouvre=.14):
+        """Assis : bassin à la hauteur du siège, cuisses à plat, pieds au sol."""
+        h = s.jh[IO['upperleg01.L']][2]; s.decal = np.array([0, 0, siege+.085*s.taille/1.75-h]); zc = s.jh[IO['foot.L']][2]
+        s._jb = {a: (np.array([g*ecart, -avance, zc]), (g*.22, -1, .35), g*ouvre, 0.) for a, g in (('R', -1), ('L', 1))}; return s
     def point(s, os_, bout=False):
         i = IO[os_]; return Vector(s.monde((s.G[i]@(s.jt[i]-s.jh[i])+s.T[i]) if bout else s.T[i]))
     # --- fabrication
@@ -283,7 +290,7 @@ class Humain:
         for c, g in (('L', 'helper-l-eye'), ('R', 'helper-r-eye')):
             ids = np.unique(F[g]); P = s.peau(s.Vn, None)[ids]; ce = (P.min(0)+P.max(0))/2; r = (P.max(0)-P.min(0))[[0, 2]].mean()/2; ih = IO['head']; ctr = s.monde(ce)
             bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=48, radius=1, location=ctr); e = bpy.context.object; e.data.shade_smooth(); e.data.materials.append(me)
-            R = euler(z=s.rot)@s.G[ih]@euler(x=s.regard_[1]*-1, z=s.regard_[0]); e.rotation_euler = Matrix(R.tolist()).to_euler(); e.scale = (r*1.0,)*3; s.yeux.append(e); s.objets.append(e)
+            R = s.Rm@s.G[ih]@euler(x=s.regard_[1]*-1, z=s.regard_[0]); e.rotation_euler = Matrix(R.tolist()).to_euler(); e.scale = (r*1.0,)*3; s.yeux.append(e); s.objets.append(e)
         # dents, langue
         md = mat_simple('dents', '#d9cfbd', .25, .6); ml = mat_simple('langue', '#8a3f3a', .4, .4)
         for g, mm in (('helper-upper-teeth', md), ('helper-lower-teeth', md), ('helper-tongue', ml)): s.objets.append(_objet(g, s.Vp, F[g], mm, 1)[0])
@@ -340,7 +347,7 @@ class Humain:
         i = s.rng.choice(len(T), n, p=a/a.sum()); r1, r2 = np.sqrt(s.rng.random(n)), s.rng.random(n); B = np.stack([1-r1, r1*(1-r2), r1*r2], 1); return T[i], B
     def _suivre(s, T, B, V): return (V[T]*B[:, :, None]).sum(1)
     def _normales(s, T, V): n = np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]); return n/np.linalg.norm(n, axis=1, keepdims=True).clip(1e-12)
-    def _dir(s, v): return np.asarray(v)@(euler(z=s.rot)@s.G[IO['head']]).T
+    def _dir(s, v): return np.asarray(v)@(s.Rm@s.G[IO['head']]).T
     def _cils(s):
         P = []; arr = np.arange(13380); from scipy.spatial import cKDTree; kd = cKDTree(s.Vn[:13380]); m = mat_cheveux('#0a0605', .3)
         for g in F:
@@ -420,7 +427,7 @@ class Humain:
         if P is not None: s.objets.append(meches('cheveux', P, ra, m, .35))
     def lunettes(s, coul='#17171a', r=.0265, ep=.0019):
         """Lunettes rondes posées sur le vrai nez, branches jusqu'aux oreilles."""
-        m = mat_simple('lunettes', coul, .22, 1.); R = euler(z=s.rot)@s.G[IO['head']]; X, Y, Z = R[:, 0], R[:, 1], R[:, 2]; C = [np.array(e.location)-Y*.0235-Z*.003 for e in s.yeux]
+        m = mat_simple('lunettes', coul, .22, 1.); R = s.Rm@s.G[IO['head']]; X, Y, Z = R[:, 0], R[:, 1], R[:, 2]; C = [np.array(e.location)-Y*.0235-Z*.003 for e in s.yeux]
         def fil(P, e=ep, ferme=False):
             c = bpy.data.curves.new('l', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = e; c.bevel_resolution = 5; q = c.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u = ferme; [setattr(q.points[i], 'co', (*p, 1)) for i, p in enumerate(P)]; o = bpy.data.objects.new('l', c); bpy.context.collection.objects.link(o); c.materials.append(m); s.objets.append(o)
         for c, g in zip(C, (1, -1)):
@@ -606,11 +613,11 @@ def _boucle_col(s, o, n=96):
         L_.append(L)
     ne = np.array(s.point('neck01')); L = min((l for l in L_ if len(l) > 12), key=lambda l: np.linalg.norm(V[l].mean(0)-ne)); P = V[L]; dl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([P, P[:1]]), axis=0), axis=1))]; t = np.linspace(0, dl[-1], n, endpoint=False); X = np.stack([np.interp(t, dl, np.r_[P[:, j], P[0, j]]) for j in range(3)], 1)
     for _ in range(12): X = .5*X+.25*(np.roll(X, 1, 0)+np.roll(X, -1, 0))
-    q = s.G[IO['spine01']]; av = euler(z=s.rot)@q@np.array([0, -1., 0]); i = int(np.argmax((X-X.mean(0))@av)); X = np.roll(X, -i, 0)
+    q = s.G[IO['spine01']]; av = s.Rm@q@np.array([0, -1., 0]); i = int(np.argmax((X-X.mean(0))@av)); X = np.roll(X, -i, 0)
     if (np.cross(X[n//4]-X.mean(0), av))[2] < 0: X = np.roll(X[::-1], 1, 0)
     return X, av
 def _col_chemise(s, o, mat, large=.047, pied=.016, trou=.0012, pointe=.018):
-    X, av = _boucle_col(s, o); n = len(X); c = X.mean(0); bv = _dessus(s, o); up = euler(z=s.rot)@s.G[IO['neck01']]@np.array([0, 0, 1.]); V = []; dl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([X, X[:1]]), axis=0), axis=1))]; I = np.interp(np.linspace(trou, dl[-1]-trou, n), dl, np.arange(n+1)); Y = np.stack([np.interp(I, np.arange(n+1), np.r_[X[:, j], X[0, j]]) for j in range(3)], 1); K = 9
+    X, av = _boucle_col(s, o); n = len(X); c = X.mean(0); bv = _dessus(s, o); up = s.Rm@s.G[IO['neck01']]@np.array([0, 0, 1.]); V = []; dl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([X, X[:1]]), axis=0), axis=1))]; I = np.interp(np.linspace(trou, dl[-1]-trou, n), dl, np.arange(n+1)); Y = np.stack([np.interp(I, np.arange(n+1), np.r_[X[:, j], X[0, j]]) for j in range(3)], 1); K = 9
     for i, p in enumerate(Y):
         N = p-c; N -= up*(N@up); N /= np.linalg.norm(N); u = abs(2*i/(n-1)-1); la = large*(1-.10*u)+pointe*max(0, u-.86)/.14; T = Y[min(i+1, n-1)]-Y[max(i-1, 0)]; T /= np.linalg.norm(T); q = [p-up*.004-N*.001, p+up*pied*.5+N*.0002, p+up*pied+N*.0016]; f = p+up*pied+N*.006; dc = N*.75-up*.75+(T*(-1 if i < n/2 else 1))*(-.0)*u
         for z in np.linspace(.12, 1, K-3):
@@ -619,9 +626,9 @@ def _col_chemise(s, o, mat, large=.047, pied=.016, trou=.0012, pointe=.018):
     m = _objet('col', np.array(V), np.array([[i*K+j, i*K+j+1, (i+1)*K+j+1, (i+1)*K+j] for i in range(n-1) for j in range(K-1)]), mat, 0)[0]; so = m.modifiers.new('e', 'SOLIDIFY'); so.thickness = .0022; so.offset = 0; f = m.modifiers.new('f', 'SUBSURF'); f.levels = f.render_levels = 1; s.objets.append(m); return m
 def _boutons(s, objs, z0, z1, pas=.075, coul='#e6d9bd', r=.0058, x=0.):
     """Boutons cousus au milieu devant, posés par lancer de rayon sur le tissu fini."""
-    B = [_dessus(s, o) for o in objs]; md = mat_simple('bouton', coul, .3, .6); k = s.taille/1.75; q = euler(z=s.rot)@s.G[IO['spine03']]; z = z0
+    B = [_dessus(s, o) for o in objs]; md = mat_simple('bouton', coul, .3, .6); k = s.taille/1.75; q = s.Rm@s.G[IO['spine03']]; z = z0
     while z > z1:
-        i = IO['spine03'] if z > s.jh[IO['spine04']][2] else IO['root']; p = s.monde(s.G[i]@(np.array([x, -.6, z])-s.jh[i])+s.T[i]); d = (euler(z=s.rot)@s.G[i])@np.array([0, 1., 0]); H = [h for h in (b.ray_cast(Vector(p), Vector(d)) for b in B) if h[0] is not None]; z -= pas*k
+        i = IO['spine03'] if z > s.jh[IO['spine04']][2] else IO['root']; p = s.monde(s.G[i]@(np.array([x, -.6, z])-s.jh[i])+s.T[i]); d = (s.Rm@s.G[i])@np.array([0, 1., 0]); H = [h for h in (b.ray_cast(Vector(p), Vector(d)) for b in B) if h[0] is not None]; z -= pas*k
         if not H: continue
         h = min(H, key=lambda h: h[3]); bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=.0026, vertices=24, location=Vector(h[0])-Vector(d)*.0022); o = bpy.context.object; n_ = h[1] if h[1].dot(Vector(d)) < 0 else -h[1]; o.rotation_euler = n_.to_track_quat('Z', 'Y').to_euler(); b = o.modifiers.new('b', 'BEVEL'); b.width = .0009; b.segments = 3; o.data.materials.append(md); s.objets.append(o)
 def robe(coul='#5a1424', coul2='#74202f', bas=.30, ceinture='#33100f', bouton='#d9c39a', col='#6b1a2a'):
@@ -631,10 +638,10 @@ def robe(coul='#5a1424', coul2='#74202f', bas=.30, ceinture='#33100f', bouton='#
         jp['f'](s, sim); ju = s.objets[-1]; ht['f'](s, sim); k = s.taille/1.75; m = mat_tissu('col', col, coul2, 'toile'); _col_chemise(s, s.pull, m); _boutons(s, [s.pull, ju], s.jh[IO['neck01']][2]-.075*k, .34*s.taille, coul=bouton)
         i = IO['spine04']; X = []; B = [_dessus(s, s.pull), _dessus(s, ju)]; Z = s.Vn[np.unique(F['helper-skirt'])][:, 2]; zt = Z.max()-.022*k; bpy.context.view_layer.update()
         for a in np.linspace(0, 2*math.pi, 80, endpoint=False):
-            d = np.array([math.sin(a), -math.cos(a), 0]); c = np.array([0, s.cy*.0+s.jh[i][1], zt+.004*math.sin(a*2+1)]); D = euler(z=s.rot)@s.G[i]@d; o = s.monde(s.G[i]@(c-s.jh[i])+s.T[i]); h = [q for q in (b.ray_cast(Vector(o), Vector(D)) for b in B) if q[0] is not None and q[3] < .24]; X.append((np.array(max(h, key=lambda q: q[3])[0]) if h else o+D*.14)+D*.007)
+            d = np.array([math.sin(a), -math.cos(a), 0]); c = np.array([0, s.cy*.0+s.jh[i][1], zt+.004*math.sin(a*2+1)]); D = s.Rm@s.G[i]@d; o = s.monde(s.G[i]@(c-s.jh[i])+s.T[i]); h = [q for q in (b.ray_cast(Vector(o), Vector(D)) for b in B) if q[0] is not None and q[3] < .24]; X.append((np.array(max(h, key=lambda q: q[3])[0]) if h else o+D*.14)+D*.007)
         X = np.array(X); c = X.mean(0); d = X-c; q = np.linalg.norm(d, axis=1); q2 = np.max([np.roll(q, j) for j in range(-4, 5)], 0); X = c+d*(q2/q)[:, None]
         for _ in range(8): X = .5*X+.25*(np.roll(X, 1, 0)+np.roll(X, -1, 0))
-        up = euler(z=s.rot)@s.G[i]@np.array([0, 0, 1.]); c = X.mean(0); N = X-c; N /= np.linalg.norm(N, axis=1, keepdims=True); S = [(-.021, -.003), (-.0205, .003), (0, .0042), (.0205, .003), (.021, -.003)]; V = np.concatenate([X+up*a+N*b for a, b in S]); n = len(X); mb = mat_tissu('ceinture', ceinture, ceinture, 'toile', .6)
+        up = s.Rm@s.G[i]@np.array([0, 0, 1.]); c = X.mean(0); N = X-c; N /= np.linalg.norm(N, axis=1, keepdims=True); S = [(-.021, -.003), (-.0205, .003), (0, .0042), (.0205, .003), (.021, -.003)]; V = np.concatenate([X+up*a+N*b for a, b in S]); n = len(X); mb = mat_tissu('ceinture', ceinture, ceinture, 'toile', .6)
         s.objets.append(_objet('ceinture', V, np.array([[j*n+i_, j*n+(i_+1) % n, (j+1)*n+(i_+1) % n, (j+1)*n+i_] for j in range(4) for i_ in range(n)]), mb, 1)[0])
     return dict(f=f, cache=lambda s: ht['cache'](s) | jp['cache'](s))
 def sweat(coul='#8c8f93', coul2='#a2a5a8'):
@@ -642,7 +649,7 @@ def sweat(coul='#8c8f93', coul2='#a2a5a8'):
     ht = pull(coul, coul2, col=-.012, bas=.03, typ='toile', ample=.022, bords=False, nom='sweat')
     def f(s, sim=True):
         ht['f'](s, sim); k = s.taille/1.75; m = mat_tissu('capuche', coul, coul2, 'toile'); mc = mat_tissu('cote', coul, coul, 'toile', .9); cz = s.point('neck01').z; _bord(s, s.pull, lambda c, ry: None if c[2] > cz-.12*k and ry < .14*k and np.linalg.norm((c-s.pos)[:2]) < .2*k else ((.05*k, .004*k, mc, .006*k) if ry < .08*k else (.06*k, .0045*k, mc, .008*k)))
-        X, av = _boucle_col(s, s.pull); n = len(X); c = X.mean(0); up = euler(z=s.rot)@s.G[IO['neck01']]@np.array([0, 0, 1.]); bv = _dessus(s, s.pull); V = []; K = 12
+        X, av = _boucle_col(s, s.pull); n = len(X); c = X.mean(0); up = s.Rm@s.G[IO['neck01']]@np.array([0, 0, 1.]); bv = _dessus(s, s.pull); V = []; K = 12
         for i, p in enumerate(X):
             N = p-c; N -= up*(N@up); N /= np.linalg.norm(N); w = .5-.5*math.cos(2*math.pi*i/n); w = w**.8; ha = .012+.050*w; de = .012+.105*w**1.6; q = []
             for z in np.linspace(0, 1, K):

@@ -642,5 +642,5 @@ def zone_union(boites, marge=.02):
     return r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y
 def cadre_ecran(objets):
     from bpy_extras.object_utils import world_to_camera_view as v
-    s = bpy.context.scene; bpy.context.view_layer.update(); q = [v(s, s.camera, e.matrix_world@Vector(c)) for o in objets for e in [o, *o.children_recursive] if e.type in ('MESH', 'CURVE') and not e.hide_render for c in e.bound_box]
+    s = bpy.context.scene; bpy.context.view_layer.update(); q = [v(s, s.camera, e.matrix_world@Vector(c)) for o in objets if not isinstance(o, Vector) for e in [o, *o.children_recursive] if e.type in ('MESH', 'CURVE') and not e.hide_render for c in e.bound_box]+[v(s, s.camera, o) for o in objets if isinstance(o, Vector)]
     return min(a.x for a in q), min(a.y for a in q), max(a.x for a in q), max(a.y for a in q)

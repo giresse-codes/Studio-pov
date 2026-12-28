@@ -49,8 +49,7 @@ def film(apercu=0):
     C = [(0, 'g1', 'd1'), (8.96, 'g2', 'd1'), (22.5, 'g2', 'd2'), (67.9, 'g3', 'd2'), (69.3, 'g3', 'd3')]
     y, x = np.mgrid[0:H, 0:L]; r = np.hypot((x-L/2)/(L*.62), (y-H*.45)/(H*.56)); vig = np.clip(1.12-.62*np.clip(r-.45, 0, 1)**1.3*1.8, .16, 1)[..., None].astype(np.float32); vn = np.clip(1.04-.22*np.clip(r-.5, 0, 1), .8, 1)[..., None].astype(np.float32)
     def pose(n, i):
-        if n in 'abc': return f'{R}/humains/anim/{n}_{i:03d}.png'
-        U = json.load(open(f'{R}/plans/{n}.json')); return f'{R}/plans/{n}_{max(u for u in U if u <= i):03d}.png'
+        U = json.load(open(f'{R}/film/{n}.json')); return f'{R}/film/{n}_{max(u for u in U if u <= i):03d}.png'
     def image(f):
         t = f/IPS
         if f >= N-3: return Image.new('RGB', (L, H))
@@ -91,7 +90,7 @@ def film(apercu=0):
     env = np.convolve(np.abs(m), np.ones(4800)/4800, 'same')[::480]; duck = 1-.35*np.clip(np.interp(np.arange(n), np.arange(len(env))*480, env)/.05, 0, 1); X *= duck
     fi = int(VOIX*SR); X[fi:] = 0; X[fi-600:fi] *= np.linspace(1, 0, 600); ecrire_wav(f'{R}/son.wav', m+X)      # fin coupée net, silence
     if apercu: return
-    with ThreadPoolExecutor(4) as ex: encoder(ex.map(image, range(N)), f'{R}/son.wav', f'{OUT}/1.1.mp4', 17)
+    with ThreadPoolExecutor(4) as ex: encoder(ex.map(image, range(N)), f'{R}/son.wav', f'{OUT}/1.1.mp4', 23)
     print('film', DUREE, N)
 
 if __name__ == '__main__': globals()[sys.argv[1]]()

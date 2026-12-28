@@ -27,7 +27,7 @@ def choc(expr='choc', **k):
     lampe((-1.3, -2.3, 2.3), c, 46, '#7fa9ff', .8); lampe((1.25, -1.5, 1.45), c, 40, '#ff9c4a', .45); lampe((.1, -1.35, 1.2), c-Vector((0, 0, .05)), 1.1, '#2f7dff', .2, reflet=False); lampe((.8, .4, 2.3), c, 60, '#ffab66', .35, reflet=False); lampe((-.9, .3, 2.2), c, 26, '#7fa9ff', .4, reflet=False)
     g = random.Random(3); [boule((g.uniform(-.6, .6), g.uniform(1, 1.7), g.uniform(1.2, 2.2)), g.uniform(.012, .022), matiere('bokeh%d' % i, g.choice(('#ff9b45', '#5f8dff', '#5f8dff', '#ffcf8a')), .5, 0, emission=g.uniform(2, 7))) for i in range(12)]
     camera((.02, y.y-1.75, y.z-.02), (y.x+.002, y.y, y.z-.043), 205, net=(y.x, y.y-.012, y.z), ouverture=9); choc.h, choc.y = h, y; return .45
-def revelation(glisse=1., mains=1.):
+def revelation(glisse=1., mains=1., sim=True):
     """« Une clé bleue » : par tes yeux. Tes mains écartent les pulls ; elle est là, seul objet éclairé. Carton à taille réelle."""
     chambre(couloir=False, tapis=False); av = set(bpy.data.objects); S = .47; e = .07*mains
     carton((0, .05, 0), 0, (1.12, 1.2, .46), pulls=False); pull_plie((0, -.02, .06), '#3a3f4d', (.95, 1.05, .13), .03, 41); pull_plie((-.36, .36, .19), '#5d6b52', (.6, .42, .12), .1, 44); pull_plie((.34, .4, .19), '#a5653a', (.6, .4, .12), -.12, 45)
@@ -37,8 +37,8 @@ def revelation(glisse=1., mains=1.):
     for o in [o for o in bpy.data.objects if o not in av and o.parent is None and o is not r]: o.parent = r
     r.scale = (S,)*3
     k = cle((-.018, .105, (.245+.1*(1-glisse))*S+.014), (-1.5+.25*(1-glisse), .05, .2), .36, lueur=.3); Y, Z = -.70, -.70
-    h = TOI((0, Y, Z), math.pi); w = lambda x, y, z: (-x, -(y-Y), z-Z); d = .025*mains; h.tourner('buste', x=.16)
-    h.bras('D', w(.150+d, -.165, .238), (.34, -1, -.2), (.2, .1, -1), ((.22, .30, .2), (.2, .32, .22), (.26, .36, .24), (.34, .4, .26)), (-.9, .3, .1)); h.bras('G', w(-.150-d, -.150, .262), (-.34, -1, -.2), (-.2, .1, -1), ((.16, .28, .2), (.2, .32, .22), (.24, .36, .24), (.3, .4, .26)), (.9, .3, .1)); h.expression('neutre'); habiller_toi(h)
+    h = TOI((0, Y, Z), math.pi); w = lambda x, y, z: (-x, -(y-Y), z-Z); d = max(.033*mains, -.052); h.tourner('buste', x=.16)
+    h.bras('D', w(.150+d, -.165, .238), (.34, -1, -.2), (.2, .1, -1), ((.22, .30, .2), (.2, .32, .22), (.26, .36, .24), (.34, .4, .26)), (-.9, .3, .1)); h.bras('G', w(-.150-d, -.150, .262), (-.34, -1, -.2), (-.2, .1, -1), ((.16, .28, .2), (.2, .32, .22), (.24, .36, .24), (.3, .4, .26)), (.9, .3, .1)); h.expression('neutre'); habiller_toi(h, sim=sim)
     for o in h.objets:
         if o.name.startswith(('cheveux', 'cils', 'sourcils')): o.hide_render = True
     lampe((.06, .05, 1.25), (-.005, .03, .1), 15, '#dfe8ff', .018, 'SPOT', 13); lampe((-.65, -.3, .95), (0, -.05, .14), 8, '#6f9bff', .3); lampe((.6, .35, .55), (0, -.06, .18), 7.5, '#ff9c4a', .15)
@@ -50,18 +50,20 @@ def main_cle():
     lampe(a+Vector((.02, -.22, -.12)), a+Vector((.05, .2, .15)), .9, '#3a86ff', .06, 'POINT', reflet=False); contre_jour(2100)
     lampe((-1.9, -2.7, 2.3), (-.1, -.6, 1.4), 120, '#86adff', .9); lampe((.35, -2.0, 1.0), a, 2.6, '#cfe0ff', .3); lampe((1.5, -1.9, 1.75), (-.05, -.6, 1.45), 48, '#ffab66', .55); lampe((.9, .5, 2.4), (-.1, -.6, 1.6), 52, '#ff9c4a', .35, reflet=False)
     poussiere((.35, .6, 1.7), (.6, 1.2, 1.2), 26, .0013); camera((.10, -4.0, 1.46), (-.075, -.6, 1.405), 118, net=(-.12, -.76, 1.58), ouverture=5.5); main_cle.h, main_cle.k, main_cle.a = h, k, a; return .5
-def fin(**o):
+def fin(toi=True):
     """« Elle est dans l'encadrement de la porte. » Toi au premier plan qui te retournes, la clé dans la main ; maman à contre-jour."""
     chambre(); carton((-.95, .55, 0), .16); fenetre_pluie(2300, cible=(-.45, 2, 2.6), k=.42)
-    h = TOI((-.17, -.42, 0), .80); h.appui('G', .8, avance=.10); h.expression('peur', force=.95, eye_left_opened_up=.55, eye_right_opened_up=.55, mouth_open=.20); h.tourner('buste', z=.10, x=.02).tourner('tete', x=.0, z=.26); h.regard(.44, .02)
-    h.bras('D', (-.20, -.33, 1.16), (.28, -.85, .05), (.55, .1, -.75), 'pince', (-.7, .4, -.6)); h.bras('G', (.27, -.04, .88), (.05, -.2, -1), (-.9, .35, 0), 'crispee', (.3, .6, -.3)); habiller_toi(h); k, a = cle_en_main(h, rot=(0, 0, .2), lueur=.28)
-    lampe(a+Vector((.03, -.22, -.12)), a+Vector((0, 0, -.05)), .9, '#3a86ff', .05, 'POINT', reflet=False)
-    lampe(a+Vector((-.25, -.55, .05)), a-Vector((0, 0, .08)), .9, '#cfe0ff', .12, reflet=True)
+    if toi:
+        h = TOI((-.17, -.42, 0), .80); h.appui('G', .8, avance=.10); h.expression('peur', force=.95, eye_left_opened_up=.55, eye_right_opened_up=.55, mouth_open=.20); h.tourner('buste', z=.10, x=.02).tourner('tete', x=.0, z=.26); h.regard(.44, .02)
+        h.bras('D', (-.20, -.33, 1.16), (.28, -.85, .05), (.55, .1, -.75), 'pince', (-.7, .4, -.6)); h.bras('G', (.27, -.04, .88), (.05, -.2, -1), (-.9, .35, 0), 'crispee', (.3, .6, -.3)); habiller_toi(h); k, a = cle_en_main(h, rot=(0, 0, .2), lueur=.28)
+        lampe(a+Vector((.03, -.22, -.12)), a+Vector((0, 0, -.05)), .9, '#3a86ff', .05, 'POINT', reflet=False)
+        lampe(a+Vector((-.25, -.55, .05)), a-Vector((0, 0, .08)), .9, '#cfe0ff', .12, reflet=True)
+        fin.h, fin.k = h, k
     m = MAMAN((.80, 1.86, 0), -.16); m.appui('G', .75, avance=.05); m.expression('froid', force=1., mouth_depression=.45); m.tourner('tete', x=.07, z=-.10); m.regard(-.10, -.10)
     m.bras('D', (-.085, -.235, .875), (.80, -.12, -.55), (.25, .95, .1), ((.35, .45, .3),)*4, (-.75, .5, -.4)); m.bras('G', (.075, -.262, .905), (-.80, -.10, -.55), (-.25, .95, .1), ((.45, .55, .35),)*4, (.75, .5, -.4)); habiller_maman(m)
     contre_jour(3600); lampe((1.45, 2.75, 2.2), (.8, 1.9, 1.5), 34, '#ffb066', .25, reflet=False); lampe((-.35, .35, 1.9), (.8, 1.86, 1.45), 48, '#ffcf9e', .4, reflet=False)
     lampe((-1.9, -3.0, 2.3), (-.15, -.4, 1.3), 52, '#86adff', .9); lampe((1.1, -1.9, 1.9), (-.15, -.4, 1.55), 30, '#ffab66', .5, reflet=False); lampe((.62, -.75, 1.78), (-.12, -.42, 1.6), 15, '#ffab62', .22, reflet=False)
-    poussiere((.45, .9, 1.8), (.6, 1.2, 1.2), 30, .0014); camera((.24, -3.75, 1.44), (.25, 0, 1.20), 56, net=(-.05, -.35, 1.55), ouverture=5); fin.h, fin.m, fin.k = h, m, k; return .5
+    poussiere((.45, .9, 1.8), (.6, 1.2, 1.2), 30, .0014); camera((.24, -3.75, 1.44), (.25, 0, 1.20), 56, net=(-.05, -.35, 1.55), ouverture=5); fin.m = m; return .5
 # ---------- 5 secondes animées, 12 poses par seconde. Le regard part avant la tête ; paupières, sourcils et bouche bougent ensemble.
 def anim_a():
     ex = choc(); h, y = choc.h, choc.y
