@@ -66,10 +66,10 @@ const Z_NUMERO = 10500;
 const Z_FIN = 12300;
 const CAMERA: CleCamera[] = [
   {t: 0, z: 0},
-  {t: w(21) - 0.35, z: 60},
+  {t: w(21) - 0.2, z: 60},
   {t: w(24), z: Z_TEL - 960}, // passe au-dessus du colis, vers le téléphone géant
-  {t: w(47), z: Z_TEL - 860},
-  {t: w(50) - 0.4, z: Z_TEL - 800},
+  {t: w(47), z: Z_TEL - 880},
+  {t: w(50) - 0.35, z: Z_TEL - 850},
   {t: w(54), z: Z_PAGE - 940}, // entre dans l'écran
   {t: w(82) - 0.2, z: Z_PAGE - 850},
   {t: w(85), z: Z_APPEL - 930}, // traverse la page fendue
@@ -249,9 +249,9 @@ const Monde: React.FC = () => {
         ? -20 * Math.sin(((t - 0.86) / 0.28) * Math.PI)
         : 0;
   const tremble = [w(4), w(18)].reduce((s, a) => s + (t >= a && t < a + 0.5 ? Math.sin((t - a) * 55) * 8 * (1 - (t - a) / 0.5) : 0), 0);
-  const scene1 = 1 - prog(t, w(21) - 0.2, 0.35);
+  const scene1 = 1 - prog(t, w(21) - 0.3, 0.35);
   // l'écran s'efface pendant l'entrée, avant de passer derrière le texte
-  const scene2 = 1 - prog(t, w(50) - 0.45, 0.4);
+  const scene2 = 1 - prog(t, w(50) - 0.5, 0.4);
   const clic = prog(t, w(47), 0.2);
   // 3. la page se fend
   const fente = interpolate(t, [w(70), w(73)], [0, 1], {...clamp, easing: doux});
@@ -282,7 +282,7 @@ const Monde: React.FC = () => {
           </Badge>
         </Entre>
       </Couche>
-      <Couche x={0} y={-640} z={760} largeur={620} hauteur={60} reflet={0} opacity={scene1}>
+      <Couche x={0} y={-640} z={760} largeur={620} hauteur={60} reflet={0} opacity={1 - prog(t, w(21) - 0.35, 0.3)}>
         <Entre a={w(14)}>
           <BarreCompte k={interpolate(t, [w(17), w(20) + 0.3], [1, 0.04], {...clamp, easing: doux})} />
         </Entre>
@@ -336,7 +336,7 @@ const Monde: React.FC = () => {
       </Couche>
       {[true, false].map((g) => (
         <Couche key={String(g)} x={(g ? -1 : 1) * 205 * fente} z={Z_PAGE} largeur={640} hauteur={760} opacity={scene3 * (1 - 0.35 * fente)}>
-          <Entre a={w(52)}>
+          <Entre a={w(50) - 0.3}>
             <div style={{clipPath: fente > 0 ? moitie(g) : g ? undefined : 'inset(0 0 0 100%)', transform: `rotate(${(g ? -1 : 1) * 5 * fente}deg)`, transformOrigin: '50% 100%'}}>
               <Page saisie={interpolate(t, [w(62), w(69) + 0.3], [0, 1], clamp)} />
             </div>
