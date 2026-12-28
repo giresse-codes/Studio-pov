@@ -36,7 +36,7 @@ const Bureau: React.FC = () => {
   const i = vib(f);
   const c = ([coinsA, coinsA1, coinsA2] as Coins[])[i];
   return (
-    <Cadre zoom={interpolate(f, [0, 41], [1.06, 1.13], {easing: Easing.out(Easing.quad)})} vers={[0.45, 0]} dx={secoue(f, 0, 9)} dy={secoue(f, 1, 7)}>
+    <Cadre zoom={interpolate(f, [0, 16, 22, 41], [1.06, 1.09, 1.17, 1.21])} vers={[0.45, 0]} dx={secoue(f, 0, 9)} dy={secoue(f, 1, 7)}>
       {[0, 1, 2].map((k) => <div key={k} style={{opacity: k === i ? 1 : 0}}><Image src={`sos-01/A${nn(k)}`} /></div>)}
       {/* image 0 : la page est déjà en train de s'écrouler */}
       <Surface coins={c.portable} l={1340} h={800}><PageNadia chute={0.29 + f / 30} /></Surface>
@@ -76,7 +76,7 @@ const Robot: React.FC<{d: number}> = ({d}) => {
   const y = f > d + 20 ? -7 * Math.abs(Math.sin((f - d - 20) / 4.5)) : 0;
   const lun = prog(f, d + 17, 7);
   return (
-    <g transform={`translate(1175 ${375 + y})`}>
+    <g transform={`translate(1075 ${395 + y}) scale(1.18)`}>
       <TraitCraie d="M-165-120Q-165-150-135-150H135Q165-150 165-120V70Q165 100 135 100H-135Q-165 100-165 70Z" debut={d} duree={9} ep={12} />
       <TraitCraie d="M0-150V-205M-14-222A16 16 0 1 0 14-222A16 16 0 1 0-14-222" debut={d + 5} duree={5} ep={11} c="jaune" />
       <TraitCraie d="M-165-40H-198V20H-165M165-40H198V20H165" debut={d + 6} duree={5} ep={11} />
@@ -96,7 +96,7 @@ const Classe: React.FC = () => {
   const c = coinsD as Coins;
   return (
     <Cadre zoom={interpolate(f, [0, 53], [1.16, 1.27], {easing: Easing.out(Easing.quad)})} vers={[0.42, 0.42]} dx={interpolate(f, [0, 4], [70, 0], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)})}>
-      {Array.from({length: 21}, (_, k) => <div key={k} style={{opacity: k === i ? 1 : 0}}><Image src={`sos-01/D${nn(k)}`} /></div>)}
+      {Array.from({length: 21}, (_, k) => <div key={k} style={{opacity: k === i ? 1 : 0, filter: 'brightness(1.22)'}}><Image src={`sos-01/D${nn(k)}`} /></div>)}
       <Surface coins={c.ardoise} l={1650} h={1150} fusion="normal"><Tableau lignes={[]} l={1650} h={1150}><Robot d={2} /></Tableau></Surface>
     </Cadre>
   );
