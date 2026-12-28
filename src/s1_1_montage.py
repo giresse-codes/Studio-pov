@@ -21,7 +21,7 @@ def extrait():
         g = np.random.default_rng(1)
         for i in range(N):
             t = i/IPS; q = [p for p in PLANS if p[1] <= t+1e-6][-1]; n, d, np_, z0, z1, dy, tr = q; u = (t-d)/(np_/12); u = u*u*(3-2*u) if n != 'b' else u
-            k = min(np_-1, int((t-d)*12+1e-6)); ch = f'{R}/anim/{n}_{k:03d}.png'
+            k = min(np_-1, int((t-d)*12+1e-6)); ch = f'{R}/humains/anim/{n}_{k:03d}.png'
             if ch not in cache: cache.clear(); cache[ch] = Image.open(ch).convert('RGB')
             s = tr*math.exp(-(t-d)*3.5)*.006; im = cadrer(cache[ch], z0+(z1-z0)*u, s*g.normal(), dy+s*g.normal()).convert('RGBA')
             compteurs(im, 'g1', 'd1', min(1, .35+t)); 
@@ -36,8 +36,8 @@ def extrait():
     poser(X, tonnerre(), 4.64, .20); ecrire_wav(f'{R}/son.wav', m+X); encoder(images(), f'{R}/son.wav', f'{OUT}/1.1-extrait-5s.mp4'); print('extrait', FIN)
 
 def fixes():
-    for nom, g, d, mots, ta in (('1_choc', 'g1', 'd1', 'Ton frère est en prison', 112), ('2_revelation', 'g2', 'd2', 'Une clé bleue.', 104), ('3_fin', 'g3', 'd3', '« Repose ça. »', 104)):
-        im = Image.open(f'{R}/fixes/{nom}.png').convert('RGBA').resize((L, H)); compteurs(im, g, d); w = mots.replace('« ', '«\u00a0').replace(' »', '\u00a0»').split(' '); sous_titre(im, w, 99, CLE, ta, .70 if nom[0] == '3' else .68)
+    for nom, src, g, d, mots, ta in (('1_choc', 'choc', 'g1', 'd1', 'Ton frère est en prison', 112), ('2_revelation', 'revelation', 'g2', 'd2', 'Une clé bleue.', 104), ('3_maman', 'fin', 'g3', 'd3', '« Repose ça. »', 104)):
+        im = Image.open(f'{R}/humains/{src}.png').convert('RGBA').resize((L, H)); compteurs(im, g, d); w = mots.replace('« ', '«\u00a0').replace(' »', '\u00a0»').split(' '); sous_titre(im, w, 99, CLE, ta, .70 if nom[0] == '3' else .68)
         if nom[0] == '1': partie(im)
         im.convert('RGB').save(f'{OUT}/1.1-image-{nom}.png')
 
@@ -49,7 +49,7 @@ def film(apercu=0):
     C = [(0, 'g1', 'd1'), (8.96, 'g2', 'd1'), (22.5, 'g2', 'd2'), (67.9, 'g3', 'd2'), (69.3, 'g3', 'd3')]
     y, x = np.mgrid[0:H, 0:L]; r = np.hypot((x-L/2)/(L*.62), (y-H*.45)/(H*.56)); vig = np.clip(1.12-.62*np.clip(r-.45, 0, 1)**1.3*1.8, .16, 1)[..., None].astype(np.float32); vn = np.clip(1.04-.22*np.clip(r-.5, 0, 1), .8, 1)[..., None].astype(np.float32)
     def pose(n, i):
-        if n in 'abc': return f'{R}/anim/{n}_{i:03d}.png'
+        if n in 'abc': return f'{R}/humains/anim/{n}_{i:03d}.png'
         U = json.load(open(f'{R}/plans/{n}.json')); return f'{R}/plans/{n}_{max(u for u in U if u <= i):03d}.png'
     def image(f):
         t = f/IPS
