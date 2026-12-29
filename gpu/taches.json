@@ -1,0 +1,67 @@
+{
+ "1.1": {
+  "dossier": "rendus/1.1/film",
+  "commande": [
+   "src/s1_1_film.py",
+   "rendre",
+   "{plan}",
+   "{dossier}",
+   "{l}",
+   "{h}",
+   "{e}"
+  ],
+  "essai": "retourne",
+  "poses": {
+   "a": 28,
+   "b": 27,
+   "c": 13,
+   "dort": 16,
+   "horloge": 23,
+   "cellule": 48,
+   "cherche": 40,
+   "ouvre": 33,
+   "revele": 55,
+   "connais": 26,
+   "phares": 31,
+   "fuite": 36,
+   "police": 49,
+   "moi": 24,
+   "fleuve": 37,
+   "doute": 22,
+   "papier": 49,
+   "phrase": 51,
+   "relis": 39,
+   "noel": 43,
+   "parloir": 35,
+   "sort": 24,
+   "entre": 19,
+   "tais": 32,
+   "serre": 14,
+   "retourne": 17,
+   "porte": 41,
+   "regarde": 31,
+   "repose": 12,
+   "finale": 22
+  },
+  "voix": "videos/1.1/voix.mp3",
+  "montage": [
+   [
+    "python",
+    "src/s1_1_montage.py",
+    "film"
+   ]
+  ],
+  "sortie": "out/1.1.mp4",
+  "commandes": {
+   "horloge": [
+    "src/s1_1_plans.py",
+    "rendre",
+    "horloge",
+    "{dossier}",
+    "{l}",
+    "{h}",
+    "{e}"
+   ]
+  }
+ }
+}
