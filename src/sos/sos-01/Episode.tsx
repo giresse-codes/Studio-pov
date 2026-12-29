@@ -155,7 +155,7 @@ const PlanRepare: React.FC<{d: number}> = ({d}) => {
 };
 const Merci: React.FC = () => (
   <svg width={470} height={1000} viewBox="0 0 470 1000"><rect width={470} height={1000} fill="#eaf6ec" /><rect width={470} height={170} fill="#2f9e58" /><text x={235} y={122} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={80} fill="#fff">Nadia</text>
-    <rect x={28} y={240} width={410} height={250} rx={44} fill="#fff" /><text x={58} y={340} fontFamily="Fredoka" fontWeight={700} fontSize={78} fill="#26352b">Ça marche !</text><text x={58} y={440} fontFamily="Fredoka" fontWeight={700} fontSize={78} fill="#26352b">Merci !</text></svg>
+    <rect x={28} y={240} width={410} height={250} rx={44} fill="#fff" /><text x={58} y={340} fontFamily="Fredoka" fontWeight={700} fontSize={64} fill="#26352b">Ça marche !</text><text x={58} y={440} fontFamily="Fredoka" fontWeight={700} fontSize={64} fill="#26352b">Merci !</text></svg>
 );
 const PlanClasse: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
@@ -198,7 +198,7 @@ const PLANS: Plan[] = [
   {t: 25.7, el: (d) => <ClicDroit duree={d} clic={s(26.1 - 25.7)} choix={s(28.0 - 25.7)} valide={s(28.55 - 25.7)} />},
   {t: 28.72, el: (d) => <ConsoleNav duree={d} onglet={s(29.12 - 28.72)} erreur={s(31.2 - 28.72)} zoom={s(32.55 - 28.72)} />, sec: true},
   {t: 34.05, el: (d) => <PlanErreur d={d} />},
-  {t: 38.38, el: (d) => <Poses serie="P" n={15} zoom={[1.2, 1.3]} vers={[0.42, 0.28]} duree={d} />, sec: true},
+  {t: 38.38, el: (d) => <Poses serie="P" n={15} zoom={[1.1, 1.18]} vers={[0.7, 0.28]} duree={d} />, sec: true},
   {t: 39.6, el: (d) => <PlanPrix d={d} />},
   {t: 42.08, el: (d) => <PlanVide d={d} />, sec: true},
   {t: 43.84, el: (d) => <Poses serie="L" n={28} zoom={[1.0, 1.1]} vers={[0.5, 0.55]} duree={d} />, sens: -1},
@@ -211,7 +211,7 @@ const PLANS: Plan[] = [
   {t: 60.95, el: (d) => <Discussion bon duree={d} texte="Ligne 42 : le produit peut être vide. Vérifie qu’il existe avant de lire son prix." cles={['Ligne 42']} de={s(61.5 - 60.95)} a={s(65.2 - 60.95)} envoi={s(65.3 - 60.95)} taille={84} />},
   {t: 65.6, el: (d) => <PlanCorrige d={d} />, sens: -1},
   {t: 68.38, el: (d) => <UnSeul duree={d} b={s(69.65 - 68.38)} />},
-  {t: 70.68, el: (d) => <PlanRepare d={d} />, y: 1400, sec: true},
+  {t: 70.68, el: (d) => <PlanRepare d={d} />, y: 1300, sec: true},
   {t: 71.9, el: (d) => <PlanClasse d={d} />, y: 1390},
   {t: 72.95, el: (d) => <PlanQuestions d={d} />},
   {t: 77.4, el: (d) => <Poses serie="F" de={4} n={36} zoom={[1.04, 1.12]} vers={[0.55, 0.3]} duree={d} punch={s(78.62 - 77.4)} />},
