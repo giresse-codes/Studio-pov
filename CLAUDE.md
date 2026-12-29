@@ -93,3 +93,45 @@ Ajoute-les UN PAR UN sur l'image test, en regardant l'image après chacun :
 7. Écris `videos/S.P/legende.txt`, commit, push, et envoie-moi `out/S.P.mp4`.
 
 Le dépôt est public : ne pousse jamais les vidéos de référence ni les fichiers de voix.
+
+## 6. Le style « série 3D » (branche `style-serie-3d`)
+
+Style d'une série d'animation 3D de studio. **Sur cette branche, il remplace les visages, les vêtements et le rythme du §2.** Tout le reste (histoire, affichage, son) ne change pas. Tout est en code, tout est inventé : aucun personnage, costume, symbole, lieu signature ou logo d'une série existante.
+
+### Fichiers
+- `outils/serie3d.py` : pierre, bois, verre, pavés, ciel, soleil, lumière des personnages (`eclairer`), caméra, finition.
+- `outils/vedette.py` : personnages (`Vedette`, construite sur `Humain`), mèches, yeux, vêtements. `creer_nora()`, `creer_ilyes()`.
+- `src/serie3d/cour.py` (décor), `planche.py` (face, profil, visage), `film.py` (jeu, caméra, brouillon et rendu final).
+
+### Personnages
+- 6,5 têtes de haut, silhouette fine, jambes longues, grands yeux, petit nez, mâchoire nette. **Jamais de tête ronde.**
+- Peau lisse, joues et nez légèrement roses, lumière diffusée sous la surface.
+- Cheveux : 25 à 40 grosses mèches sculptées qui se chevauchent, pointes fines, long reflet, stries en relief. Jamais poil par poil.
+- Yeux : iris clair en bas, foncé en haut, un grand reflet et un petit, cils marqués **sans ombre portée** (sinon une tache salit la joue).
+- Vêtements : coutures piquées, ourlets, bords-côtes, plis aux coudes et aux genoux. Chaque vêtement a sa couleur ; pas d'orange ou de rose sur le bout d'une chaussure (on croit voir des orteils).
+- NORA : peau brune, cheveux courts bordeaux, veste jaune, pantalon large bleu marine, baskets blanches. ILYES : cheveux noirs bouclés, sweat vert d'eau, jean clair. Ils ne changent jamais.
+
+### Décor
+- Vrais volumes : murs épais, portes enfoncées, moulures en plusieurs profils, arêtes arrondies de 1 à 2 cm. Deux faces ne sont jamais dans le même plan.
+- Pierre : joints fins (2 mm de relief), teinte qui varie de 5 à 8 % par bloc, grandes taches douces, rugosité 0,8. Jamais d'aplat.
+- Fond un peu moins saturé que les personnages.
+
+### Lumière
+- Soleil chaud à 45 degrés, ombres nettes au pied et douces plus loin, bleu-violet, jamais noires.
+- Toujours `eclairer()` : liseré derrière chaque personnage, rebond chaud du sol sur le visage. Halo léger sur les zones brillantes.
+- Émotion forte = le décor disparaît : ciel étoilé, aplats rayés, liseré coloré.
+
+### Animation
+- Pose forte tenue 6 à 10 images, puis déplacement en 3 à 5 images. La classe `Jeu` ajoute seule l'anticipation, le dépassement et le retour.
+- Ordre : regard, tête, corps, mains. Cheveux et vêtements suivent avec 2 à 3 images de retard (`trace`).
+- 24 poses par seconde pour les gestes rapides, 12 pour les poses calmes.
+- Caméra continue ; les coupes se cachent dans un filé. Vrai flou de mouvement, sauf à travers une coupe.
+- Les personnages remplissent l'image : au moins la moitié de la hauteur, sauf plan d'ensemble bref.
+- Jambe d'appui presque tendue. Descendre le bassin de plus de 1 cm plie les deux genoux et fait pencher le corps en arrière.
+
+### Méthode
+1. Décor seul. 2. Personnages : face, profil, visage. 3. Brouillon sans matières (`python src/serie3d/film.py brouillon out/serie3d/brouillon 0 240`). 4. Donner le temps de calcul et **ATTENDRE l'accord**. 5. Rendu final (`film.py final`).
+- Après chaque image : la regarder, dire ce qui fait amateur, corriger, recommencer. Vérifier mains, bras croisés et contacts sous deux angles.
+- Les images déjà calculées sont sautées : couper le film en 3 morceaux lancés en même temps, et reprendre après une coupure.
+- Aucune simulation de tissu : le personnage est construit une fois, puis chaque pose se calcule en moins d'une seconde.
+- Temps du rendu final : à mesurer après le brouillon.

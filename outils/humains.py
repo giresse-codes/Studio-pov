@@ -166,6 +166,7 @@ class Humain:
         V = s.V0.copy()
         for k, w in s.expr.items(): _ajoute(V, f"expression/units/{s.race if s.race != 'asian' else 'asian'}/{k}", w)
         s.Vr = (_repere(V)-[0, 0, s.bas])*s.k; N = (_repere(s.V0)-[0, 0, s.bas])*s.k
+        if getattr(s, 'deforme', None): s.Vr, N = s.deforme(s.Vr), s.deforme(N)      # style de la chaîne (voir vedette.py) : appliqué après l'expression
         s.jh = np.array([N[j].mean(0) for j in JH]); s.jt = np.array([N[j].mean(0) for j in JT]); s.Vn = N
     # --- jeu
     def expression(s, nom=None, **k):
