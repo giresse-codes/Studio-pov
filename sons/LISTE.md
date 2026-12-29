@@ -73,4 +73,4 @@ Des musiques malgré leur nom d'origine : musique_foule, respiration. À vérifi
 Encore à trouver, seulement quand un épisode en a besoin : téléphone qui vibre, respiration dans un masque, murmure de salle, foule surprise, chaise qui grince, oiseaux du matin.
 
 ## Licence
-Le dépôt est public. La licence Pixabay interdit de redistribuer les fichiers seuls : ne jamais les pousser ici. Ils sont gardés dans le dépôt privé `sons-a-ta-place` : au début d'une session, le cloner et copier ses fichiers dans `sons/banque/`. Ne jamais redemander un son déjà dans la liste.
+Le dépôt est public. La licence Pixabay interdit de redistribuer les fichiers seuls : ne jamais les pousser ici. Ils sont gardés dans le dépôt privé `sons-a-ta-place` : le cloner dans `/home/user/sons-a-ta-place` au début d’une session (`outils/banque.py` le trouve tout seul). Ne jamais redemander un son déjà dans la liste.

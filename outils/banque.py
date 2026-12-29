@@ -2,7 +2,8 @@
   son('cles', .5, 1.2)            extrait calé en crête        musique('triste', 0, 12)   extrait calé en volume perçu"""
 import os, subprocess, functools, numpy as np
 from scipy.signal import butter, sosfiltfilt
-SR = 48000; B = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sons', 'banque')
+SR = 48000; _I = os.path.dirname(os.path.abspath(__file__))
+B = next((d for d in (os.environ.get('BANQUE_SONS', ''), os.path.join(_I, '..', 'sons'), '/home/user/sons-a-ta-place/sons', os.path.join(_I, '..', 'sons', 'banque')) if d and os.path.exists(os.path.join(d, 'cles.mp3'))), '')   # dépôt privé sons-a-ta-place
 @functools.lru_cache(40)
 def lire(nom):
     ch = nom if os.path.sep in nom else os.path.join(B, nom+'.mp3')
