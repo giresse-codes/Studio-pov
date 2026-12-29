@@ -70,18 +70,6 @@ Texture procédurale, relief, rugosité, occlusion ambiante, éclairage d'ambian
 Sortie : 1080x1920, 30 i/s, H.264, AAC. La durée suit la voix.
 **Sons :** tout est déjà dans `sons/` (Pixabay), voir `sons/LISTE.md`. Voix 100 %, effets 40 %, ambiance 12 %, musique 9 % avec baisse sous la voix. S'il manque un son, propose-le avant.
 
-## Rendu sur carte graphique (Google Colab), prioritaire pour les rendus longs
-
-Je lance moi-même le notebook `gpu/rendu_colab.ipynb` sur Colab (T4). Il télécharge cette branche, calcule les images, les sauvegarde dans mon Google Drive et monte la vidéo. Toi, tu n'as pas accès à cette carte graphique. Donc :
-
-1. **Ton travail :** scènes, jeu, éclairage, montage, et des images de contrôle légères (540x960, 16 échantillons, quelques poses par plan). Ne calcule plus une vidéo entière sur processeur, sauf si je te le demande.
-2. **Pour chaque nouvelle vidéo, ajoute-la à `gpu/taches.json`** : `commande` (avec `{plan}`, `{dossier}`, `{l}`, `{h}`, `{e}`), `commandes` pour un plan à part, `env`, `poses` (nombre par plan), `essai` (le plan qui montre le mieux un visage), `voix`, `montage`, `sortie`.
-3. **Chaque script de rendu doit** être lancé plan par plan, sauter les images déjà faites, écrire dans un fichier temporaire puis le renommer, et afficher `pose …` ou `IMAGE …` à chaque image.
-4. Passe toujours par `rendre()` de `figurines.py` : `carte_graphique()` y choisit seule OptiX, CUDA ou le processeur. N'écris jamais `device = 'CPU'` ailleurs.
-5. Teste avant de pousser : `python gpu/rendu.py essai <vidéo> mini /tmp/drive`, puis `tout` sur deux plans courts.
-6. Quand c'est prêt, pousse, puis dis-moi : « Lance Colab, vidéo X, qualité belle ». Je t'enverrai la planche ou la vidéo, et tu corriges.
-7. Si des images déjà calculées doivent changer, dis-moi exactement lesquelles supprimer dans Drive (dossier `images`).
-
 ## 5. Commandes
 
 `NN` = N sur 2 chiffres. Voix : `videos/sos-NN/voix.mp3`, `videos/cours-NN/voix.mp3` ou `videos/cours-NN/accroche.mp3` (.wav accepté). Si je la joins au message, copie-la là.
