@@ -110,7 +110,7 @@ const PlanDroite: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const c = s(49.55 - 48.2);
   return (
-    <Ardoise duree={d} zoom={f < c ? [1.0, 1.06] : [1.42, 1.5]} vers={f < c ? [0.45, 0.4] : [0.82, 0.48]} lignes={erreur([-99, -99, -99, -99, 1])}>
+    <Ardoise duree={d} zoom={f < c ? [1.0, 1.03] : [1.05, 1.09]} vers={[0.3, 0.45]} lignes={erreur([-99, -99, -99, -99, 1])}>
       <T d="M836 884C866 856 932 862 938 914C942 972 870 986 834 962C806 940 812 890 862 874" debut={c + 5} duree={10} c="rouge" ep={11} />
     </Ardoise>
   );

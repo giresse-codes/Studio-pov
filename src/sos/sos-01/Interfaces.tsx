@@ -95,7 +95,7 @@ export const ClicDroit: React.FC<{duree: number; clic: number; choix: number; va
   const f = useCurrentFrame();
   const m = prog(f, clic, 5, Easing.out(Easing.back(1.6)));
   const k = prog(f, choix - 14, 13);
-  const cx = interpolate(f, [0, clic - 3], [760, 300], {extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)}) + 170 * k;
+  const cx = interpolate(f, [0, clic - 3], [760, 300], {extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)}) + 440 * k;
   const cy = interpolate(f, [0, clic - 3], [1240, 440], {extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)}) + 646 * k;
   const appui = Math.max(1 - Math.abs(f - clic) / 4, 1 - Math.abs(f - valide) / 4, 0);
   const zoom = 1 + 0.16 * prog(f, choix - 6, 12);
