@@ -62,13 +62,14 @@ def film(apercu=0):
         else: A = A*vn
         if n == 'porte' and t-d < .3: A = A*(1+.55*math.exp(-(t-d)*13)*(1 if int((t-d)*12) != 1 else .25))
         im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).convert('RGBA'); j = max(i for i, c in enumerate(C) if c[0] <= t); c = C[j]; av = C[j-1] if j else (0, None, None); dt = t-c[0]
-        a = min(1, .35+t) if j == 0 else 1; etiquette(im, f'{ET}/{c[1]}.png', 50, 236, 3.2, 176, t=a if j == 0 else (min(1, dt) if av[1] != c[1] else 1)); etiquette(im, f'{ET}/{c[2]}.png', 914, 250, -2.2, 160, droite=True, t=a if j == 0 else (min(1, dt) if av[2] != c[2] else 1))
+        a = min(1, .35+t) if j == 0 else 1; lettre_ = n == 'phrase' or (n == 'papier' and t-d > 1.6)   # la lettre ouverte se lit sans étiquettes
+        if not lettre_: etiquette(im, f'{ET}/{c[1]}.png', 50, 236, 3.2, 176, t=a if j == 0 else (min(1, dt) if av[1] != c[1] else 1)); etiquette(im, f'{ET}/{c[2]}.png', 914, 250, -2.2, 160, droite=True, t=a if j == 0 else (min(1, dt) if av[2] != c[2] else 1))
         if t < 2: partie(im, min(1, (2-t)*4))
         if t < 1.15: sous_titre(im, ['Ton', 'frère', 'est', 'en', 'prison'], 9, cles, 112)
         elif not 47.7 < t < 50.6:      # pendant la lettre, l'écriture de maman EST le texte
             for a, b, w in G:
                 if t < 2.3 and a < 1.1: continue
-                if a <= t < b: sous_titre(im, [q['m'] for q in w], sum(q['d'] <= t+.03 for q in w)-1, cles, 88 if max(len(w), 3) > 3 or sum(len(q['m']) for q in w) > 14 else 104, y=.705 if n in ('b', 'porte', 'finale', 'connais') else .68)
+                if a <= t < b: sous_titre(im, [q['m'] for q in w], sum(q['d'] <= t+.03 for q in w)-1, cles, 88 if max(len(w), 3) > 3 or sum(len(q['m']) for q in w) > 14 else 104, y=.755 if n == 'phrase' else .705 if n in ('b', 'porte', 'finale', 'connais') else .68)
         return im.convert('RGB')
     if apercu == 1: return image
     # ---- son
