@@ -156,7 +156,23 @@ def tabourets():
 def cahiers():
     for x in (-.98, 1.): boite((x+.12, -.93, .652), (.3, .22, .02), fine('cahier', '#4f8f86' if x < 0 else '#d9614a', None), rot=(0, 0, .15), arrondi=.004)
 
-PLANS = ('large', 'tableau', 'bureau', 'telephone', 'prof', 'moyen')
+def fond_classe():
+    """Mur du fond, vu quand la caméra regarde les élèves : lambris, étagère, manteaux, affiche, guirlande."""
+    y = -4.7; mur = fine('mur', '#d8cbb4', '#e9dfcc', (.8, .92), .1, 4.5, dist=.012, ao=.45); lam = veine('lambris', '#6d4d36', '#94704f', 'z', .8); cx, cz = veine('cadrex', '#5e3c26', '#8c6242', 'x'), veine('cadrez', '#5e3c26', '#8c6242', 'z')
+    boite((0, y-.06, 3), (9, .12, 6), mur, arrondi=0); [boite((-4+i*.24, y+.015, .47), (.232, .035, .94), lam, arrondi=.008) for i in range(34)]; boite((0, y+.04, .965), (9, .09, .05), cx, arrondi=.012)
+    boite((0, y+.9, -.04), (9, 2, .05), veine('solf', '#75553b', '#b28c62', 'y', .8, .35), arrondi=0)
+    boite((-1.9, y+.15, 2.35), (1.7, .28, .045), cx, arrondi=.01); x = -2.65
+    for i, c in enumerate(('#2c6a70', '#e2a93b', '#b8483a', '#5c8c52', '#3c4c7c', '#d97b4e', '#8c5878')): l = (.1, .08, .11, .07, .12, .09, .08)[i]; livre((x+l/2, y+.16, 2.373), l, .34+.04*((i*3) % 4), .2, c); x += l+.006
+    plante((-1.4, y+.16, 2.373), .1, 14, .34, 6)
+    boite((.55, y+.03, 1.72), (1.9, .05, .09), cz, arrondi=.012)
+    for i, c in enumerate(('#4f8f86', '#d9614a', '#e2a93b', '#39527d')):   # manteaux accrochés
+        X = -.2+i*.5; M = fine('manteau', c, None, (.85, .95), .35, 30, ao=.4); boudin([(X, y+.05, 1.74), (X, y+.14, 1.73), (X, y+.15, 1.78)], .014, uni('patere', '#8a6a3a', .3, .8)); boudin([(X, y+.12, 1.74), (X, y+.13, 1.66), (X, y+.13, 1.56), (X, y+.13, 1.2), (X+.01, y+.13, .92)], [.05, .075, .17, .165, .19], M, plat=.42)
+        for g in (-1, 1): boudin([(X+g*.13, y+.13, 1.58), (X+g*.19, y+.15, 1.35), (X+g*.185, y+.17, 1.06)], [.05, .058, .05], M, plat=.8)
+        boudin([(X-.07, y+.17, 1.68), (X, y+.2, 1.6), (X+.07, y+.17, 1.68)], .03, M); boudin([(X, y+.215, 1.56), (X, y+.215, .95)], .005, uni('zip', '#e8dcc0', .5))
+    cadre_vide((.55, 2.65), 1.15, .8, .05, .04, (cx, cz), y+.03); boite((.55, y+.01, 2.65), (1.15, .02, .8), fine('affiche', '#4b8d93', '#7db3ad', None or (.7, .8), .05, 3), arrondi=0)
+    for a, b, w, h, c in ((-.25, .1, .36, .26, '#f0d9a0'), (.12, -.08, .3, .34, '#e6b56a'), (.36, .16, .24, .2, '#f0d9a0')): sphere((.55+a, y+.022, 2.65+b), .5, uni('terre'+c, c, .8), ech=(w, .008, h))
+
+PLANS = ('leo', 'eleves', 'horloge', 'large', 'tableau', 'bureau', 'telephone', 'prof', 'moyen')
 def construire(plan, amb, prof=None, tel=(0, 0, 0), leo=None, ines=None, gens=True):
     """Décor, objets, vrais humains (equipe.py), lumière et cadrage. Rend les personnages construits, pour rejouer()."""
     import equipe
@@ -165,7 +181,12 @@ def construire(plan, amb, prof=None, tel=(0, 0, 0), leo=None, ines=None, gens=Tr
     if plan in ('large', 'prof', 'moyen') and gens:
         G['prof'] = equipe.PROF(**(prof or {}))
         if plan != 'prof': table(-.98, -.98); table(1., -.98); tabourets(); cahiers(); G['leo'] = equipe.LEO(**(leo or {})); G['ines'] = equipe.INES(**(ines or {}))
+    if plan in ('leo', 'eleves'): fond_classe()
     lumieres2(amb, plan); r = amb == 'repare'
+    if plan == 'leo': camera((-.30, 1.0, 1.66), (-.80, -1.6, 1.42), 72, net=(-.93, -1.62, 1.4), ouverture=2)
+    if plan == 'eleves': camera((-.12, 1.75, 1.62), (-.14, -1.6, 1.30), 57, net=(-.3, -1.65, 1.35), ouverture=1.8)
+    if plan in ('leo', 'eleves'): X = -.93 if plan == 'leo' else -.15; lampe((X+1.2, .7, 2.5), (X, -1.65, 1.3), 48 if r else 70, '#ffe4c4' if r else '#fff0e6', 1.1); lampe((X-1.5, -3.2, 2.7), (X, -1.65, 1.35), 90 if r else 80, '#ffc98a' if r else '#ff4a35', .4); lampe((0, -2.6, 3.8), (0, -4.6, 1.8), 75 if r else 34, '#ffe6c8' if r else '#7f9bff', 1.6)
+    if plan == 'horloge': camera((1.0, -.4, 3.75), (1.03, 2.5, 4.08), 100, net=(1.05, 2.48, 4.12), ouverture=4)
     if plan in ('large', 'prof', 'moyen'): lampe((.5, -1.3, 2.7), (-.62, 1.35, 1.8), 15 if r else 16, '#ffe9d2' if r else '#dfe8ff', .9)   # visage du prof toujours lisible
     if plan == 'large': camera((.03, -6.9, 2.4), (.05, 1.2, 1.86), 47, net=(-.5, 1.1, 1.8), ouverture=2.8)
     if plan == 'prof': camera((-.05, -2.7, 1.98), (-.50, 1.35, 1.73), 100, net=(-.62, 1.15, 2.0), ouverture=3.2)

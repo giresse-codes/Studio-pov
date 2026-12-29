@@ -23,15 +23,15 @@ export const DUREE_EXTRAIT = 160; // jusqu'à la fin de « … tout codé. »
 export const PLAN_B = 41; // « … tout blanc » : le prof découvre l'écran
 export const PLAN_C = 76; // « Elle t'appelle »
 export const PLAN_D = 107; // « Et c'est l'IA qui a tout codé »
-const CLES = ['blanc', "t'appelle", "l'IA", 'Nadia', 'rouge', 'Console', 'undefined', 'prix', 'quarante-deux', 'vide'];
-const ACCROCHE = [{t: 'TON SITE', taille: 152}, {t: 'EST BLANC.', taille: 142, c: '#ffd84a'}, {t: 'TA CLIENTE APPELLE.', taille: 82}];
+export const CLES = ['blanc', "t'appelle", "l'IA", 'Nadia', 'rouge', 'Console', 'undefined', 'prix', 'quarante-deux', 'vide'];
+export const ACCROCHE = [{t: 'TON SITE', taille: 152}, {t: 'EST BLANC.', taille: 142, c: '#ffd84a'}, {t: 'TA CLIENTE APPELLE.', taille: 82}];
 
-const nn = (i: number) => String(i).padStart(2, '0');
+export const nn = (i: number) => String(i).padStart(2, '0');
 /** vibration du téléphone : par salves, posé entre deux */
 const vib = (f: number) => (f % 34 < 21 ? [1, 2, 0, 2, 1, 0][Math.floor(f / 2) % 6] : 0);
-const secoue = (f: number, f0: number, a: number) => (f < f0 ? 0 : a * Math.exp(-(f - f0) / 4) * Math.sin((f - f0) * 2.4));
+export const secoue = (f: number, f0: number, a: number) => (f < f0 ? 0 : a * Math.exp(-(f - f0) / 4) * Math.sin((f - f0) * 2.4));
 
-const Bureau: React.FC = () => {
+export const Bureau: React.FC = () => {
   const f = useCurrentFrame();
   const i = vib(f);
   const c = ([coinsA, coinsA1, coinsA2] as Coins[])[i];
@@ -45,7 +45,7 @@ const Bureau: React.FC = () => {
   );
 };
 
-const Prof: React.FC = () => {
+export const Prof: React.FC = () => {
   const f = useCurrentFrame();
   const i = Math.min(14, Math.floor(f / 2.5));
   const z = interpolate(f, [0, 9, 13, 35], [1.04, 1.06, 1.15, 1.18], {easing: Easing.out(Easing.quad)});
@@ -57,7 +57,7 @@ const Prof: React.FC = () => {
   );
 };
 
-const Telephone: React.FC = () => {
+export const Telephone: React.FC = () => {
   const f = useCurrentFrame();
   const i = [1, 2, 0, 2, 1, 0][Math.floor(f / 2) % 6];
   const c = ([coinsC, coinsC1, coinsC2] as Coins[])[i];
@@ -90,7 +90,7 @@ const Robot: React.FC<{d: number}> = ({d}) => {
   );
 };
 
-const Classe: React.FC = () => {
+export const Classe: React.FC = () => {
   const f = useCurrentFrame();
   const i = Math.min(20, Math.floor(f / 2.5));
   const c = coinsD as Coins;
@@ -103,13 +103,13 @@ const Classe: React.FC = () => {
 };
 
 /** flou de mouvement bref sur les coupes */
-const Coupe: React.FC<{children: React.ReactNode; sens?: number}> = ({children, sens = 1}) => {
+export const Coupe: React.FC<{children: React.ReactNode; sens?: number}> = ({children, sens = 1}) => {
   const f = useCurrentFrame();
   const k = f < 4 ? 1 - f / 4 : 0;
   return <AbsoluteFill style={{transform: `translateX(${sens * 90 * k * k}px)`, filter: k > 0 ? `url(#filé${f})` : undefined}}>{k > 0 && <svg width={0} height={0} style={{position: 'absolute'}}><filter id={`filé${f}`} x="-10%" width="120%"><feGaussianBlur stdDeviation={`${26 * k} 0`} /></filter></svg>}{children}</AbsoluteFill>;
 };
 
-const effets: Effet[] = [
+export const effets: Effet[] = [
   {f: 0, son: 'vibration', vol: 0.5, dur: 38}, {f: 0, son: 'buzzer-erreur', vol: 0.3, dur: 30},
   {f: PLAN_B - 3, son: 'whoosh', vol: 0.3, dur: 26}, {f: PLAN_B + 10, son: 'gag-boing', vol: 0.28, dur: 30},
   {f: PLAN_C, son: 'vibration', vol: 0.45, dur: 31}, {f: PLAN_D - 3, son: 'whoosh', vol: 0.26, dur: 26},

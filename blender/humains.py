@@ -293,7 +293,7 @@ class Humain:
                 for t in s.rng.random(5): p0 = s.Vp[a]*(1-t)+s.Vp[b]*t; p1 = s.Vp[dd]*(1-t)+s.Vp[c]*t; P.append((p0, p1))
         P = np.array(P); L = np.linalg.norm(P[:, 1]-P[:, 0], axis=1); P = P[(L > .0008)]; t = np.linspace(0, 1, 5)[None, :, None]; up = s._dir([[0, 0, 1.]])
         s.objets.append(meches('cils', P[:, :1]*(1-t)+P[:, 1:]*t+up*0, np.full(len(P), .00013), m, .2))
-    def _sourcils(s, coul, n=620, epais=1.25):
+    def _sourcils(s, coul, n=560, epais=1.0):
         """Poil par poil : dressés et clairsemés vers le nez, couchés vers la tempe, longueurs irrégulières."""
         ex = abs(s.jh[IO['eye.L']][0]/s.dp); m = mat_cheveux(coul, .42); bv = BVHTree.FromPolygons(s.Vn.tolist(), F['body'].tolist()); T4 = F['body']; roots = []; k = s.taille/1.75
         for c in (-1, 1):
