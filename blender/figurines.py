@@ -1,7 +1,7 @@
 """À ta place : briques 3D réutilisables (Blender / bpy, moteur Cycles).
 Figurines modelées à la main, décors miniatures, lumière de cinéma.
 Chaque série change de MATIERE et de palette ; la construction reste la même."""
-import bpy, math
+import bpy, math, os
 from mathutils import Vector
 
 def rgb(h):
@@ -159,8 +159,26 @@ def camera(p, cible, focale=50, net=None, ouverture=1.8):
     c.dof.use_dof = True; c.dof.focus_distance = (Vector(net or cible)-Vector(p)).length; c.dof.aperture_fstop = ouverture
     bpy.context.scene.camera = o; return o
 
+_GPU = None
+def carte_graphique():
+    """Active la carte graphique s'il y en a une (Colab : OptiX, sinon CUDA). Sinon processeur. RENDU=cpu force le processeur."""
+    global _GPU
+    if _GPU == '' or os.environ.get('RENDU') == 'cpu': return False
+    try:
+        p = bpy.context.preferences.addons['cycles'].preferences   # à refaire à chaque fois : vider() remet les préférences à zéro
+        for t in ([_GPU] if _GPU else ['CUDA'] if os.environ.get('RENDU') == 'cuda' else ['OPTIX', 'CUDA']):
+            try: p.compute_device_type = t; p.refresh_devices()
+            except Exception: continue
+            if any(d.type == t for d in p.devices):
+                for d in p.devices: d.use = d.type == t
+                if not _GPU: print('CARTE GRAPHIQUE', t, [d.name for d in p.devices if d.use], flush=True)
+                _GPU = t; return True
+        p.compute_device_type = 'NONE'
+    except Exception as e: print('carte graphique indisponible :', e, flush=True)
+    _GPU = ''; return False
+
 def rendre(sortie, l=1080, h=1920, ech=64, fond='#05070c', exposition=0, rebonds=5):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = ech
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; g = carte_graphique(); s.cycles.device = 'GPU' if g else 'CPU'; s.cycles.denoising_use_gpu = bool(g); s.cycles.samples = ech
     s.cycles.use_adaptive_sampling = True; s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'
     s.cycles.max_bounces = rebonds; s.cycles.volume_bounces = 0; s.cycles.sample_clamp_indirect = 4
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = l, h, 100
