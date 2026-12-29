@@ -134,4 +134,5 @@ Style d'une série d'animation 3D de studio. **Sur cette branche, il remplace le
 - Après chaque image : la regarder, dire ce qui fait amateur, corriger, recommencer. Vérifier mains, bras croisés et contacts sous deux angles.
 - Les images déjà calculées sont sautées : couper le film en 3 morceaux lancés en même temps, et reprendre après une coupure.
 - Aucune simulation de tissu : le personnage est construit une fois, puis chaque pose se calcule en moins d'une seconde.
-- Temps du rendu final : à mesurer après le brouillon.
+- Temps mesurés (4 cœurs, 1080x1920, 24 échantillons, une image à la fois) : très gros plan 216 s, cour avec personnages 105 à 135 s, toits 47 s, ciel étoilé 41 s, écran coupé 26 s. Film de 10 s : environ 5 h 45. Brouillon en 360x640 : environ 25 min.
+- Mise au point : la vérifier sur chaque plan (iris, personnage qui arrive), avec `f` élevé (9) en très gros plan.
