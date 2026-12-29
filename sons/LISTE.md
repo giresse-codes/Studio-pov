@@ -1,6 +1,6 @@
-# Banque de sons : À ta place
+# Banque de sons commune à tous les projets de Studio-pov
 
-Vrais sons enregistrés, réutilisés dans toutes les séries, à la place des sons synthétisés.
+Vrais sons enregistrés, réutilisés dans tous les projets et toutes les branches du dépôt, à la place des sons synthétisés.
 Pour chaque son : nom du fichier, recherche à taper sur Pixabay, durée utile.
 
 ## 1. Musiques de fond (sans paroles, sans batterie forte)
