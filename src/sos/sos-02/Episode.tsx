@@ -144,7 +144,7 @@ const Schema: React.FC<{d: number; o: number; chaud?: boolean}> = ({d, o, chaud}
   return (
     <Ardoise chaud={chaud} duree={d} zoom={chaud ? [1.06, 1.1] : [1.0, 1.06]} lignes={[
       LC('ton PC', 340, 92, o, 6), L(360, 520, 72, [{t: chaud ? 'DÉPLOYER' : '(publier)', c: chaud ? 'jaune' : 'blanc'}], chaud ? 0 : o + 16, 8),
-      LC('HÉBERGEUR', 750, 116, o + 8, 8, 'jaune'), LC('nadia-pain.fr', 850, 76, o + 12, 9, 'vert'), LC('tout le monde', 1230, 92, chaud ? 2 : o + 40, 9),
+      LC('HÉBERGEUR', 772, 108, o + 8, 8, 'jaune'), LC('nadia-pain.fr', 862, 76, o + 12, 9, 'vert'), LC('tout le monde', 1230, 92, chaud ? 2 : o + 40, 9),
     ]}>
       <T d="M250 380V610M206 562L250 616L294 562" debut={o + 14} duree={9} c="jaune" ep={14} /><T d="M250 900V1120M206 1072L250 1126L294 1072" debut={chaud ? -99 : o + 40} duree={9} c="jaune" ep={14} />
       <T d="M90 650H880V890H90Z" debut={o + 10} duree={8} ep={9} />
@@ -217,7 +217,7 @@ const PlanVerite: React.FC<D> = ({d}) => <Ardoise chaud duree={d} zoom={[1.0, 1.
 /* ───── découpage (secondes de début) ───── */
 type Plan = {clair?: boolean; t: number; el: (d: number) => React.ReactNode; y?: number; sec?: boolean; sens?: number};
 const PLANS: Plan[] = [
-  {t: 0, el: (d) => <Accroche1 d={d} />, y: 1440, sec: true},
+  {t: 0, el: (d) => <Accroche1 d={d} />, clair: true, y: 1440, sec: true},
   {t: 1.17, el: (d) => <PlanNadia d={d} />, y: 1390},
   {t: 1.95, el: (d) => <LienTouche duree={d} tape={s(2.34 - 1.95)} />, clair: true, sens: -1},
   {t: 2.88, el: (d) => <PageErreur duree={d} />, clair: true, sec: true},
@@ -245,7 +245,7 @@ const PLANS: Plan[] = [
   {t: 46.14, el: (d) => <DeuxSites d={d} a={s(47.5 - 46.14)} b={s(48.24 - 46.14)} />},
   {t: 49.61, el: (d) => <Suite noms={P1('F49.61')} zoom={[1.04, 1.1]} vers={[0.55, 0.3]} duree={d} />, sens: -1},
   {t: 51.13, el: (d) => <DeuxSites d={d} a={-99} b={-99} fin />},
-  {t: 52.88, el: (d) => <PlanPlainte d={d} />, y: 1440, sec: true},
+  {t: 52.88, el: (d) => <PlanPlainte d={d} />, clair: true, y: 1440, sec: true},
   {t: 55.55, el: (d) => <PlanClasse d={d} />, y: 1390},
   {t: 56.95, el: (d) => <PlanQ1 d={d} />},
   {t: 58.83, el: (d) => <PlanQ2 d={d} />, sens: -1},
@@ -290,7 +290,7 @@ export const Sos02: React.FC = () => {
       <Etalonnage ambiance={chaud ? 'repare' : 'panne'} pulse={chaud ? rien : alerte ? 0.55 + 0.45 * Math.sin(f / 3.4) : 0.22} />
       {eclair > 0.02 && <AbsoluteFill style={{background: `rgba(255,226,160,${0.62 * eclair})`, mixBlendMode: 'screen'}} />}
       <Accroche lignes={ACCROCHE} fin={s(1.17)} />
-      {PLANS[Math.max(0, i)].clair && <AbsoluteFill style={{background: 'linear-gradient(180deg, transparent 66%, rgba(22,18,34,.7) 71.5%, rgba(22,18,34,.86) 100%)'}} />}
+      {PLANS[Math.max(0, i)].clair && <AbsoluteFill style={{background: PLANS[i].y ? 'linear-gradient(180deg, transparent 71.5%, rgba(22,18,34,.62) 76%, rgba(22,18,34,.8) 100%)' : 'linear-gradient(180deg, transparent 66%, rgba(22,18,34,.7) 71.5%, rgba(22,18,34,.86) 100%)'}} />}
       <SousTitresSOS mots={mots} cles={CLES} y={PLANS[Math.max(0, i)].y ?? 1360} />
       <Bande voix="videos/sos-02/voix.mp3" mots={mots} effets={effets} ambiance="ambiances/classe.mp3" musique="musiques/tech-leger.mp3" volAmbiance={0.12} volMusique={0.09} />
     </AbsoluteFill>
