@@ -64,5 +64,9 @@ Pour chaque son : nom du fichier, recherche à taper sur Pixabay, durée utile.
 | foule_choc | crowd gasp |
 | respiration_masque | oxygen mask breathing |
 
+## Déjà reçus (dans `sons/banque/`, non publié)
+musique_triste_pluie, musique_triste_2, musique_triste_3, musique_mystere_piano, musique_mystere_2, musique_tension_1, 2 et 3, choc_grave, choc_long, flashback, coeur, cles, papier, tissu, carton, horloge, porte_grince, grille_prison, voiture_passe.
+Encore utiles pour 1.1 : pluie_rue, pluie_fenetre, orage, plouf, prison, fleuve.
+
 ## Licence
 Le dépôt est public. La licence Pixabay interdit de redistribuer les fichiers seuls : ne pas les pousser ici tant que le dépôt est public.
