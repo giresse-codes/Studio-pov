@@ -134,7 +134,7 @@ class Film:
         for o in F.cour: o.hide_render = deux or 143 <= f < 178
         F.nuit.hide_render = not (140 <= f < 178); F.nuit.location = (NX, YS+1.3, 1.25); [v.outputs[0].__setattr__('default_value', ray) for v in F.rayon]
         for o in F.scene2: o.hide_render = not deux
-        F.i.montrer(f >= 74 and not 132 <= f < 178); F.n.montrer(True); sc.world = F.plat if deux else F.monde; [n_.inputs[1].__setattr__('default_value', .80*(1-.55*vi)) for n_ in F.monde.node_tree.nodes if n_.type == 'BACKGROUND' and n_.inputs[0].links and n_.inputs[0].links[0].from_node.type == 'VALTORGB']
+        F.i.montrer(f >= 74 and not 132 <= f < 182); F.n.montrer(not 178 <= f < 182); sc.world = F.plat if deux else F.monde; [n_.inputs[1].__setattr__('default_value', .80*(1-.55*vi)) for n_ in F.monde.node_tree.nodes if n_.type == 'BACKGROUND' and n_.inputs[0].links and n_.inputs[0].links[0].from_node.type == 'VALTORGB']
         F.sol.data.energy = 4.7*(1-.82*vi) if not deux else 2.6; ce = np.array([NX, YS, 1.42]) if f < 100 or 132 <= f < 178 else np.array([0, YS if f < 178 else -1.4, 1.45]); rose = np.array(rgb('#ff5fae')[:3]); lil = np.array(rgb('#8f7bff')[:3])
         for q, (l, (p, w, co)) in enumerate(zip(F.lum, F.lum0)): l.location = ce+p; co = np.array(co); l.data.energy = w*(1+(4.5 if q < 2 else .9)*vi)*(1.25 if deux else 1); l.data.color = tuple(co*(1-vi)+(rose if q < 2 else lil*.6+co*.4)*vi)
         e = max(0., f-227); on = f >= 227; F.ecl.hide_render = not on; k = (.25+1.25*(1-math.exp(-e*.9)))*(1 if f < 233 else max(.55, 1-(f-233)*.08)); F.ecl.scale = (k, k, k); F.ecl.location = (0, -1.15, 1.62*F.n.taille/1.68); F.ecl.rotation_euler = (0, e*.02, 0); F.flash.location = (0, -1.75, 1.6); F.flash.data.energy = 22*math.exp(-e*.35) if on else 0
