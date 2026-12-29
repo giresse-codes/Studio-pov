@@ -30,7 +30,7 @@ const Frappe: React.FC<{t: string; de: number; a: number; cles?: string[]}> = ({
   return <>{parts.map((x, i) => <span key={i} style={{color: cles.includes(x) ? '#8a4b00' : undefined}}>{x}</span>)}{f % 16 < 9 && f < a + 20 && <span style={{color: '#e2564a'}}>|</span>}</>;
 };
 
-const EnTete: React.FC<{titre: string}> = ({titre}) => (
+export const EnTete: React.FC<{titre: string}> = ({titre}) => (
   <div style={{...R, left: -200, right: -200, top: -200, height: 450, paddingLeft: 200, background: '#1a1f2c', borderBottom: '3px solid #2b3244'}}>
     {['#ff6159', '#ffbd2e', '#28c941'].map((c, i) => <div key={c} style={{...R, left: 264 + i * 48, top: 382, width: 28, height: 28, borderRadius: 20, background: c}} />)}
     <div style={{...R, left: 426, top: 364, fontFamily: FONT, fontWeight: 600, fontSize: 48, color: '#cdd5ea'}}>{titre}</div>
@@ -80,7 +80,7 @@ export const DixFichiers: React.FC<{duree: number}> = ({duree}) => {
   );
 };
 
-const Curseur: React.FC<{x: number; y: number; clic?: number}> = ({x, y, clic = 0}) => (
+export const Curseur: React.FC<{x: number; y: number; clic?: number}> = ({x, y, clic = 0}) => (
   <svg width={130} height={150} viewBox="0 0 52 60" style={{...R, left: x, top: y, transform: `scale(${1 - 0.18 * clic})`, transformOrigin: '0 0', filter: 'drop-shadow(0 8px 10px rgba(0,0,0,.45))'}}><path d="M3 3V46L14 36L21 53L29 50L22 33H37Z" fill="#17181d" stroke="#fff" strokeWidth={3.4} strokeLinejoin="round" /></svg>
 );
 

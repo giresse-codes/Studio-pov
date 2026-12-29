@@ -4,20 +4,20 @@ import {FONT} from '../../lib/fonts';
 
 /* Dessins du site de Nadia (1340 x 800) et de son appel (470 x 1000). Tout en code. */
 
-const Croissant: React.FC<{x: number; y: number; e: number; rot?: number}> = ({x, y, e, rot = 0}) => (
+export const Croissant: React.FC<{x: number; y: number; e: number; rot?: number}> = ({x, y, e, rot = 0}) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${e})`}>
     <path d="M-100 34C-96-40-46-78 0-78S96-40 100 34C104 52 84 58 74 42 56 6 28-8 0-8S-56 6-74 42C-84 58-104 52-100 34Z" fill="#d98a35" />
     <path d="M-88 14C-76-32-42-64 0-66 44-64 76-32 88 14 66-24 36-38 0-38S-66-24-88 14Z" fill="#f2b562" />
     {[-62, -24, 24, 62].map((q) => <path key={q} d={`M${q * 1.18} ${-62 + Math.abs(q) * 0.72}Q${q * 0.9} ${-30 + Math.abs(q) * 0.42} ${q * 0.72} ${-8 + Math.abs(q) * 0.34}`} stroke="#a85f1c" strokeWidth={6} fill="none" strokeLinecap="round" />)}
   </g>
 );
-const Pain: React.FC<{x: number; y: number; e: number}> = ({x, y, e}) => (
+export const Pain: React.FC<{x: number; y: number; e: number}> = ({x, y, e}) => (
   <g transform={`translate(${x} ${y}) scale(${e})`}>
     <ellipse rx={104} ry={54} fill="#c67a2e" /><ellipse cy={-9} rx={92} ry={40} fill="#e6a552" />
     {[-46, 0, 46].map((q) => <path key={q} d={`M${q - 16} 14Q${q} -18 ${q + 20} -34`} stroke="#fbe3b5" strokeWidth={11} fill="none" strokeLinecap="round" />)}
   </g>
 );
-const Tarte: React.FC<{x: number; y: number; e: number}> = ({x, y, e}) => (
+export const Tarte: React.FC<{x: number; y: number; e: number}> = ({x, y, e}) => (
   <g transform={`translate(${x} ${y}) scale(${e})`}>
     <ellipse cy={14} rx={92} ry={48} fill="#b96f2a" /><ellipse rx={92} ry={46} fill="#e9b065" /><ellipse rx={74} ry={35} fill="#f7dfae" />
     {[[-40, 2], [-12, -14], [16, 4], [42, -10], [-14, 14], [40, 14]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={15} fill="#d3342f" />)}
@@ -25,7 +25,7 @@ const Tarte: React.FC<{x: number; y: number; e: number}> = ({x, y, e}) => (
 );
 
 /** chute : 0 = page intacte, > 0 = secondes depuis la panne (chaque bloc tombe, il ne reste que du blanc) */
-export const PageNadia: React.FC<{chute?: number}> = ({chute = 0}) => {
+export const PageNadia: React.FC<{chute?: number; bandeau?: string}> = ({chute = 0, bandeau = '#8a3b2a'}) => {
   const tombe = (i: number) => {
     const t = Math.max(0, chute - rand(i + 3) * 0.16);
     return {transform: `translate(${(rand(i) - 0.5) * 260 * t} ${2600 * t * t}) rotate(${(rand(i + 9) - 0.5) * 150 * t})`, opacity: Math.max(0, 1 - Math.max(0, t - 0.34) * 9)};
@@ -38,7 +38,7 @@ export const PageNadia: React.FC<{chute?: number}> = ({chute = 0}) => {
   return (
     <svg width={1340} height={800} viewBox="0 0 1340 800" style={{background: '#fff'}}>
       <rect width={1340} height={800} fill="#fdf3e1" opacity={Math.max(0, 1 - chute * 7)} />
-      <B i={1} o="670px 60px"><rect width={1340} height={112} fill="#8a3b2a" /><Txt x={48} y={78} fontSize={62} fill="#fff3dc">Boulangerie Nadia</Txt></B>
+      <B i={1} o="670px 60px"><rect width={1340} height={112} fill={bandeau} /><Txt x={48} y={78} fontSize={62} fill="#fff3dc">Boulangerie Nadia</Txt></B>
       <B i={2} o="1130px 60px"><rect x={960} y={24} width={336} height={66} rx={33} fill="#ffc64b" /><Txt x={1128} y={71} fontSize={40} textAnchor="middle" fill="#5b2416">Commander</Txt></B>
       <B i={3} o="400px 250px"><Txt x={48} y={228} fontSize={78} fill="#5b2416">Tout chaud,</Txt><Txt x={48} y={312} fontSize={78} fill="#c9502f">dès 7 heures.</Txt></B>
       <B i={4} o="1030px 250px"><circle cx={1040} cy={262} r={136} fill="#ffdf9a" /><Croissant x={1040} y={272} e={1.35} rot={-12} /></B>

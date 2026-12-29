@@ -172,7 +172,7 @@ def fond_classe():
     cadre_vide((.55, 2.65), 1.15, .8, .05, .04, (cx, cz), y+.03); boite((.55, y+.01, 2.65), (1.15, .02, .8), fine('affiche', '#4b8d93', '#7db3ad', None or (.7, .8), .05, 3), arrondi=0)
     for a, b, w, h, c in ((-.25, .1, .36, .26, '#f0d9a0'), (.12, -.08, .3, .34, '#e6b56a'), (.36, .16, .24, .2, '#f0d9a0')): sphere((.55+a, y+.022, 2.65+b), .5, uni('terre'+c, c, .8), ech=(w, .008, h))
 
-PLANS = ('leo', 'eleves', 'horloge', 'large', 'tableau', 'bureau', 'telephone', 'prof', 'moyen')
+PLANS = ('leo', 'ines', 'eleves', 'horloge', 'large', 'tableau', 'bureau', 'telephone', 'prof', 'moyen')
 def construire(plan, amb, prof=None, tel=(0, 0, 0), leo=None, ines=None, gens=True):
     """Décor, objets, vrais humains (equipe.py), lumière et cadrage. Rend les personnages construits, pour rejouer()."""
     import equipe
@@ -181,11 +181,12 @@ def construire(plan, amb, prof=None, tel=(0, 0, 0), leo=None, ines=None, gens=Tr
     if plan in ('large', 'prof', 'moyen') and gens:
         G['prof'] = equipe.PROF(**(prof or {}))
         if plan != 'prof': table(-.98, -.98); table(1., -.98); tabourets(); cahiers(); G['leo'] = equipe.LEO(**(leo or {})); G['ines'] = equipe.INES(**(ines or {}))
-    if plan in ('leo', 'eleves'): fond_classe()
+    if plan in ('leo', 'ines', 'eleves'): fond_classe()
     lumieres2(amb, plan); r = amb == 'repare'
     if plan == 'leo': camera((-.30, 1.0, 1.66), (-.80, -1.6, 1.42), 72, net=(-.93, -1.62, 1.4), ouverture=2)
+    if plan == 'ines': camera((.40, 1.0, 1.56), (.98, -1.6, 1.30), 72, net=(.95, -1.62, 1.36), ouverture=2)
     if plan == 'eleves': camera((-.12, 1.75, 1.62), (-.14, -1.6, 1.30), 57, net=(-.3, -1.65, 1.35), ouverture=1.8)
-    if plan in ('leo', 'eleves'): X = -.93 if plan == 'leo' else -.15; lampe((X+1.2, .7, 2.5), (X, -1.65, 1.3), 48 if r else 70, '#ffe4c4' if r else '#fff0e6', 1.1); lampe((X-1.5, -3.2, 2.7), (X, -1.65, 1.35), 90 if r else 80, '#ffc98a' if r else '#ff4a35', .4); lampe((0, -2.6, 3.8), (0, -4.6, 1.8), 75 if r else 34, '#ffe6c8' if r else '#7f9bff', 1.6)
+    if plan in ('leo', 'ines', 'eleves'): X = {'leo': -.93, 'ines': .95}.get(plan, -.15); lampe((X+1.2, .7, 2.5), (X, -1.65, 1.3), 48 if r else 70, '#ffe4c4' if r else '#fff0e6', 1.1); lampe((X-1.5, -3.2, 2.7), (X, -1.65, 1.35), 90 if r else 80, '#ffc98a' if r else '#ff4a35', .4); lampe((0, -2.6, 3.8), (0, -4.6, 1.8), 75 if r else 34, '#ffe6c8' if r else '#7f9bff', 1.6)
     if plan == 'horloge': camera((1.0, -.4, 3.75), (1.03, 2.5, 4.08), 100, net=(1.05, 2.48, 4.12), ouverture=4)
     if plan in ('large', 'prof', 'moyen'): lampe((.5, -1.3, 2.7), (-.62, 1.35, 1.8), 15 if r else 16, '#ffe9d2' if r else '#dfe8ff', .9)   # visage du prof toujours lisible
     if plan == 'large': camera((.03, -6.9, 2.4), (.05, 1.2, 1.86), 47, net=(-.5, 1.1, 1.8), ouverture=2.8)

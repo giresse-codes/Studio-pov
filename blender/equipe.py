@@ -23,6 +23,7 @@ GESTES.update({'stop_G': ((.27, -.46, 1.58), (.06, -.12, 1), (0, -1, .1), OUVERT
  'droite_G': ((.30, -.42, 1.60), (.82, -.30, .38), (-.1, -.7, -.5), INDEX, (.40, .30, -.9)), 'invite_G': ((.31, -.44, 1.36), (.40, -.85, .30), (-.2, -.1, 1), OUVERTE, (.5, .4, -.8)),
  'table_D': ((-.20, -.50, 1.16), (.45, -.85, -.12), (.1, 0, -1), REPOS, (-.7, .2, -.5)), 'table_G': ((.24, -.47, 1.16), (-.55, -.75, -.12), (-.1, 0, -1), REPOS, (.7, .2, -.5)),
  'leve_D': ((-.36, -.16, 1.93), (-.03, -.08, 1), (.1, -1, 0), OUVERTE, (-.9, -.1, -.3)), 'leve_mi': ((-.42, -.36, 1.50), (-.05, -.30, 1), (.1, -1, .2), OUVERTE, (-.8, .1, -.6))})
+GESTES.update({'pose_ines_D': ((-.16, -.50, 1.11), (.5, -.8, -.1), (0, 0, -1), REPOS, (-.6, .2, -.5)), 'demande_D': ((-.21, -.48, 1.36), (-.22, -.80, .55), (.25, -.35, .9), OUVERTE, (-.6, .3, -.7))})
 def geste(h, cote, nom):
     c, d, p, m, k = GESTES[nom] if isinstance(nom, str) else nom; h.bras(cote, c, d, p, m, k); return h
 def habits_prof(): return dict(j=H.pantalon('#2a2f45', '#434b69'), l=H.col_chemise('#dfe7ef', .026), p=H.pull('#c2410c', '#d9571a', bas=.045, col=-.062), c=H.chaussures('#e2dbcd'))
@@ -43,7 +44,8 @@ def LEO(pos=(-.93, -1.70, -.46), rot=math.pi-.10, tete=(0, 0, -.35), regard=(0, 
     h = assis(H.Humain(pos, rot, sexe=1, age=20, taille=2.0, ethnie={'caucasian': .7, 'african': .3}, muscle=.45, poids=.36, visage=VISAGES['leo'], stylise=.45), .12).expression(expr, clignement=clignement); h.tourner('buste', x=dos).tourner('tete', *tete).regard(*regard)
     geste(h, 'D', droite); geste(h, 'G', gauche)
     return h.construire(dict(j=H.pantalon('#2c4468', '#557199'), p=H.pull('#d08a12', '#e3a62a', bas=.03, col=-.050, mat=H.mat_tissu('sweat', '#d08a12', '#e3a62a', 'toile', .9)), h=H.capuche('#c98410', '#dd9c20'), c=H.chaussures('#3a4a5c')) if tenue else {}, peau=('#c99a78', '#a05c50'), chaud='#c0644a', iris=('#2f3b1e', '#6f7a3c'), cheveux=dict(coul='#24120a', melange='#4d2c19', style='boucles', long=.058, n=32000, boucles=1300), graine=3, sim=sim)
-def INES(pos=(.95, -1.70, -.40), rot=math.pi+.10, tete=(0, 0, .35), regard=(0, 0), expr='neutre', sim=True, tenue=True, dos=.05, clignement=0):
+def INES(pos=(.95, -1.70, -.40), rot=math.pi+.10, tete=(0, 0, .35), regard=(0, 0), expr='neutre', sim=True, tenue=True, dos=.05, clignement=0, droite=None):
     h = assis(H.Humain(pos, rot, sexe=0, age=20, taille=1.9, ethnie={'african': .7, 'caucasian': .3}, muscle=.40, poids=.38, visage=VISAGES['ines'], stylise=.45), .0).expression(expr, clignement=clignement); h.tourner('buste', x=dos).tourner('tete', *tete).regard(*regard)
     h.bras('D', (-.16, -.50, 1.11), (.5, -.8, -.1), (0, 0, -1), REPOS, (-.6, .2, -.5)); h.bras('G', (.24, -.46, 1.11), (-.6, -.7, -.1), (0, 0, -1), REPOS, (.6, .2, -.5))
+    if droite: geste(h, 'D', droite)
     return h.construire(dict(j=H.pantalon('#1f2430', '#39414f'), p=H.pull('#c94a3a', '#de6a55', bas=.05, typ='cotes', col=-.012), b=H.bijoux(), c=H.chaussures('#efe8da')) if tenue else {}, peau=('#8a5638', '#7a3b34'), chaud='#9c4a30', iris=('#1f0f07', '#5a3218'), cheveux=dict(coul='#080504', melange='#1c100b', style='chignon', n=14000, haut=.9, chignon=.043), graine=4, sim=sim)
