@@ -18,6 +18,11 @@ def son(nom, a=0, b=None, fa=.006, fb=.08, bas=45, haut=None):
 def musique(nom, a, d, fa=.8, fb=.05, bas=70):
     """Même volume perçu pour toutes : mesuré au-dessus de 250 Hz (ce qu'un téléphone fait entendre)."""
     x = filtre(lire(nom)[int(a*SR):int((a+d)*SR)], bas); y = filtre(x, 250); p = np.sqrt((y**2).mean())+.35*np.sqrt((x**2).mean()); return fondu(x/p, fa, fb)
+def ambiance(nom, a, b, d, fa=.25, fb=.12, bas=60):
+    """Fond continu de d secondes tiré de l'extrait a-b, bouclé en fondu enchaîné, volume perçu constant."""
+    x = filtre(lire(nom)[int(a*SR):int(b*SR)], bas); x = x/np.sqrt((filtre(x, 200)**2).mean()); k = int(.6*SR); n = int(d*SR); r = np.sqrt(np.linspace(0, 1, k))[:, None]; o = x.copy()
+    while len(o) < n: o = np.concatenate([o[:-k], o[-k:]*r[::-1]+x[:k]*r, x[k:]])
+    return fondu(o[:n], fa, fb)
 def poser(m, s, t, g=1.):
     i = int(t*SR); s = s[:max(0, len(m)-i)]; m[i:i+len(s)] += s*g
 def enveloppe(v, lisse=.12):

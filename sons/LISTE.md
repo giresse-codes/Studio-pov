@@ -66,7 +66,11 @@ Pour chaque son : nom du fichier, recherche à taper sur Pixabay, durée utile.
 
 ## Déjà reçus (dans `sons/banque/`, non publié)
 musique_triste_pluie, musique_triste_2, musique_triste_3, musique_mystere_piano, musique_mystere_2, musique_tension_1, 2 et 3, choc_grave, choc_long, flashback, coeur, cles, papier, tissu, carton, horloge, porte_grince, grille_prison, voiture_passe.
-Encore utiles pour 1.1 : pluie_rue, pluie_fenetre, orage, plouf, prison, fleuve.
+pluie_fenetre, pluie_orage, pluie_voiture (essuie-glaces), tonnerre, plouf, bureau, eau, prison, freins_choc (0 à 1,4 s seulement : freins, jamais l'impact), porte_toc.
+musique_urgence, musique_piano_cordes, musique_emotion, musique_voiture, musique_hopital, musique_danse.
+pas_parquet, sonnerie (mélodie de téléphone), musique_motivation, musique_nuit, musique_sombre, musique_matin.
+Des musiques malgré leur nom d'origine : musique_foule, respiration. À vérifier à l'oreille : foule_stade.
+Encore à trouver, seulement quand un épisode en a besoin : téléphone qui vibre, respiration dans un masque, murmure de salle, foule surprise, chaise qui grince, oiseaux du matin.
 
 ## Licence
-Le dépôt est public. La licence Pixabay interdit de redistribuer les fichiers seuls : ne pas les pousser ici tant que le dépôt est public.
+Le dépôt est public. La licence Pixabay interdit de redistribuer les fichiers seuls : ne jamais les pousser ici. Ils sont gardés dans le dépôt privé `sons-a-ta-place` : au début d'une session, le cloner et copier ses fichiers dans `sons/banque/`. Ne jamais redemander un son déjà dans la liste.
