@@ -76,12 +76,12 @@ def phares_fuite(nom):
     r = lampe((0, 0, 0), (0, -5, -.5), 60, '#ff2a14', .25, 'SPOT', 110); r.parent = v; r.location = (0, 1.3, .55); r.rotation_euler = Vector((0, 3, -1.2)).to_track_quat('-Z', 'Y').to_euler(); camera((-.15, -3.6, 1.05), (0, 2.2, .78), 46, net=(-.4, -.4, .5), ouverture=2.6)
     def pose(i): v.location.y = 1.9+i*.13+i*i*.0022; pl.location = (.03*(i % 5), 0, -.37*(i*3 % 7)/7)
     return .75, pose, seq((0, 36, 2)), None
-def commi(cam):
-    commissariat(); p = MALIK_JEUNE((0, -.42, 0), 0); p.tourner('buste', x=.12); p.expression('triste', force=.6); p.regard(0, 0)
+def commi(cam, bas=0.):   # bas : assis derrière le comptoir (jambes cachées)
+    commissariat(); p = MALIK_JEUNE((0, -.42, -bas), 0); p.tourner('buste', x=.12); p.expression('triste', force=.6); p.regard(0, 0)
     p.bras('D', p.loc((-.20, -.86, .835)), (.35, -.93, -.05), (.1, 0, -1), ((.12, .2, .12),)*4, (-.9, .3, -.1)); p.bras('G', p.loc((.20, -.86, .835)), (-.35, -.93, -.05), (-.1, 0, -1), ((.12, .2, .12),)*4, (.9, .3, -.1)); habiller_malik_jeune(p)
     lampe((.46, -1.05, 1.08), (.05, -.5, 1.5), 9, '#ffb35c', .12, 'POINT', reflet=False); lampe((1.4, -2.3, 2.1), (0, -.4, 1.5), 58, '#ffb068', .6); lampe((-1.7, -2.1, 2.5), (0, -.4, 1.5), 85, '#7ea2f0', .9); lampe((-.8, 1.2, 2.9), (0, -.4, 1.6), 46, '#8fb4ff', .4, reflet=False); g = lampe((-2.4, .8, 2.4), (.4, 1.6, 1.9), 0, '#2f62ff', .3, reflet=False); camera(*cam[0], **cam[1]); return p, g
 def police():
-    p, g = commi((((.1, -4.2, 1.5), (.02, -.3, 1.30), 78), dict(net=(0, -.6, 1.6), ouverture=4)))
+    p, g = commi((((.1, -4.2, 1.42), (.02, -.3, 1.12), 88), dict(net=(0, -.6, 1.3), ouverture=4)), .34)
     def pose(i): g.data.energy = 60*max(0, math.sin(i*.52))**3; tx, tz, x, z = interp({0: (.02, -.22, -.25, -.05), 13: (.02, -.22, -.25, -.05), 17: (.26, 0, 0, -.2), 33: (.27, 0, 0, -.2), 37: (.02, 0, 0, .02), 49: (.0, 0, 0, .02)}, i); jeu(p, 'triste', .65, cl(i, 25), (tx, 0, tz), (x, z))
     return .7, pose, seq((0, 13, 6), (13, 19, 2), (22, 28, 1), (32, 39, 2), (43, 49, 5)), None
 def moi():
@@ -113,7 +113,7 @@ def papier():
     def pose(i): plier(interp({0: (.0,), 17: (0.,), 22: (.3,), 30: (.95,), 34: (1.,), 49: (1.,)}, i)[0])
     return .55, pose, [0, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 33], None
 def phrase():
-    h, o, plier = mains_lettre(1.); camera((.0, -.32, 1.62), (-.004, .02, 1.243), 42, net=(0, .02, 1.24), ouverture=8)
+    h, o, plier = mains_lettre(1.); camera((.016, -.32, 1.62), (.012, .02, 1.243), 35, net=(0, .02, 1.24), ouverture=8)
     def pose(i): o.rotation_euler = (.62+.005*math.sin(i*1.7), .005*math.sin(i*2.3), .03)
     return .55, pose, [0, 6, 12, 18, 24, 30, 36, 42, 48], lambda: [o]
 def gros_toi(f=1.):
