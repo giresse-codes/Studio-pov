@@ -6,13 +6,14 @@ mots = json.load(open(os.path.join(R0, 'videos', '1.3', 'mots.json'))); G = grou
 cles = {'clé', 'tué', 'père', 'poche', "d'inès", 'inès', 'frère', 'sourit', 'non', 'lèves', 'chaise', 'mère', 'moi', 'lâche', 'dehors', 'soleil', 'tout', 'toi', 'vite', 'mort', 'respires', 'mens', 'reste', 'réponds', 'quoi'}
 C = [(0, 'g7', 'd7'), (25.94, 'g8', None), (27.6, 'g8', 'd8'), (36.8, None, None), (44.66, 'g9', None), (57.15, None, None), (61.95, 'g9', None), (63.62, 'g9', 'd9'), (69.05, None, None), (75.16, 'g9', 'd9')]
 Y_ = {'poche': .755, 'fin': .755, 'mains': .755, 'lache': .74, 'voit_main': .755}     # la clé ou les mains restent visibles
+EXP = {'debout': 1.45, 'barre': 1.2, 'leve': 1.15, 'lache': 1.25, 'entre': 1.12}
 SEC = {'visage': .003, 'derriere': .0010, 'phares': .002, 'explose': .0022, 'frappe': .0012}     # tremblement de la caméra
 y_, x_ = np.mgrid[0:H, 0:L]; r_ = np.hypot((x_-L/2)/(L*.62), (y_-H*.45)/(H*.56)); VIG = np.clip(1.10-.62*np.clip(r_-.5, 0, 1)**1.3*1.6, .2, 1)[..., None].astype(np.float32); VN = np.clip(1.04-.22*np.clip(r_-.5, 0, 1), .8, 1)[..., None].astype(np.float32)
 @functools.lru_cache(40)
 def liste(n, s): return json.load(open(f'{R}/{s}/film/{n}.json'))
 def pose(n, i, s): return f'{R}/{s}/film/{n}_{max(u for u in liste(n, s) if u <= i):03d}.png'
 def partie(im, a=1.):
-    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((500, 285), 'Partie 3/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(120*a))); im.alpha_composite(c)
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((172, 400), 'Partie 3/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(120*a))); im.alpha_composite(c)
 def image(f):
     t = f/IPS
     if f >= N-3: return Image.new('RGB', (L, H))
@@ -21,13 +22,14 @@ def image(f):
     im = cadrer(im, z0+(z1-z0)*us, s*T[k, 0]+dx*(us-.5), s*T[k, 1]+dy*(us-.5)); A = np.asarray(im, np.float32)
     if so: lu = A@np.array([.3, .59, .11], np.float32); A = (A*.76+lu[..., None]*.24*np.array([.92, 1., 1.12], np.float32))*VIG
     else: A = A*VN
+    if n in EXP: A = 255*(1-(1-np.clip(A/255, 0, 1))**EXP[n])                                     # on relève les visages trop sombres
     if n == 'phares' and t-d < .4: A = A*min(1, .2+(t-d)*2)                                        # on entre dans le souvenir
     if n == 'soleil' and t-d < .5: A = A+190*math.exp(-(t-d)*9)                                   # le jour, d'un coup
     im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).convert('RGBA'); j = max(i for i, c in enumerate(C) if c[0] <= t); c = C[j]; av = C[j-1] if j else (0, None, None); dt = t-c[0]
     for q, (x, y, a, h, dr) in ((1, (50, 236, 3.2, 176, False)), (2, (914, 250, -2.2, 160, True))):
         if c[q]: etiquette(im, f'{ET}/{c[q]}.png', x, y, a, h, droite=dr, t=min(1, .35+t) if j == 0 else (min(1, dt) if av[q] != c[q] else 1))
     if t < 2: partie(im, min(1, (2-t)*4))
-    if t < 1.70: sous_titre(im, ['Tu', 'es', 'assis', 'au', 'tribunal.'], 9, cles, 108)
+    if t < 1.70: sous_titre(im, ['Tu', 'es', 'assis', 'au', 'tribunal.'], 9, cles, 108, y=.74)
     else:
         for a, b, w in G:
             w = [q for q in w if q['d'] >= 1.7]
