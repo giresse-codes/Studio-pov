@@ -18,6 +18,7 @@ import {DUREE_EXTRAIT, Sos01Classe, Sos01Extrait, Sos01Tableau} from './sos/sos-
 import {DUREE_SOS_01, Sos01} from './sos/sos-01/Episode';
 import {DUREE_SOS_02, Sos02} from './sos/sos-02/Episode';
 import {DUREE_SOS_03, Sos03} from './sos/sos-03/Episode';
+import {DUREE_SOS_04, Sos04} from './sos/sos-04/Episode';
 
 export const Root: React.FC = () => (
   <>
@@ -45,6 +46,7 @@ export const Root: React.FC = () => (
     <Composition id="sos-01" component={Sos01} durationInFrames={DUREE_SOS_01} fps={FPS} width={W} height={H} />
     <Composition id="sos-02" component={Sos02} durationInFrames={DUREE_SOS_02} fps={FPS} width={W} height={H} />
     <Composition id="sos-03" component={Sos03} durationInFrames={DUREE_SOS_03} fps={FPS} width={W} height={H} />
+    <Composition id="sos-04" component={Sos04} durationInFrames={DUREE_SOS_04} fps={FPS} width={W} height={H} />
     <Composition id="sos-01-extrait" component={Sos01Extrait} durationInFrames={DUREE_EXTRAIT} fps={FPS} width={W} height={H} />
     <Composition id="sos-01-tableau" component={Sos01Tableau} durationInFrames={30} fps={FPS} width={W} height={H} />
     <Composition id="sos-01-classe" component={Sos01Classe} durationInFrames={30} fps={FPS} width={W} height={H} />
