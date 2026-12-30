@@ -13,7 +13,7 @@ y_, x_ = np.mgrid[0:H, 0:L]; r_ = np.hypot((x_-L/2)/(L*.62), (y_-H*.45)/(H*.56))
 def liste(n, s): return json.load(open(f'{R}/{s}/film/{n}.json'))
 def pose(n, i, s): return f'{R}/{s}/film/{n}_{max(u for u in liste(n, s) if u <= i):03d}.png'
 def partie(im, a=1.):
-    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((172, 400), 'Partie 3/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(120*a))); im.alpha_composite(c)
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((172, 436), 'Partie 3/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(120*a))); im.alpha_composite(c)
 def image(f):
     t = f/IPS
     if f >= N-3: return Image.new('RGB', (L, H))
