@@ -26,7 +26,7 @@ def sous_titre(im, mots, actif, cle, taille=84, y=.68, coul=(84, 150, 255)):
     for l in ligs:
         x = 500-(sum(w for *_, w in l)+esp*(len(l)-1))/2      # centré dans la zone libre (bouton TikTok à droite)
         for i, m, w in l:
-            if i <= actif: pos.append((x, yy, m, m.strip(' .,!?…:').lower() in cle, i == actif))
+            if i <= actif: pos.append((x, yy, m, m.strip(' \u00a0\u202f.,!?…:«»').lower() in cle, i == actif))
             x += w+esp
         yy += taille*1.08
     for x, yy, m, *_ in pos: dc.text((x, yy+5), m, font=f, fill=(0, 0, 0, 235), anchor='lm', stroke_width=5, stroke_fill=(0, 0, 0, 200))

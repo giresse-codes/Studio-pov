@@ -33,7 +33,7 @@ def image(f):
     elif not (n == 'message' and t > 64.9):          # le message se lit sur le téléphone
         for a, b, w in G:
             w = [q for q in w if q['d'] >= 2.17]
-            if w and max(a, 2.18) <= t < b: sous_titre(im, [q['m'] for q in w], sum(q['d'] <= t+.03 for q in w)-1, cles, 88 if len(w) > 3 or sum(len(q['m']) for q in w) > 14 else 104, y=.755 if n in BAS else .68)
+            if w and max(a, 2.18) <= t < b: sous_titre(im, [q['m'] for q in w], sum(q['d'] <= t+.03 for q in w)-1, cles, 76 if n == 'fin' else 88 if len(w) > 3 or sum(len(q['m']) for q in w) > 14 else 104, y=.755 if n in BAS else .55 if n == 'fin' else .68)
     return im.convert('RGB')
 if __name__ == '__main__':
     if sys.argv[1] == 'image': image(int(float(sys.argv[2])*IPS)).save(sys.argv[3])
