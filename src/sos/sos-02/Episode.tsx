@@ -31,27 +31,27 @@ const ECLAIRS = [38.13, 64.5];
 const estChaud = (f: number) => CHAUD.some(([a, b]) => f >= s(a) && f < s(b));
 
 /* ───── briques ───── */
-const Ardoise: React.FC<{lignes?: Ligne[]; chaud?: boolean; zoom?: [number, number]; vers?: Pt; duree: number; dx?: number; children?: React.ReactNode; dessus?: React.ReactNode}> = ({lignes = [], chaud, zoom = [1, 1.05], vers = [0.45, 0.4], duree, dx = 0, children, dessus}) => {
+export const Ardoise: React.FC<{lignes?: Ligne[]; chaud?: boolean; zoom?: [number, number]; vers?: Pt; duree: number; dx?: number; children?: React.ReactNode; dessus?: React.ReactNode}> = ({lignes = [], chaud, zoom = [1, 1.05], vers = [0.45, 0.4], duree, dx = 0, children, dessus}) => {
   const f = useCurrentFrame();
   return <Cadre zoom={interpolate(f, [0, duree], zoom)} vers={vers} dx={dx}><Image src={chaud ? 'tableau-repare' : 'tableau-panne'} />{dessus}<Tableau lignes={lignes} l={1080} h={1920}>{children}</Tableau></Cadre>;
 };
 /** Suite de poses (12 par seconde) prises dans la bibliothèque */
-const Suite: React.FC<{noms: string[]; zoom: [number, number]; vers: Pt; duree: number; punch?: number}> = ({noms, zoom, vers, duree, punch}) => {
+export const Suite: React.FC<{noms: string[]; zoom: [number, number]; vers: Pt; duree: number; punch?: number}> = ({noms, zoom, vers, duree, punch}) => {
   const f = useCurrentFrame();
   const nom = noms[Math.min(noms.length - 1, Math.floor(f / 2.5))];
   const z = interpolate(f, [0, duree], zoom, {easing: Easing.out(Easing.quad)}) * (punch === undefined ? 1 : 1 + 0.1 * prog(f, punch, 5));
   return <Cadre zoom={z} vers={vers}>{[...new Set(noms)].map((x) => <div key={x} style={{opacity: x === nom ? 1 : 0}}><Image src={x} /></div>)}</Cadre>;
 };
 const P1 = (k: keyof typeof poses) => (poses[k] as string[]).map((x) => `sos-01/${x}`);
-const serie = (d: string, k: string, a: number, b: number) => Array.from({length: b - a + 1}, (_, i) => `${d}/${k}${nn(a + i)}`);
-const L = (x: number, y: number, taille: number, bouts: Bout[], debut: number, duree: number): Ligne => ({x, y, taille, bouts, debut, duree});
-const centre = (t: string, taille: number, cx = 486) => cx - (t.length * taille * 0.6) / 2;
-const LC = (t: string, y: number, taille: number, debut: number, duree: number, c?: Bout['c']): Ligne => L(centre(t, taille), y, taille, [{t, c}], debut, duree);
-type D = {d: number};
+export const serie = (d: string, k: string, a: number, b: number) => Array.from({length: b - a + 1}, (_, i) => `${d}/${k}${nn(a + i)}`);
+export const L = (x: number, y: number, taille: number, bouts: Bout[], debut: number, duree: number): Ligne => ({x, y, taille, bouts, debut, duree});
+export const centre = (t: string, taille: number, cx = 486) => cx - (t.length * taille * 0.6) / 2;
+export const LC = (t: string, y: number, taille: number, debut: number, duree: number, c?: Bout['c']): Ligne => L(centre(t, taille), y, taille, [{t, c}], debut, duree);
+export type D = {d: number};
 
 /* ───── 1. l'accroche ───── */
 const VIBRE = [1, 2, 0, 2, 1, 0];
-const TelVrai: React.FC<{d: number; zoom: [number, number]; dy?: number; vib: (f: number) => boolean; children: React.ReactNode}> = ({d, zoom, dy = 0, vib, children}) => {
+export const TelVrai: React.FC<{d: number; zoom: [number, number]; dy?: number; vib: (f: number) => boolean; children: React.ReactNode}> = ({d, zoom, dy = 0, vib, children}) => {
   const f = useCurrentFrame();
   const i = vib(f) ? VIBRE[Math.floor(f / 2) % 6] : 0;
   const c = ([coinsC, coinsC1, coinsC2] as Coins[])[i];

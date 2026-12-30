@@ -84,14 +84,14 @@ export const Curseur: React.FC<{x: number; y: number; clic?: number}> = ({x, y, 
   <svg width={130} height={150} viewBox="0 0 52 60" style={{...R, left: x, top: y, transform: `scale(${1 - 0.18 * clic})`, transformOrigin: '0 0', filter: 'drop-shadow(0 8px 10px rgba(0,0,0,.45))'}}><path d="M3 3V46L14 36L21 53L29 50L22 33H37Z" fill="#17181d" stroke="#fff" strokeWidth={3.4} strokeLinejoin="round" /></svg>
 );
 
-const BarreNav: React.FC = () => (
+const BarreNav: React.FC<{url?: string}> = ({url = 'boulangerie-nadia.fr'}) => (
   <div style={{...R, left: -200, right: -200, top: -200, height: 450, background: '#dfe3ea'}}>
-    <div style={{...R, left: 260, top: 350, width: 846, height: 76, borderRadius: 40, background: '#fff', display: 'flex', alignItems: 'center', paddingLeft: 36, fontFamily: FONT, fontWeight: 500, fontSize: 44, color: '#4a5162'}}>boulangerie-nadia.fr</div>
+    <div style={{...R, left: 260, top: 350, width: 846, height: 76, borderRadius: 40, background: '#fff', display: 'flex', alignItems: 'center', paddingLeft: 36, fontFamily: FONT, fontWeight: 500, fontSize: 44, color: '#4a5162'}}>{url}</div>
   </div>
 );
 
 /** Clic droit > Inspecter. Temps en images : clic (menu), choix (survol), valide (clic) */
-export const ClicDroit: React.FC<{duree: number; clic: number; choix: number; valide: number}> = ({duree, clic, choix, valide}) => {
+export const ClicDroit: React.FC<{duree: number; clic: number; choix: number; valide: number; url?: string}> = ({duree, clic, choix, valide, url}) => {
   const f = useCurrentFrame();
   const m = prog(f, clic, 5, Easing.out(Easing.back(1.6)));
   const k = prog(f, choix - 14, 13);
@@ -102,7 +102,7 @@ export const ClicDroit: React.FC<{duree: number; clic: number; choix: number; va
   return (
     <PleinEcran duree={duree} fond="#ffffff">
       <div style={{position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: '38% 58%'}}>
-        <BarreNav />
+        <BarreNav url={url} />
         {f >= clic && f < clic + 12 && <div style={{...R, left: 306 - (f - clic) * 9, top: 446 - (f - clic) * 9, width: (f - clic) * 18, height: (f - clic) * 18, borderRadius: '50%', border: '8px solid rgba(226,86,74,.7)'}} />}
         {m > 0 && (
           <div style={{...R, left: 310, top: 450, width: 580, padding: '20px 0', borderRadius: 30, background: '#fbfbfd', boxShadow: '0 26px 70px rgba(20,25,50,.4), 0 0 0 3px #d9dde6', transform: `scale(${m})`, transformOrigin: '0 0', fontFamily: FONT, fontWeight: 500, fontSize: 62}}>

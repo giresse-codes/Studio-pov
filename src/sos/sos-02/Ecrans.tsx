@@ -27,7 +27,7 @@ export const Chat: React.FC<{f: number; msgs: {t: string[]; d: number}[]; lien?:
 };
 
 /** Barre d'adresse, grand format */
-const Barre: React.FC<{url: string; taille?: number; fond?: string; recharge?: number; surligne?: boolean}> = ({url, taille = 60, fond = '#dfe3ea', recharge = 0, surligne}) => (
+export const Barre: React.FC<{url: string; taille?: number; fond?: string; recharge?: number; surligne?: boolean}> = ({url, taille = 60, fond = '#dfe3ea', recharge = 0, surligne}) => (
   <div style={{...R, left: -200, right: -200, top: -200, height: 640, background: fond}}>
     <div style={{...R, left: 256, top: 448, width: 856, height: 130, borderRadius: 65, background: '#fff', display: 'flex', alignItems: 'center', paddingLeft: 40, gap: 26, boxShadow: '0 6px 22px rgba(20,25,50,.14)'}}>
       <svg width={70} height={70} viewBox="0 0 24 24" fill="none" stroke="#4a5162" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{transform: `rotate(${recharge}deg)`}}><path d="M20 12A8 8 0 1 1 17.6 6.3M20 3V8H15" /></svg>
@@ -52,7 +52,7 @@ export const LienTouche: React.FC<{duree: number; tape: number}> = ({duree, tape
     </PleinEcran>
   );
 };
-const Doigt: React.FC<{x: number; y: number; clic: number}> = ({x, y, clic}) => (
+export const Doigt: React.FC<{x: number; y: number; clic: number}> = ({x, y, clic}) => (
   <svg width={260} height={330} viewBox="0 0 104 132" style={{...R, left: x - 90, top: y - 8, transform: `scale(${1 - 0.1 * clic})`, transformOrigin: '36% 4%', filter: 'drop-shadow(0 14px 16px rgba(0,0,0,.35))'}}><path d="M28 12Q28 3 37 3T46 12V52Q48 45 55 46T62 54Q65 48 72 50T78 59Q82 55 88 58T93 68V92Q92 114 78 128H42Q30 116 14 86Q9 76 16 73T28 80Z" fill="#fff" stroke="#2a3040" strokeWidth={5} strokeLinejoin="round" /></svg>
 );
 
