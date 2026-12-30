@@ -34,7 +34,7 @@ def cle_gros():
     lampe((.4, -.1, 1.9), (.62, 1.72, 1.4), 44, '#ffcf9e', .4, reflet=False); lampe(a+Vector((-.35, -.75, .25)), a-Vector((0, 0, .06)), 3.2, '#cfe0ff', .14); lampe(a+Vector((.03, -.22, -.12)), a-Vector((0, 0, .05)), .8, '#3a86ff', .05, 'POINT', reflet=False); lampe((-1.6, -2.4, 2.2), a, 40, '#86adff', .9, reflet=False)
     vue(tuple(a+Vector((-.17, -1.05, .05))), a+Vector((.055, 0, -.035)), 78, a-Vector((0, .01, .05)), 4)
     def pose(i): k.rotation_euler = (.05*math.sin(i*.5), .42*math.cos(i*.55)*math.exp(-i*.07), .2+.8*math.sin(i*.33)*math.exp(-i*.05))
-    return .5, pose, seq((0, 21, 2)), lambda: [k]
+    return .5, pose, seq((0, 21, 2)), None
 def maman_porte():
     ex, m = gros_maman()
     def pose(i): x, z, tx, tz = interp({0: (-.14, -.2, .12, -.10), 4: (-.14, -.2, .12, -.10), 7: (-.10, .02, .04, -.10), 17: (-.10, .02, .04, -.10), 20: (.20, -.14, .08, -.02), 30: (.20, -.16, .14, .06)}, i); jeu(m, 'triste' if i > 6 else 'froid', interp({0: (1.,), 6: (.5,), 14: (.9,), 30: (1.,)}, i)[0], cl(i, 11, 24), (tx, 0, tz), (x, z), mouth_open=(.10 if 14 <= i <= 17 else 0))
@@ -160,7 +160,8 @@ def homme():
         if i >= 15: x = interp({15: (0,), 18: (1.,), 28: (1.,)}, i)[0]
         else: x = 0
         if i in pose.V and pose.der != x:
-            for o in list(h.chair): P0.pop(o.name, None)
+            for o in list(h.chair):
+                P0.pop(o.name, None); L.remove(o)
             h.expression('choc', force=.8*x); h.tourner('tete', z=.95*x).regard(.2*x, 0); h.rejouer(); pose.der = x
             for o in h.chair: L.append(o); P0[o.name] = o.location.copy(); o.location = o.location+Vector((d, 0, 0))
     pose.V = seq((0, 29, 1)); pose.der = 0; return .8, pose, seq((0, 16, 2), (16, 20, 1), (20, 27, 2)), None
