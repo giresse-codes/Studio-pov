@@ -9,6 +9,11 @@ def lum_t(c, f=1., froid=70, chaud=46): lampe((-1.7, -2.3, 2.6), c, froid*f, '#9
 def salle(y=4.6, bancs=(0., 1.15, 2.3, 3.4), jour=1., allee=False):
     sol_tribunal(); mur_tribunal(y, jour=jour); [banc(q, -1.05, 2.8) if allee and (q > 0 or allee == 2) else banc(q) for q in bancs]
     for x in (-2.3, 2.3): lampe((x, y-.5, 3.4), (x*.4, 0, .8), 160, '#9dc0ff', 1., reflet=False)
+def couture_devant(h):
+    """De dos : le raccord du tricot passe devant, là où on ne le voit pas."""
+    for o in h.objets:
+        if o.name.startswith('pull') and 'patron' in o.data.attributes:
+            d = o.data.attributes['patron'].data; V = np.empty(len(d)*3, np.float32); d.foreach_get('vector', V); R = V.copy(); o.data.attributes['repos'].data.foreach_get('vector', R); V[0::3] = np.mod(np.arctan2(R[0::3], -(R[1::3]-h.cy)), 2*math.pi)*.155*h.taille/1.75/.0095; d.foreach_set('vector', V); o.data.update()
 def poche(h, c='R'):
     """La poche du jean : une vraie toile posée sur la cuisse et sur la main, cousue au bord."""
     from mathutils.bvhtree import BVHTree
@@ -224,7 +229,7 @@ def barre():
     return .5, pose, seq((0, 7, 3), (6, 25, 1)), lambda: tete(m)
 # ---------- ce soir, à ta porte
 def frappe():
-    r = chambre(); d = r['porte']; d.rotation_euler = (0, 0, 0); p = TOI((-.42, -.55, 0), math.pi-.35); p.appui('D', .7); p.expression('peur', force=.7); p.bras('D', (-.21, -.26, 1.14), (.25, -.85, .05), (.55, .1, -.75), 'pince', (-.7, .4, -.6)); p.bras('G', (.27, -.03, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); habiller_toi(p); a = Vector((.8, 1.75, 1.2)); boite((.84, 1.80, .012), (1.0, .03, .016), matiere('rai', '#ffb765', .5, 0, emission=9), None, 0); lampe((.84, 1.70, .05), (.8, .2, 0), 9, '#ffab55', .3, reflet=False); fenetre_pluie(2300, cible=(-.55, 2, 2.7), k=.42); lampe((-1.9, -2.7, 2.4), (0, .2, 1.2), 95, '#86adff', .9); lampe((1.6, -1.2, 2.2), a, 30, '#ffb877', .5, reflet=False); vue((-.12, -4.4, 1.55), (.10, .6, 1.28), 62, a, 5)
+    r = chambre(); d = r['porte']; d.rotation_euler = (0, 0, 0); p = TOI((-.42, -.55, 0), math.pi-.35); p.appui('D', .7); p.expression('peur', force=.7); p.bras('D', (-.21, -.26, 1.14), (.25, -.85, .05), (.55, .1, -.75), 'pince', (-.7, .4, -.6)); p.bras('G', (.27, -.03, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); habiller_toi(p); couture_devant(p); a = Vector((.8, 1.75, 1.2)); boite((.84, 1.80, .012), (1.0, .03, .016), matiere('rai', '#ffb765', .5, 0, emission=9), None, 0); lampe((.84, 1.70, .05), (.8, .2, 0), 9, '#ffab55', .3, reflet=False); fenetre_pluie(2300, cible=(-.55, 2, 2.7), k=.42); lampe((-1.9, -2.7, 2.4), (0, .2, 1.2), 95, '#86adff', .9); lampe((1.6, -1.2, 2.2), a, 30, '#ffb877', .5, reflet=False); vue((-.12, -4.4, 1.55), (.10, .6, 1.28), 62, a, 5)
     def pose(i): k = i in (1, 4, 7); d.rotation_euler = (0, 0, .010 if k else 0); d.location.y = 1.8+(-.006 if k else 0); tz = interp({0: (.35,), 2: (.35,), 7: (-.10,), 20: (-.12,)}, i)[0]; jeu(p, 'peur', .7, 0, (.04, 0, tz), (0, 0))
     return .55, pose, seq((0, 9, 1)), None
 def seuil(cam):
