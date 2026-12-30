@@ -27,14 +27,14 @@ def derriere_barreaux():
     p.tourner('tete', x=.14); habiller_malik(p); barreaux(-.15, -1.65, 1.65, .3, 3.2, .019); y = pt(p)
     lampe((.62, 1.3, 2.75), (-.1, .2, 1.4), 240, '#8fb4ff', .12, 'SPOT', 62, reflet=False); lampe((-1.5, -2.2, 2.3), (0, .1, 1.6), 125, '#7f9fe0', .8); lampe((1.1, -1.6, 1.75), (0, .1, 1.62), 78, '#ff9c4a', .4); vue((.05, -3.1, 1.64), (0, .1, 1.615), 168, y, 6.5)
     def pose(i): tx, z, o, f = interp({0: (.16, -.22, 0, .8), 4: (.16, -.22, 0, .8), 7: (.01, .02, .25, 1.), 19: (.01, .02, .15, 1.), 24: (.05, -.02, .0, 1.1), 30: (.05, -.02, 0, 1.1)}, i); jeu(p, 'triste', f, cl(i, 13), (tx, 0, .03), (.0, z), **yo(o))
-    return .75, pose, seq((0, 10, 1), (13, 16, 1), (19, 25, 2)), lambda: tete(p, .17)
+    return .75, pose, seq((0, 4, 3), (4, 8, 1), (13, 16, 1), (20, 25, 2)), lambda: tete(p, .17)
 def cle_gros():
     chambre(); h = TOI((-.42, -.60, 0), .55); h.appui('G', .7); h.expression('peur', force=.8); h.bras('D', (-.16, -.42, 1.22), (.28, -.85, .05), (.55, .1, -.75), 'pince', (-.7, .4, -.6)); bras = h.bras('G', (.27, -.03, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); habiller_toi(h); k, a = cle_en_main(h, rot=(0, 0, .2), lueur=.35)
     m = MAMAN((.62, 1.72, 0), -.16); m.appui('G', .75, avance=.05); m.expression('froid', force=1.); m.bras('D', (-.085, -.235, .875), (.80, -.12, -.55), (.25, .95, .1), ((.35, .45, .3),)*4, (-.75, .5, -.4)); m.bras('G', (.075, -.262, .905), (-.80, -.10, -.55), (-.25, .95, .1), ((.45, .55, .35),)*4, (.75, .5, -.4)); habiller_maman(m); contre_jour(3300)
     lampe((.4, -.1, 1.9), (.62, 1.72, 1.4), 44, '#ffcf9e', .4, reflet=False); lampe(a+Vector((-.35, -.75, .25)), a-Vector((0, 0, .06)), 3.2, '#cfe0ff', .14); lampe(a+Vector((.03, -.22, -.12)), a-Vector((0, 0, .05)), .8, '#3a86ff', .05, 'POINT', reflet=False); lampe((-1.6, -2.4, 2.2), a, 40, '#86adff', .9, reflet=False)
     vue(tuple(a+Vector((-.17, -1.05, .05))), a+Vector((.055, 0, -.035)), 78, a-Vector((0, .01, .05)), 4)
     def pose(i): k.rotation_euler = (.05*math.sin(i*.5), .42*math.cos(i*.55)*math.exp(-i*.07), .2+.8*math.sin(i*.33)*math.exp(-i*.05))
-    return .5, pose, seq((0, 21, 1)), lambda: [k]
+    return .5, pose, seq((0, 21, 2)), lambda: [k]
 def maman_porte():
     ex, m = gros_maman()
     def pose(i): x, z, tx, tz = interp({0: (-.14, -.2, .12, -.10), 4: (-.14, -.2, .12, -.10), 7: (-.10, .02, .04, -.10), 17: (-.10, .02, .04, -.10), 20: (.20, -.14, .08, -.02), 30: (.20, -.16, .14, .06)}, i); jeu(m, 'triste' if i > 6 else 'froid', interp({0: (1.,), 6: (.5,), 14: (.9,), 30: (1.,)}, i)[0], cl(i, 11, 24), (tx, 0, tz), (x, z), mouth_open=(.10 if 14 <= i <= 17 else 0))
@@ -74,19 +74,19 @@ def lit_maman(cam):
 def promet():
     m = lit_maman('a')
     def pose(i): x, z, tx, tz = interp({0: (-.05, -.26, .30, .05), 5: (-.05, -.26, .30, .05), 12: (-.05, -.26, .26, .02), 15: (-.12, .06, .22, 0), 19: (-.10, .04, .04, -.12), 32: (-.10, .04, .05, -.12)}, i); b = parle(i, (1, 9), (12, 17), (18, 28)); jeu(m, 'triste', 1. if b < .1 else .7, cl(i, 10, 29), (tx, 0, tz), (x, z), mouth_open=b)
-    return .6, pose, seq((0, 32, 1)), lambda: tete(m)
+    return .6, pose, seq((0, 32, 2), (10, 13, 1), (15, 19, 1)), lambda: tete(m)
 def pasles():
     m = lit_maman('b')
     def pose(i): z = -.10+(.09*math.sin(i*.62) if i < 19 else 0); b = parle(i, (0, 6), (13, 19)); jeu(m, 'triste', 1. if b < .1 else .75, cl(i, 8, 20), (.03, 0, z), (-.10, .03), mouth_open=b)
-    return .6, pose, seq((0, 25, 1)), None
+    return .6, pose, seq((0, 25, 2), (8, 11, 1)), None
 def raconte():
     m = lit_maman('c')
     def pose(i): c = interp({0: (0,), 4: (0,), 6: (.6,), 7: (1.,), 15: (1.,)}, i)[0]; tx, tz, x, z = interp({0: (.05, .10, .1, -.02), 5: (.08, .12, .1, -.1), 9: (.22, .16, 0, -.2), 15: (.24, .16, 0, -.2)}, i); jeu(m, 'triste', 1., c, (tx, 0, tz), (x, z))
-    return .6, pose, seq((0, 10, 1)), None
+    return .6, pose, seq((0, 10, 2), (5, 8, 1)), None
 def toi_gros():
     ex, p = gros_toi(); lampe((.9, -1.9, 1.5), (0, -.6, 1.6), 20, '#ffab66', .4)
     def pose(i): x, z, f, o, b, tz = interp({0: (.06, -.12, .6, .25, .04, .02), 3: (.06, -.12, .6, .25, .04, .02), 5: (0, .0, .95, .7, .2, .02), 12: (0, .0, .85, .4, .12, .02), 15: (-.16, -.02, .8, .3, .1, .02), 19: (.14, -.02, .8, .3, .1, -.02), 26: (.10, -.02, .8, .3, .1, -.05)}, i); jeu(p, 'peur', f, cl(i, 9), (.05, .03, tz), (x, z), mouth_open=b, **yo(o))
-    return ex, pose, seq((0, 20, 1)), None
+    return ex, pose, seq((0, 6, 1), (9, 12, 1), (13, 20, 2)), None
 # ---------- il y a huit ans
 def enfant(cam):
     coin_lit(allume=cam != 'x'); p = TOI12((-.28, .36, 0), .10); p.asseoir(.50, .44, .09); p.tourner('buste', x=.30).tourner('tete', x=.02); p.expression('peur', force=1., mouth_open=.4)
@@ -98,16 +98,16 @@ def enfant(cam):
     return p
 def halete(p, i, k=1.):
     s = .5+.5*math.sin(i*1.05); jeu(p, 'peur', .9+.2*s, .35 if i % 13 == 6 else 0, (-.10*s*k+.06, .03*math.sin(i*.35), .04*math.sin(i*.3)), (.12*math.sin(i*.21), .05*s), mouth_open=.20+.26*s, **yo(.35+.3*s))
-def enfant_(): p = enfant('large'); return .6, lambda i: halete(p, i), seq((0, 29, 1)), lambda: tete(p, .16)
-def souffle(): p = enfant('moyen'); return .6, lambda i: halete(p, i+3), seq((0, 24, 1)), lambda: tete(p, .16)
-def levres(): p = enfant('gros'); return .6, lambda i: halete(p, i+5, .7), seq((0, 18, 1)), None
+def enfant_(): p = enfant('large'); return .6, lambda i: halete(p, i), seq((0, 29, 2)), lambda: tete(p, .16)
+def souffle(): p = enfant('moyen'); return .6, lambda i: halete(p, i+3), seq((0, 24, 2)), lambda: tete(p, .16)
+def levres(): p = enfant('gros'); return .6, lambda i: halete(p, i+5, .7), seq((0, 18, 2)), None
 def appel():
     coin_lit(); m = MAMAN_JEUNE((.12, -.35, 0), -.12); m.expression('peur', force=1.); c = m.jh[IO['head']]; m._tete(); s = m.oe
     m.bras('D', (-.165, -.03, s[2]-.135), (.35, .05, .95), (.75, .25, -.1), ((.5, .7, .4),)*4, (-.8, -.3, -.7)); m.bras('G', (.10, -.24, 1.12), (-.6, -.4, .5), (0, .9, 0), 'crispee', (.8, .3, -.5)); habiller_maman_jeune(m); e = pt(m); w, f = m.point('wrist.R'), m.point('finger3-1.R'); q = pt(m, -.088, .085, -.045)
     o, _ = telephone(Image.new('RGB', (8, 8), (90, 120, 200)), tuple(q), (0, 0, 0), .5); u = dt(m, (.12, -.42, .90)).normalized(); n = dt(m, (-1, 0, .0)); n = (n-u*n.dot(u)).normalized(); o.rotation_euler = Matrix((n.cross(u).cross(n).cross(n) if False else (-n).cross(u), -n*-1, u)).transposed().to_euler()
     lampe((-1.5, -2.4, 2.3), e, 95, '#86adff', .9); lampe((1.5, -1.6, 1.6), e, 62, '#ffab66', .5); lampe((.5, .7, 2.2), e, 40, '#ff9c4a', .4, reflet=False); vue(tuple(e+Vector((-.35, -2.9, .02))), e+Vector((-.01, 0, -.12)), 108, e, 5)
     def pose(i): x, z, tz, b, f = interp({0: (.05, .0, .04, .1, 1.), 3: (.05, .0, .04, .25, 1.), 6: (0, .0, .0, .05, 1.), 10: (.0, 0, 0, .10, 1.1), 13: (.34, -.12, 0, .2, 1.1), 17: (.30, -.12, .30, .28, 1.2), 23: (.30, -.12, .32, .28, 1.2)}, i); jeu(m, 'peur', f, cl(i, 8), (.02, 0, tz*0+.02), (x, z), mouth_open=max(b, parle(i, (1, 6))), **yo(.45))
-    return .6, pose, seq((0, 24, 1)), lambda: tete(m, .17)
+    return .6, pose, seq((0, 24, 2), (8, 11, 1), (13, 17, 1)), lambda: tete(m, .17)
 def crochet():
     chambre(couloir=False, tapis=False); T = bois_use('patere', '#4a2917', '#8a5835', 'x', .4, .3); lt = metal_use('laiton', '#c89a45', .3); X, Z = -.16, 1.45; boite((X, 1.90, Z), (.34, .03, .09), T, None, .012)
     for s in (-1, 0, 1): balayage('croc', lisser_pts([(X+s*.10, 1.885, Z), (X+s*.10, 1.845, Z-.018), (X+s*.10, 1.828, Z+.006)], 12), .0045, lt, None, 10)
@@ -118,7 +118,7 @@ def crochet():
         for o in L:
             if o.name in P0: o.location = P0[o.name]+Vector((d, -.10*d, -.25*d+dz))
         k.rotation_euler = (0, .16*math.sin(i*1.2)*(1 if 3 < i else .3), .25); k.location = (X, 1.838-(.02 if dz else 0), Z+.005+dz)
-    return .6, pose, seq((0, 11, 1)), None
+    return .6, pose, seq((0, 3, 2), (3, 11, 1)), None
 def voiture_int(cam):
     habitacle(); m = MAMAN_JEUNE((.36, .02, 0), 0); m.asseoir(.30, .52, .10); m.tourner('buste', x=.06); m.expression('peur', force=1.); g = ((.85, 1.25, .8), (.9, 1.25, .8), (.95, 1.25, .8), (1., 1.25, .8))
     for n, s in (('D', -1), ('G', 1)): m.bras(n, m.loc((.36+s*.185, -.435, .845)), (-s*.25, -.75, .55), (-s*.9, 0, -.2), g, (s*.7, .3, -.7)); m.mains['pouce'+('R' if s < 0 else 'L')] = .5
@@ -133,15 +133,15 @@ def lueurs(r, i): u = (i % 9)/9; r.location = (-1.5+.4*u, -2.2+3.4*u, 1.8); r.ro
 def arriere():
     m, p, r = voiture_int('large')
     def pose(i): lueurs(r, i); x, z = interp({0: (0, .0), 14: (0, 0), 17: (-.25, .2), 24: (-.25, .2), 27: (0, 0), 43: (0, 0)}, i); jeu(m, 'peur', 1., cl(i, 9, 33), (.02, 0, .02*math.sin(i*.9)), (x, z), mouth_open=.08, **yo(.3)); halete(p, i)
-    return .9, pose, seq((0, 43, 2)), None
+    return .9, pose, seq((0, 43, 3), (15, 18, 1)), None
 def visage():
     m, p, r = voiture_int('maman'); l = lampe((.1, -2.4, 1.0), pt(m), 0, '#fff0d0', .3)
     def pose(i): l.data.energy = interp({0: (90,), 4: (60,), 17: (22,)}, i)[0]; o, b, z = interp({0: (.8, .20, .0), 2: (1.1, .34, .0), 9: (1.05, .30, .0), 12: (.8, .2, .20), 17: (.8, .2, .22)}, i); jeu(m, 'peur', 1.15, 0, (.0, 0, .0), (-.06 if i < 11 else -.10, z), mouth_open=b, **yo(o))
-    return .8, pose, seq((0, 18, 1)), None
+    return .8, pose, seq((0, 4, 1), (4, 18, 2)), None
 def derriere():
     m, p, r = voiture_int('enfant')
     def pose(i): lueurs(r, i); c, ty, tx, b = interp({0: (.25, .14, .06, .34), 8: (.35, .15, .08, .30), 16: (.7, .20, .14, .22), 21: (1., .24, .20, .16), 34: (1., .26, .22, .14)}, i); jeu(p, 'neutre', 1., c, (tx, ty, .05), (0, -.05), mouth_open=b)
-    return .9, pose, seq((0, 34, 2), (15, 22, 1)), None
+    return .9, pose, seq((0, 34, 3), (16, 22, 2)), None
 def compteur_():
     a, k = tableau_compteur(); lampe((-.5, -.8, .6), (0, 0, 0), 5, '#7f9fff', .3); lampe((.5, -.5, -.1), (.085, 0, -.2), 2.6, '#ff9c4a', .15); lampe((.06, -.22, -.10), (.085, -.08, -.215), .5, '#cfe0ff', .05); vue((-.20, -1.10, .12), (.012, 0, -.060), 56, (.03, 0, -.02), 9)
     def pose(i): v = interp({0: (62,), 5: (84,), 11: (118,), 16: (134,)}, i)[0]+1.5*math.sin(i*2.3); a.rotation_euler = (0, math.radians(-132+v*264/180), 0); k.rotation_euler = (math.pi/2+.05*math.sin(i*1.9), .25, .10*math.sin(i*1.4))
@@ -163,12 +163,12 @@ def homme():
             for o in list(h.chair): P0.pop(o.name, None)
             h.expression('choc', force=.8*x); h.tourner('tete', z=.95*x).regard(.2*x, 0); h.rejouer(); pose.der = x
             for o in h.chair: L.append(o); P0[o.name] = o.location.copy(); o.location = o.location+Vector((d, 0, 0))
-    pose.V = seq((0, 29, 1)); pose.der = 0; return .8, pose, seq((0, 27, 1)), None
+    pose.V = seq((0, 29, 1)); pose.der = 0; return .8, pose, seq((0, 16, 2), (16, 20, 1), (20, 27, 2)), None
 def repart():
     rue(); v = voiture((.3, 1.6, 0), math.pi); pl = pluie_3d(260, graine=5, r=.0019, lum=.32); lampe((-1, -3, 4.5), (0, 3, .5), 640, '#6f93e6', 2.); par = parapluie((-.62, -.05, .5), (-1.15, .35, .3)); par.scale = (.8,)*3; lampe((-1.2, -1.7, 1.5), (-.25, -.2, .4), 46, '#9fbcff', .5); lampe((.9, -1.2, 1.0), (-.3, -.3, .4), 16, '#ff9c4a', .3)
     r = lampe((0, 0, 0), (0, -5, -.5), 60, '#ff2a14', .25, 'SPOT', 110); r.parent = v; r.location = (0, 1.3, .55); r.rotation_euler = Vector((0, 3, -1.2)).to_track_quat('-Z', 'Y').to_euler(); vue((-.05, -3.5, .62), (0, 2.2, .82), 44, (-.5, -.05, .5), 2.8)
     def pose(i): v.location.y = 3.0+i*.22+i*i*.006; pl.location = (.03*(i % 5), 0, -.37*(i*3 % 7)/7); par.rotation_euler = (-1.15, .35, .3+.22*math.sin(i*.35)*math.exp(-i*.04))
-    return .75, pose, seq((0, 19, 1)), None
+    return .75, pose, seq((0, 19, 2)), None
 def malade(yeux_=1., haut=False):
     p = TOI12((.80, .28, .93), 0); p.orient = np.array([[0, 0, -1.], [.97, .24, 0], [.24, -.97, 0]] if haut else [[0, 0, -1.], [.56, .83, 0], [.83, -.56, 0]]); p.expression('neutre', clignement=yeux_); p.tourner('tete', x=.02, z=.06); p.bras('D', (-.24, -.05, .72), (0, -.12, -1), (.9, .35, 0), 'souple', (-.3, .6, -.3)); p.bras('G', (.24, -.05, .72), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); habiller_toi12(p, sim=False); return p
 def masque_():
@@ -181,7 +181,7 @@ def masque_():
     for s in (-1, 1): balayage('ela', lisser_pts([tuple(pt(p, s*.030, .016, -.052)), tuple(pt(p, s*.056, .035, -.046)), tuple(pt(p, s*.076, .075, -.030)), tuple(pt(p, s*.082, .115, -.020))], 20), .0026, el, None, 8)
     e = pt(p); lampe((-.9, -1.5, 1.7), e, 24, '#ffbf80', .4); lampe((-.2, 1.1, 2.3), e, 26, '#8fb4ff', .7); n = Vector((0, -.24, .97)).normalized(); q = e+Vector((.045, 0, 0)); vue(tuple(q+n*2.5), q, 128, c, 5.5); up = Vector((-1, 0, 0)); bpy.context.scene.camera.rotation_euler = Matrix((up.cross(n), up, n)).transposed().to_euler()
     def pose(i): z = 1+.022*math.sin(i*.55); cv.scale = rv.scale = (1, 1, z); N.b.inputs['Alpha'].default_value = .30+.14*max(0, math.sin(i*.55)); 
-    return .55, pose, seq((0, 20, 2)), None
+    return .55, pose, seq((0, 20, 3)), None
 def trottoir():
     rue(); par = parapluie((.05, -.55, .47), (-1.25, .25, .5)); par.scale = (.85,)*3; [setattr(l.data, 'energy', l.data.energy*.25) for l in bpy.data.objects if l.type == 'LIGHT']; lampe((2.0, 6, 3.0), (0, 0, .3), 1500, '#ffb27a', .8); lampe((-2, -3, 4.5), (0, .5, .3), 420, '#8fb4ff', 2.); lampe((.7, -2.6, 1.3), (.05, -.5, .5), 55, '#ffc09a', .5); bpy.data.materials['fond'].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = rgb('#c98a70'); bpy.data.materials['fond'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .8; vue((.35, -4.0, 1.15), (.02, .3, .62), 50, (.05, -.55, .45), 3.2)
     def pose(i): par.rotation_euler = (-1.25, .25, .5+.10*math.sin(i*.5))
@@ -190,20 +190,20 @@ def malik_cle():
     couloir_h(); p = MALIK_JEUNE((-.05, .1, 0), .12); p.appui('G', .8); p.expression('triste', force=.8); p.bras('D', (-.16, -.36, 1.33), (.35, -.80, .10), (.55, .1, -.75), 'pince', (-.7, .35, -.6)); p.bras('G', (.27, -.02, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); habiller_malik_jeune(p); k, a = cle_en_main(p, rot=(0, 0, .1), lueur=.35); e = pt(p)
     lampe((-1.0, -2.0, 2.4), e, 58, '#8fb4ff', .8); lampe((1.0, -1.6, 1.7), e, 34, '#ffb070', .5); lampe((.7, 1.6, 2.3), e, 70, '#ffb877', .4, reflet=False); lampe(a+Vector((.1, -.6, .1)), a-Vector((0, 0, .05)), 1.2, '#cfe0ff', .1); vue((.12, -3.5, 1.52), (-.045, .1, 1.45), 104, e, 5)
     def pose(i): tx, tz, x, z = interp({0: (.24, -.10, -.08, -.2), 17: (.24, -.10, -.08, -.2), 20: (.18, -.05, .22, .02), 25: (.04, .22, .2, .0), 36: (.04, .24, .2, .0)}, i); k.rotation_euler = (0, .3*math.cos(i*.55)*math.exp(-i*.06), .1+.3*math.sin(i*.3)*math.exp(-i*.02)); jeu(p, 'triste', .9, cl(i, 10, 29), (tx, 0, tz), (x, z))
-    return .55, pose, seq((0, 28, 1), (29, 32, 1)), lambda: [k, *tete(p, .19)]
+    return .55, pose, seq((0, 16, 2), (17, 25, 2), (10, 13, 1), (29, 32, 1)), lambda: [k, *tete(p, .19)]
 def couloir_():
     couloir_h(); m = MAMAN_JEUNE((-.31, .0, 0), 1.10); q = MALIK_JEUNE((.31, .06, 0), -1.10); m.appui('G', .6); q.appui('D', .6); m.bras('D', (-.20, -.24, 1.06), (.6, -.4, .5), (0, .9, 0), 'crispee', (-.8, .3, -.5)); m.bras('G', (.10, -.27, 1.10), (-.7, -.3, .5), (0, .9, 0), 'crispee', (.8, .3, -.5))
     q.bras('D', (-.27, -.02, .88), (0, -.12, -1), (.9, .35, 0), 'souple', (-.3, .6, -.3)); q.bras('G', (.17, -.34, 1.18), (-.28, -.85, .05), (-.55, .1, -.75), 'pince', (.7, .4, -.6)); m.expression('triste', force=1.); q.expression('triste', force=.6); habiller_maman_jeune(m); habiller_malik_jeune(q); k, w = cle_en_main(q, 'L', rot=(0, 0, .2), lueur=.45)
     lampe((-1.1, -2.2, 2.3), (0, 0, 1.5), 62, '#8fb4ff', .8); lampe((1.1, -1.9, 1.9), (0, 0, 1.5), 40, '#ffb070', .5); lampe((0, 1.8, 2.3), (0, 0, 1.5), 60, '#ffb877', .5, reflet=False); lampe(w+Vector((0, -.7, .1)), w, 1.2, '#cfe0ff', .1); vue((.0, -4.0, 1.50), (0, 0, 1.33), 82, (0, -.05, 1.5), 5)
     def pose(i): b = parle(i, (8, 19), (24, 36)); jeu(q, 'triste', .5 if b > .1 else .75, cl(i, 6, 20), (.16, 0, -.05), (-.14, -.06), mouth_open=b); tx, z = interp({0: (.10, -.1), 7: (.10, -.1), 11: (-.10, .08), 27: (-.10, .08), 31: (.20, -.2), 38: (.24, -.2)}, i); jeu(m, 'triste', 1.1, cl(i, 13, 28), (tx, 0, .05), (.14, z))
-    return .55, pose, seq((0, 7, 3), (6, 38, 1)), lambda: [*tete(m), *tete(q)]
+    return .55, pose, seq((0, 7, 3), (6, 38, 2), (20, 23, 1)), lambda: [*tete(m), *tete(q)]
 def front():
     cv, rv = hopital(False); p = malade(); fr = pt(p, 0, -.006, .052); q = MALIK_JEUNE((-1.25, .3, 0), math.pi/2); q.tourner('bassin', x=.62).tourner('buste', x=.62).tourner('tete', x=.10, z=-.10); q.expression('triste', force=.6, mouth_pursing=.6, clignement=1.)
     def bras_(): q.bras('D', q.loc((-.62, -.16, .86)), q.vers((.8, -.3, -.3)), (0, 0, -1), 'souple', (-.7, .3, .3)); q.bras('G', q.loc((-.30, .78, .90)), q.vers((.9, .1, -.3)), (0, 0, -1), 'souple', (.7, .3, .3))
     bras_(); q._squelette(); b = pt(q, 0, -.008, -.074); q.pos = q.pos+np.array(fr-b); print('decalage', np.array(fr-b).round(2)); bras_(); habiller_malik_jeune(q); e = pt(p); lampe((-1.4, -1.5, 2.0), fr, 24, '#8fb4ff', .6); lampe((1.1, -1.5, 2.0), fr, 58, '#ffb070', .6); lampe((.5, 1.1, 2.3), fr, 60, '#ffc890', .4, reflet=False); vue((-.10, -3.2, 1.50), fr+Vector((.02, 0, .10)), 84, e, 5.5)
     q.regard_ = (0, 0)
     def pose(i): z = 1+.018*math.sin(i*.5); cv.scale = rv.scale = (1, 1, z)
-    return .5, pose, seq((0, 27, 3)), None
+    return .5, pose, seq((0, 27, 5)), None
 # ---------- ce soir
 def vitre():
     chambre(); contre_jour(1300); h = TOI((.0, -.5, 0), .10); h.appui('G', .7); h.expression('triste', force=.8); h.bras('D', (-.12, -.30, 1.30), (.35, -.80, .10), (.55, .1, -.75), 'pince', (-.7, .35, -.6)); h.bras('G', (.27, -.02, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); habiller_toi(h); k, a = cle_en_main(h, rot=(0, 0, .1), lueur=.4); e = pt(h)
@@ -211,7 +211,7 @@ def vitre():
     lampe((-1.0, -2.6, 2.3), e, 62, '#86adff', .7, reflet=False); lampe((.9, -.95, 1.6), e, 9, '#ffab66', .3, reflet=False); lampe(a+Vector((0, -.45, .0)), a-Vector((0, 0, .05)), .9, '#cfe0ff', .1, reflet=False); vue((.05, -4.0, 1.53), (.0, -.5, 1.49), 112, e, 6)
     D = [boule((x, Y-.008, z), .0062, matiere('coule', '#cfe0ff', .05, 0, emission=.25, vernis=1), None, (.8, .5, 2.2)) for x, z in ((-.12, 1.95), (.17, 1.85), (.03, 2.1))]; Z = [d.location.z for d in D]
     def pose(i): [setattr(d.location, 'z', z-(.022+.006*j)*i) for j, (d, z) in enumerate(zip(D, Z))]; tx, z, x = interp({0: (.04, .02, .1), 9: (.04, .02, .1), 13: (.20, -.2, -.05), 27: (.24, -.22, -.06)}, i); jeu(h, 'triste', interp({0: (.7,), 27: (1.15,)}, i)[0], cl(i, 7, 20), (tx, 0, -.06), (x, z))
-    return .55, pose, seq((0, 27, 1)), None
+    return .55, pose, seq((0, 27, 2), (7, 10, 1)), None
 def malik_parloir(cam):
     parloir(); bpy.data.materials['verre'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = rgb('#16242e'); bpy.data.materials['verre'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .09; q = MALIK((.55, .10, -.48), -.95 if cam == 'large' else -1.05); q.bras('D', q.loc((.30, -.20, .76)), q.vers((-.7, -.5, -.05)), (0, 0, -1), ((.2, .3, .2),)*4, (-.6, .8, -.2)); q.bras('G', q.loc((.56, -.26, .76)), q.vers((-.8, -.3, -.05)), (0, 0, -1), ((.2, .3, .2),)*4, (.6, .8, -.2)); q.expression('triste', force=.6); q.tourner('buste', x=.10); habiller_malik(q); e = pt(q); T = bois_use('chaise', '#4a2a16', '#8f5c34', 'z', .4, .3)
     boite((-.62, .12, .47), (.44, .46, .05), T, None, .02); [balayage('ch', [(-.82, y, 0), (-.82, y, .5), (-.88, y, 1.12)], .024, T) for y in (-.08, .32)]; [boite((-.85-.03*(z-.7), .12, z), (.03, .42, .08), T, None, .012) for z in (.72, .90, 1.08)]
@@ -222,11 +222,11 @@ def malik_parloir(cam):
 def parloir_vide():
     q = malik_parloir('large')
     def pose(i): tx, x, z = interp({0: (.0, -.1, .03), 11: (.0, -.1, .03), 15: (.06, -.1, -.14), 21: (.24, 0, -.2)}, i); jeu(q, 'triste', .7, cl(i, 9), (tx, 0, -.10), (x, z))
-    return .7, pose, seq((8, 20, 1)), lambda: tete(q)
+    return .7, pose, seq((9, 12, 1), (13, 20, 2)), lambda: tete(q)
 def rien():
     q = malik_parloir('gros')
     def pose(i): tx, tz, x, z, f, s = interp({0: (.24, .1, 0, -.22, .9, 0), 8: (.24, .1, 0, -.22, .9, 0), 11: (.16, .1, .04, .02, .9, 0), 15: (.02, .14, .06, .02, .8, 0), 20: (.02, .14, .06, .02, .55, .3), 27: (.03, .14, .06, .02, .5, .34)}, i); jeu(q, 'triste', f, cl(i, 5, 17), (tx, 0, tz), (x, z), mouth_corner_puller=s)
-    return .7, pose, seq((0, 23, 1)), None
+    return .7, pose, seq((5, 8, 1), (9, 15, 1), (17, 23, 1)), None
 def veille():
     T = bois_use('chevet', '#3a2012', '#7d5030', 'x', .4, .3); boite((0, 0, -.03), (1.4, 1.2, .06), T, None, .01); o, m = telephone(ecran('veille'), (.0, 0, .0092), (-math.pi/2, 0, .10)); im2 = image_mat('notif', ecran('notif'), 1.15, .08, .6); e = [c for c in o.children if c.name.startswith('ecran')][0]; k = cle((-.060, -.012, .010), (-math.pi/2, 0, 0), .155, lueur=.4); k.rotation_euler = (math.pi/2, 0, 2.7); k.rotation_euler = (-math.pi/2+math.pi, 0, .35)
     b = argile('faience', '#ded5c0', .2, .2, 0, vernis=.8); boite((.10, .10, .008), (.10, .13, .016), argile('livre', '#6b3a34', .8, .3, 0), None, .003, (0, 0, -.25)); lampe((-.45, .35, .5), (0, 0, 0), 1.9, '#ffa550', .12); lampe((.4, -.5, .7), (0, 0, 0), 1.5, '#7f9fff', .3); lampe((-.12, -.10, .25), (-.07, 0, 0), .10, '#cfe0ff', .04); g = lampe((0, 0, .10), (0, 0, .3), 0, '#a9c4ff', .08, reflet=False); vue((.0, -.20, .44), (-.004, .0, 0), 58, (0, 0, .01), 7); L0 = o.location.copy()
@@ -241,7 +241,7 @@ def deux():
 def ines():
     p, q, e = deux(); vue((.0, -3.8, 1.60), e+Vector((0, 0, -.10)), 104, e, 3.2)
     def pose(i): x, tz, ty, f = interp({0: (.0, -.02, .10, .8), 9: (.0, -.02, .10, .8), 12: (-.30, -.02, .12, 1.), 16: (-.26, -.34, .16, 1.15), 28: (-.26, -.36, .16, 1.15), 37: (-.26, -.34, .14, 1.)}, i); jeu(q, 'sourire', f, cl(i, 6, 24), (.02+.02*math.sin(i*.7)*(16 < i < 28), ty, tz), (x, .02)); x, tz, f = interp({0: (.0, .10, .6), 17: (.0, .10, .6), 20: (.30, .12, .8), 25: (.24, .40, 1.), 37: (.24, .40, 1.)}, i); jeu(p, 'sourire', f, cl(i, 14, 30), (.03, -.08, tz), (x, -.02))
-    return .5, pose, seq((0, 33, 1)), lambda: [*tete(p), *tete(q)]
+    return .5, pose, seq((0, 9, 3), (9, 16, 1), (18, 26, 2), (30, 33, 1)), lambda: [*tete(p), *tete(q)]
 def message():
     chambre(couloir=False, tapis=True); h = TOI((0, -.62, 0), math.pi); d = lambda *v: h.vers(v); h.expression('neutre'); h.bras('D', h.loc((.075, -.13, 1.135)), d(-.42, .72, .50), d(-.30, -.45, .84), ((.06, .10, .06), (.08, .14, .08), (.10, .18, .1), (.14, .22, .12)), (-.8, .3, -.6)); h.bras('G', (.27, -.03, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); h.mains['pouceR'] = .25; habiller_toi(h)
     for e in h.objets:
@@ -249,7 +249,7 @@ def message():
     c0 = (h.point('wrist.R')*.25+h.point('finger3-1.R')*.75); n = Vector((0, -.50, .87)).normalized(); u = Vector((0, .87, .50)); o, m = telephone(ecran('msg1'), tuple(c0+n*.072+u*.050+Vector((-.012, 0, 0))), (0, 0, 0), 1.); o.rotation_euler = Matrix((Vector((1, 0, 0)), -n, u)).transposed().to_euler(); o.scale = (1.12,)*3; m2 = image_mat('msg2', ecran('msg2'), 1., .08, .6); e = [c for c in o.children if c.name.startswith('ecran')][0]; c = o.location
     lampe((-.5, -.5, 1.9), c, 3.0, '#ffb068', .2); lampe((.6, -.1, 1.7), c, 2.2, '#7f9fff', .2); lampe((-1.2, 1.2, 2.4), (0, .4, 0), 60, '#7f9fff', .8); vue(tuple(c+n*.42-u*.02), c+Vector((.0, 0, .0)), 62, c, 8)
     def pose(i): e.data.materials[0] = m2 if i >= 36 else m; o.rotation_euler.y = .006*math.sin(i*1.3)
-    return .45, pose, seq((0, 39, 3), (36, 37, 1)), None
+    return .45, pose, [0, 12, 24, 36], None
 def pere():
     im = Image.open(os.path.join(PHO, 'pere.png')).convert('RGB'); T = bois_use('table_p', '#3a2012', '#7d5030', 'x', .4, .3); boite((0, 0, -.03), (1.4, 1.4, .06), T, None, .01); o = vide('photo', (0, 0, .004), None, (-math.pi/2, 0, .05)); boite((0, .001, 0), (.124, .0016, .190), argile('papier_ph', '#e9e0cb', .5, .2, 0), o, .001); plan_image('image', .108, .162, image_mat('pere_ph', im.crop((0, int(im.height*.06), im.width, int(im.height*.06+im.width*1.5))), 0, .22, .5), o, (0, -.0004, .006)); boite((.05, -.0014, .088), (.05, .0014, .012), argile('ruban', '#101114', .5, .2, 0), o, 0, (0, .78, 0))
     lampe((-.35, .3, .5), (0, 0, 0), 2.0, '#ffb068', .15); lampe((.4, -.4, .6), (0, 0, 0), 1.9, '#8fb0ff', .3); f = lampe((-.4, 0, .25), (0, 0, 0), 0, '#ffffff', .05, reflet=True); vue((.0, -.10, .40), (.0, .012, 0), 74, (0, 0, 0), 8)
