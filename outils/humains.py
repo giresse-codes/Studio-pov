@@ -428,9 +428,9 @@ class Humain:
                 P = pos(X.reshape(-1, 3)).reshape(n, M, 3)
             ra = np.full(n, .00015)
         if P is not None: s.objets.append(meches('cheveux', P, ra, m, .35))
-    def lunettes(s, coul='#17171a', r=.0265, ep=.0019):
+    def lunettes(s, coul='#17171a', r=.0265, ep=.0019, av=.0235):
         """Lunettes rondes posées sur le vrai nez, branches jusqu'aux oreilles."""
-        m = mat_simple('lunettes', coul, .22, 1.); R = s.Rm@s.G[IO['head']]; X, Y, Z = R[:, 0], R[:, 1], R[:, 2]; C = [np.array(e.location)-Y*.0235-Z*.003 for e in s.yeux]
+        m = mat_simple('lunettes', coul, .22, 1.); R = s.Rm@s.G[IO['head']]; X, Y, Z = R[:, 0], R[:, 1], R[:, 2]; C = [np.array(e.location)-Y*av-Z*.003 for e in s.yeux]
         def fil(P, e=ep, ferme=False):
             c = bpy.data.curves.new('l', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = e; c.bevel_resolution = 5; q = c.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u = ferme; [setattr(q.points[i], 'co', (*p, 1)) for i, p in enumerate(P)]; o = bpy.data.objects.new('l', c); bpy.context.collection.objects.link(o); c.materials.append(m); s.objets.append(o)
         for c, g in zip(C, (1, -1)):

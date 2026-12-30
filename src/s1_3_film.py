@@ -133,7 +133,7 @@ def juge_():
     [setattr(o, 'location', (.0, -.02+k*.004, 1.272)) for k, o in enumerate(L)]
     for n, s in (('D', -1), ('G', 1)): h.bras(n, h.loc((s*.150, .095, 1.210)), (-s*.25, -.90, .35), (-s*1, -.1, .0), ((.25, .3, .2),)*4, (s*.9, .4, -.3))
     habiller_juge(h); e = pt(h); lampe((-1.7, -1.9, 3.0), e, 92, '#9dbdff', .8); lampe((1.5, -1.5, 2.2), e, 50, '#ffab66', .5); lampe((.6, 1.5, 3.2), e, 50, '#ffc890', .4, reflet=False); vue((.10, -3.7, 1.70), (0, .3, 1.50), 108, e, 5); L0 = [o.location.copy() for o in L]
-    def pose(i): dz = interp({0: (.0,), 4: (.03,), 6: (-.002,), 9: (.025,), 11: (-.002,), 26: (-.002,)}, i)[0]; [setattr(o, 'location', l+Vector((.004*math.sin(k*5)*(i < 10), 0, dz))) for k, (o, l) in enumerate(zip(L, L0))]; tx, z, tz = interp({0: (.26, -.25, 0), 13: (.26, -.25, 0), 16: (.20, .06, 0), 21: (.02, .02, .06), 27: (.02, .02, .06)}, i); jeu(h, 'froid', .45, cl(i, 12), (tx, 0, tz), (0, z)); h.lunettes('#1b1b1e'); h.chair += h.objets[-4:]
+    def pose(i): dz = interp({0: (.0,), 4: (.03,), 6: (-.002,), 9: (.025,), 11: (-.002,), 26: (-.002,)}, i)[0]; [setattr(o, 'location', l+Vector((.004*math.sin(k*5)*(i < 10), -.55*max(0, dz), dz*.6))) for k, (o, l) in enumerate(zip(L, L0))]; tx, z, tz = interp({0: (.26, -.25, 0), 13: (.26, -.25, 0), 16: (.20, .06, 0), 21: (.02, .02, .06), 27: (.02, .02, .06)}, i); jeu(h, 'froid', .45, cl(i, 12), (tx, 0, tz), (0, z)); h.lunettes('#1b1b1e', av=.031); h.chair += h.objets[-5:]
     return .5, pose, seq((0, 12, 1), (12, 22, 1)), None
 def plongee():
     sol_tribunal(); mur_tribunal(7.2, fen=(-2.6, 2.6)); o = set(bpy.data.objects); estrade(5.0); balance_or((0, 7.0, 3.1)); pupitre_lampe((-.62, 5.02, 1.15)); barriere(1.6, 5.6)
