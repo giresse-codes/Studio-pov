@@ -179,7 +179,7 @@ def debout():
 def dit():
     salle(4.6, (1.15, 2.3, 3.4), allee=True); m = maman_debout(); figurant(3, (.0, 3.4, 0), .0, tz=.8); e = pt(m); lampe((-.9, 1.3, 2.6), e, 60, '#9dbdff', .6); lampe((1.9, 1.7, 1.9), e, 44, '#ffab66', .4); lampe((1.1, 4.5, 2.7), e, 50, '#ffc890', .4, reflet=False); vue((.52, -.2, 1.60), e+Vector((-.01, 0, -.045)), 152, e, 6)
     def pose(i): b = parle(i, (0, 7), (14, 19)) if i != 0 else .12; tx, z, f = interp({0: (.02, .02, .8), 9: (.02, .02, .9), 13: (.03, .02, 1.), 19: (.03, .02, 1.1), 28: (.10, .0, 1.2)}, i); jeu(m, 'triste', f*(.75 if b > .1 else 1), cl(i, 10, 23), (tx, 0, .0), (-.08, z), mouth_open=b)
-    return .55, pose, seq((0, 20, 1), (22, 27, 1)), None
+    return .55, pose, seq((0, 20, 1), (22, 27, 1)), lambda: tete(m, .2)
 def explose():
     salle(4.6, allee=True); m = maman_debout(); L = [figurant(i, (x, y, 0), r, a, 'choc', .8, tz, 0) for i, x, y, r, a, tz in ((0, -1.35, 1.15, .9, False, .7), (1, -.55, 2.3, 1.2, False, .5), (2, .10, 1.15, 1.0, False, .7), (3, -1.35, 3.4, 1.0, False, .3), (4, .02, 3.4, .9, False, .4))]; p = TOI((-.52, -.1, 0), .75); p.appui('D', .5); p.expression('peur', force=1., mouth_open=.3); p.tourner('buste', z=.25).tourner('tete', z=.75); bras_ballants(p); habiller_toi(p); q = INES((.42, .0, 0), .10); q.asseoir(SOL_S, .44, .10); q.expression('choc', force=.8); q.tourner('buste', z=.2).tourner('tete', z=.35, x=-.1); q.bras('D', (-.14, -.32, .68), (.45, -.8, -.25), (0, 0, -1), 'crispee', (-.7, .5, -.3)); q.bras('G', (.12, -.32, .66), (-.45, -.8, -.25), (0, 0, -1), 'crispee', (.7, .5, -.3)); habiller_ines(q)
     P0 = {}
@@ -212,7 +212,7 @@ def soleil():
 def yeux():
     q, e = dehors_malik('gros'); vue((-.25, -3.4, 1.60), e+Vector((.01, 0, -.03)), 150, e, 5)
     def pose(i): c, tx, f, s = interp({0: (.15, -.04, .5, .0), 12: (.2, -.05, .5, .0), 15: (.55, -.07, .45, .0), 19: (1., -.12, .4, .05), 28: (1., -.20, .3, .25), 38: (1., -.22, .2, .42), 47: (1., -.22, .15, .5)}, i); jeu(q, 'triste', f, c, (tx+.012*math.sin(i*.35), 0, .10), (.05, .05), mouth_corner_puller=s, mouth_depression=.2*(1-s*2))
-    return .3, pose, seq((0, 12, 4), (12, 20, 1), (20, 39, 2), (39, 47, 4)), None
+    return .3, pose, seq((0, 12, 4), (12, 20, 1), (20, 39, 2), (39, 47, 4)), lambda: tete(q, .2)
 def attend():
     coin_lit(allume=False); m = maman_assise(expr='triste', f=.3); bpy.data.materials['nuitv'].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = rgb('#c9dcf0'); bpy.data.materials['nuitv'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .75; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('bk')]; e = pt(m); c0 = (m.point('finger3-1.R')+m.point('finger3-1.L'))/2; o = boite(tuple(c0+Vector((0, -.05, .025))), (.16, .23, .0025), argile('convoc', '#e6dfca', .7, .2, 0), None, 0, (.22, 0, -.25))
     lampe((-1.0, -.2, 2.5), e, 60, '#cfe0ff', .7); lampe((-1.4, -2.3, 2.2), e, 74, '#b9d2ff', .9); lampe((1.6, -1.6, 1.7), e, 40, '#ffc08a', .5); vue((.10, -4.2, 1.42), (.10, .1, .98), 82, e, 5)
