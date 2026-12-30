@@ -27,7 +27,7 @@ def image(f):
     if n == 'vitre' and t-d < .3: A = A*min(1, .4+(t-d)*2)
     im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).convert('RGBA'); j = max(i for i, c in enumerate(C) if c[0] <= t); c = C[j]; av = C[j-1] if j else (0, None, None); dt = t-c[0]
     for q, (x, y, a, h, dr) in ((1, (50, 236, 3.2, 176, False)), (2, (914, 250, -2.2, 160, True))):
-        if c[q]: etiquette(im, f'{ET}/{c[q]}.png', x, y, a, h, droite=dr, t=min(1, .35+t) if j == 0 else (min(1, dt) if av[q] != c[q] else 1))
+        if c[q] and n != 'compteur': etiquette(im, f'{ET}/{c[q]}.png', x, y, a, h, droite=dr, t=min(1, .35+t) if j == 0 else (min(1, dt) if av[q] != c[q] else 1))
     if t < 2: partie(im, min(1, (2-t)*4))
     if t < 2.18: sous_titre(im, ['Ton', 'frère', 'a', 'fait', 'huit', 'ans', 'de', 'prison'], 9, cles, 108)
     elif not (n == 'message' and t > 64.9):          # le message se lit sur le téléphone
