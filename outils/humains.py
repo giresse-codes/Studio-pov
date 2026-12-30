@@ -397,9 +397,9 @@ class Humain:
                 return out
             d0 = pn-ct; d0 /= np.linalg.norm(d0, axis=1, keepdims=True); mid = r.integers(0, 260, n); ep = .002+.012*k.get('volume', .5)*r.random(n)
             if style in ('chignon', 'tresse'):
-                cb = np.array([0, .88, k.get('haut', .35)]); cb /= np.linalg.norm(cb); fin = cb+r.normal(size=(n, 3))*.06; X = np.empty((n, M, 3)); onde = r.normal(size=(260, 2))
+                cb = np.array([0, .88, k.get('haut', .35)]); cb /= np.linalg.norm(cb); fin = cb+r.normal(size=(n, 3))*.06; X = np.empty((n, M, 3)); onde = r.normal(size=(260, 2)); cote_ = np.where(pn[:, 0] > -.012, 1., -1.)
                 for j, q in enumerate(t):
-                    u = q**.92; D = d0*(1-u)+fin*u+np.array([0, 0, 1.])*(.55*math.sin(math.pi*u))*np.clip(1.1*hb[:, 1:2]+.15, 0, 1)*.55; D /= np.linalg.norm(D, axis=1, keepdims=True); X[:, j] = sur(D, ep*min(1, q*7)+.0012*np.sin(q*9+onde[mid, 0]*3)*min(1, q*5)+(.006*np.clip(q-.8, 0, 1)*5))
+                    u = q**.92; D = d0*(1-u)+fin*u+np.array([0, 0, 1.])*(.55*math.sin(math.pi*u))*np.clip(1.1*hb[:, 1:2]+.15, 0, 1)*.55; D += k.get('raie', 0)*math.sin(math.pi*min(1, u*1.05))*np.clip(hb[:, 1:2]*1.6, 0, 1)*np.stack([cote_*.85, np.full(n, -.25), np.full(n, -.42)], 1); D /= np.linalg.norm(D, axis=1, keepdims=True); X[:, j] = sur(D, ep*min(1, q*7)+.0012*np.sin(q*9+onde[mid, 0]*3)*min(1, q*5)+(.006*np.clip(q-.8, 0, 1)*5))
                 lo = np.where(r.random(n) < .05, r.uniform(.15, .5, n), 1.); X = np.stack([np.stack([X[i, :, c_] if lo[i] == 1 else np.interp(t*lo[i], t, X[i, :, c_]) for c_ in range(3)], 1) for i in range(n)]); X += (n_ := s._normales(T, s.Vn))[:, None]*np.where(lo < 1, .006, 0)[:, None, None]*t[None, :, None]
                 P = pos(X.reshape(-1, 3)).reshape(n, M, 3); cc = pos((ct+cb*(.112+.03))[None])[0]; ax = s._dir([cb])[0]
                 if style == 'chignon':   # cheveux enroulés
@@ -409,9 +409,12 @@ class Humain:
                     f_ = r.integers(0, q, 260); lo = r.uniform(.006, .022, 260)[:, None]; Y[f_, :] += (Y[f_, :]-cc)*0; e0 = Y[f_, 20]; dn = (e0-cc)/np.linalg.norm(e0-cc, axis=1, keepdims=True); tg = r.normal(size=(260, 3)); s.objets.append(meches('folles', np.stack([e0+(dn*.6+tg*.5)*lo*w_-np.array([0, 0, 1.])*lo*.5*w_*w_ for w_ in np.linspace(0, 1, 6)], 1), np.full(260, .00009), m, .3))
                     s.objets.append(meches('chignon', Y, np.full(q, .00016), m, .8))
                 else:
-                    q = 9000; tt = np.linspace(0, 1, 46); LT = k.get('tresse', .42); br = r.integers(0, 3, q); of = r.normal(size=(q, 3))*.0052; Y = np.empty((q, 46, 3)); lat = s._dir([[1., 0, 0]])[0]; ar = -s._dir([[0, -1., 0]])[0]
+                    q = 9000; tt = np.linspace(0, 1, 46); LT = k.get('tresse', .42); br = r.integers(0, 3, q); of = r.normal(size=(q, 3))*.0052; Y = np.empty((q, 46, 3)); lat = s._dir([[1., 0, 0]])[0]; ar = -s._dir([[0, -1., 0]])[0]; ch_ = None
+                    if k.get('devant'):   # la tresse passe par-dessus l'épaule et descend devant ; devant = 1 (gauche) ou -1 (droite)
+                        g = k['devant']; q0 = [cc-ax*.012, cc+s.Rm@np.array([g*.050, -.005, -.075]), s.monde(s.G[IO['neck01']]@(np.array([g*.088, s.jh[IO['neck01']][1]-.018, s.jh[IO['neck01']][2]+.030])-s.jh[IO['neck01']])+s.T[IO['neck01']]), s.monde(s.G[IO['spine01']]@(np.array([g*.098, s.jh[IO['neck01']][1]-.120, s.jh[IO['neck01']][2]-.075])-s.jh[IO['spine01']])+s.T[IO['spine01']]), s.monde(s.G[IO['spine01']]@(np.array([g*.095, s.jh[IO['neck01']][1]-.170, s.jh[IO['neck01']][2]-.25])-s.jh[IO['spine01']])+s.T[IO['spine01']])]
+                        from scipy.interpolate import PchipInterpolator as PI; ch_ = PI(np.linspace(0, 1, 5), np.array([np.asarray(v, float) for v in q0]))
                     for j, z in enumerate(tt):
-                        A = z*26+br*2.094; e_ = (1-.55*z); Y[:, j] = cc-ax*.02+ar*(.02*math.sin(z*2))+np.array([0, 0, -1.])*LT*z+lat*(np.sin(A)*.015*e_)[:, None]+ar*(np.sin(2*A)*.008*e_)[:, None]+of*e_
+                        A = z*26+br*2.094; e_ = (1-.55*z); ce = cc-ax*.02+ar*(.02*math.sin(z*2))+np.array([0, 0, -1.])*LT*z if ch_ is None else ch_(z); Y[:, j] = ce+lat*(np.sin(A)*.015*e_)[:, None]+ar*(np.sin(2*A)*.008*e_)[:, None]+of*e_
                     s.objets.append(meches('tresse', Y, np.full(q, .00016), m, .8))
             else:
                 bas = k.get('bas', -.9 if style == 'carre' else -.1); X = np.empty((n, M, 3)); cote = np.where(pn[:, 0] > -.018, 1, -1); L = long*r.uniform(.85, 1.08, n)*(np.interp(hb[:, 0], [-.6, 0, .6], [.35, .6, 1]) if style == 'court' else 1.)
