@@ -91,7 +91,7 @@ def entre():
     sol_tribunal(); B = BOI(); M = argile('platre', '#3a5260', .85, .5, 0)
     for x, l in ((-2.3, 3.4), (2.5, 3.0)): boite((x, 2.6, 2.4), (l, .16, 4.8), M, None, 0); [boite((x-l/2+.3+i*.6, 2.50, 1.0), (.585, .06, 2.0), B, None, .008) for i in range(int(l/.6))]; [boite((x-l/2+.3+i*.6, 2.465, 1.25), (.40, .03, 1.1), B, None, .012) for i in range(int(l/.6))]
     boite((.2, 2.6, 3.65), (1.8, .16, 2.4), M, None, 0); [boite((x, 2.5, 1.22), (.13, .2, 2.44), B, None, .015) for x in (-.55, .95)]; boite((.2, 2.5, 2.5), (1.7, .22, .14), B, None, .015); boite((.2, 5.4, 1.6), (4, .1, 3.4), matiere('couloir_t', '#c9a070', .9, .2, emission=.12), None, 0); d = vide('bat', (.90, 2.66, 0), None, (0, 0, 1.75)); boite((-.66, 0, 1.2), (1.32, .06, 2.38), B, d, .01)
-    barriere(-.55, 5., .92); q = malik3((.10, .9, 0), .10, 'triste', .7); habiller_malik(q); av = set(bpy.data.objects); mn = menottes(q); g = ESCORTE((.62, 1.85, 0), .12); g.bras('D', (-.26, -.05, .87), (0, -.12, -1), (.9, .35, 0), 'souple', (-.3, .6, -.3)); g.bras('G', (.26, -.05, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); g.expression('froid', force=.4); habiller_escorte(g); LG = [o for o in bpy.data.objects if o not in av or o in mn]; e = pt(q)
+    barriere(-.55, 5., .92); q = malik3((.10, .9, 0), .10, 'triste', .7); habiller_malik(q); av = set(bpy.data.objects); mn = menottes(q); g = ESCORTE((.62, 1.85, 0), .12); g.bras('D', (-.26, -.05, .87), (0, -.12, -1), (.9, .35, 0), 'souple', (-.3, .6, -.3)); g.bras('G', (.26, -.05, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); g.expression('froid', force=.4); habiller_escorte(g); LG = [o for o in bpy.data.objects if o not in av or o in mn]+[o for o in q.objets if o not in q.chair]     # l'escorte, les menottes, les vêtements; e = pt(q)
     lampe((.2, 4.4, 2.8), (.2, 1., 1.2), 260, '#ffb565', .7, reflet=False); lampe((-1.7, -2.2, 2.5), (0, .5, 1.5), 105, '#9dbdff', .9); lampe((1.6, -1.6, 1.9), (0, .5, 1.4), 60, '#ffab66', .5); w = q.point('wrist.R'); lampe((.1, -.6, 1.3), w, 2.2, '#cfe0ff', .15); vue((-.05, -3.7, 1.48), (.12, .5, 1.24), 72, (.08, .4, 1.55), 4)
     P0 = {}
     def pose(i):
@@ -99,7 +99,7 @@ def entre():
         q.pos = np.array([.10, .9, 0.])-np.array([0, 0, 0]); jeu(q, 'triste', .75, cl(i, 10), (tx, 0, tz), (x, z))
         for o in bpy.data.objects:
             if o.parent is None and (o in LG or o in q.objets or o in q.chair):
-                if o in q.chair: P0[o.name] = Vector((0, 0, 0)) if False else o.location.copy()
+                if o in q.chair: P0[o.name] = o.location.copy()
                 b = P0.setdefault(o.name, o.location.copy()); o.location = b+Vector((.0, t, .014*abs(math.sin(i*.52))*(t > 0)))
     return .55, pose, seq((0, 20, 2), (20, 27, 1)), None
 def boxe(cam):
