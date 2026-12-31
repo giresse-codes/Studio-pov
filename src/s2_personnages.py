@@ -49,7 +49,7 @@ def chaussettes(g='#d9962a', d='#2f8583'):
         Ft = H.F['helper-tights']; c = s.Vn[Ft].mean(1); k = s.taille/1.75
         for sg, co in ((1, g), (-1, d)):
             ok = (c[:, 0]*sg > 0) & (c[:, 2] < .125*k); Fg = Ft[ok]; o0 = len(s.objets)
-            H._tissu(s, 'chaussette%d' % sg, Fg, lambda P: np.full(len(P), .0042), H.mat_tissu('ch'+co, co, _teinte(co, 1.35), 'maille'), False, .003)
+            H._tissu(s, 'chaussette%d' % sg, Fg, lambda P: np.interp(P[:, 2], (.035, .075), (.0042, -.0035)), H.mat_tissu('ch'+co, co, _teinte(co, 1.35), 'maille'), False, .003)
     return dict(f=f, cache=lambda s: (s.Vn[:, 2] < .105*s.taille/1.75))
 def lisser_coude(h, cotes='L', rayon=.13, n=70):
     """Le paquet de mailles au pli du coude : on détend le tissu autour de l'articulation."""

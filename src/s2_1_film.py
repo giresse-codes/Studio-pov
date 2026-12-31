@@ -190,7 +190,7 @@ def tape(heure='23:12', avant=None, txt="J'ai refait ta soupe. Elle est ratée."
         q = 0 if i < T0 else min(1, (i-T0)/(T1-T0)); k = int(round(q*len(txt))); t.data.body = '' if i >= TS else (txt[max(0, k-21):k]+('|' if (i//4) % 2 == 0 else '')); b.scale = (pop(i, TS),)*3; e = (i*7+i//3) % len(K)
         for j, a in enumerate(K): a.location.y = Z[j]+(.0010 if j == e and T0 <= i < T1 else 0)
         h.mains['pouceR'] = p0+(.55+.16*(i % 4 < 2) if T0 <= i <= TS else .35); h.rejouer()
-    return .4, pose, None, lambda: [o.matrix_world@Vector((x, y, z)) for x in (-.045, .036) for z in (-.095, .020) for y in (-.03, .0)]
+    return .4, pose, None, lambda: [o.matrix_world@Vector((x, y, z)) for x in (-.045, .078) for z in (-.118, .020) for y in (-.03, .0)]
 def tape1(): ex, p, _, z = tape(); return ex, p, seq((0, 54, 2)), z
 def tape2():
     """« Qui êtes-vous ? » : le pouce hésite avant d'envoyer."""
@@ -319,9 +319,9 @@ def pieds():
 def rideau():
     """« Tu écartes le rideau, juste un peu. » : vu de dehors, un œil, puis ton visage."""
     y0 = -.30; decoupe('facade_r', [rect(-2, -.2, 2, 3.4), rect(-.40, .92, .40, 2.05)], (0, y0-.10, 0), papier('facade', '#17606a', .05), .06); C = papier('creme_p', CREME, .15); decoupe('cadre_r', [rect(-.47, .85, .47, 2.12, .01), rect(-.40, .92, .40, 2.05)], (0, y0-.15, 0), C, .03); boite((0, y0-.20, .855), (1.04, .16, .035), C, None, .005); decoupe('noir', [rect(-2, 0, 2, 3)], (0, 1.2, 0), papier('noir', '#0a2a33', 0), .02)
-    h = TOI((-.02, .02, 0), 0); h.tourner('buste', x=.05); h.bras('D', h.loc((-.205, y0+.070, 1.36)), h.vers((.62, -.35, .62)), h.vers((.25, -.95, -.15)), 'tient', (-.7, .3, -.8)); h.bras('G', (.27, -.03, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); h.expression('peur', force=.7); habiller_toi(h); R = papier('rideau_p', '#e2cf9f', .35); a = accordeon('rideau_g', -.44, .02, .90, 2.10, y0, R, 9, .020, .0); b = accordeon('rideau_d', .02, .44, .90, 2.10, y0, R, 8, .020, .0); e = pt(h)
+    h = TOI((-.02, .02, 0), 0); h.tourner('buste', x=.05); h.bras('D', h.loc((-.185, y0+.135, 1.36)), h.vers((.62, -.35, .62)), h.vers((.25, -.95, -.15)), 'tient', (-.7, .3, -.8)); h.bras('G', (.27, -.03, .87), (0, -.12, -1), (-.9, .35, 0), 'souple', (.3, .6, -.3)); h.expression('peur', force=.7); habiller_toi(h); R = papier('rideau_p', '#e2cf9f', .35); a = accordeon('rideau_g', -.44, .02, .90, 2.10, y0, R, 9, .020, .0); b = accordeon('rideau_d', .02, .44, .90, 2.10, y0, R, 8, .020, .0); e = pt(h)
     lampe((-.5, -2.0, 1.1), e, 34, '#ffbe55', .22); lampe((1.4, -1.6, 2.3), (0, y0, 1.5), 16, '#4fa8b4', .6); lampe((0, .5, 2.0), e+Vector((0, .1, 0)), 3, '#4f9fb4', .3); vue((.10, -2.35, 1.50), (.0, y0, 1.475), 78, e, 4); G = [(o, o.location.copy()) for o in h.objets]
-    def pose(i): t = interp({0: (0,), 5: (0,), 9: (.45,), 16: (.5,), 21: (1,), 38: (1,)}, i)[0]; w = 1-.40*t; a.scale.x = w; a.location.x = -.44*(1-w); b.location.x = .42*(.13*t); b.scale.x = 1-.13*t*.98; x = interp({0: (.1,), 12: (.1,), 15: (-.1,), 24: (-.1,), 27: (.05,), 38: (.05,)}, i)[0]; jeu(h, 'peur', .7, cl(i, 13, 28), (.10, 0, .06), (x, -.22), **yo(.55), mouth_open=.08)
+    def pose(i): t = interp({0: (0,), 5: (0,), 9: (.45,), 16: (.5,), 21: (1,), 38: (1,)}, i)[0]; w = 1-.32*t; a.scale.x = w; a.location.x = -.44*(1-w); b.location.x = .42*(.13*t); b.scale.x = 1-.13*t*.98; x = interp({0: (.1,), 12: (.1,), 15: (-.1,), 24: (-.1,), 27: (.05,), 38: (.05,)}, i)[0]; jeu(h, 'peur', .7, cl(i, 13, 28), (.10, 0, .06), (x, -.22), **yo(.55), mouth_open=.08)
     return .45, pose, seq((0, 5, 2), (5, 22, 1), (22, 39, 2)), None
 def fissures(o):
     """L'écran fissuré : un éclat et ses fêlures."""
