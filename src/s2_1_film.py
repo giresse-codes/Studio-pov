@@ -152,7 +152,7 @@ def chef():
     return .35, pose, seq((0, 16, 1)), None
 def personne():
     """« Personne ne lit. » : que tes messages, et aucune réponse."""
-    chambre_p(); h, o, c, n, u = au_lit('triste', .5); couette(); entete_seule(o, '23:09'); B = [bulle_txt(o, t, z, True, l, .0145, .0056, lueur=.9) for t, z, l in (('Il neige, papa.', .0425, .048), ('Mon chef a encore crié.', .0225, .0615), ('Le bus était en retard.', .0025, .0600), ('Maman va mieux.', -.0175, .052), ('Tu me manques.', -.0375, .049), ('Bonne nuit papa.', -.0575, .052))]; lum_ecran(c, n); vue(tuple(c+n*.40+Vector((-.09, 0, .02))), c+u*.002, 68, c, 7)
+    chambre_p(); h, o, c, n, u = au_lit('triste', .5); couette(); entete_seule(o, '23:09'); B = [bulle_txt(o, t, z, True, l, .0145, .0056, lueur=.9) for t, z, l in (('Il neige, papa.', .0425, .048), ('Mon chef a encore crié.', .0225, .0615), ('Le bus était en retard.', .0025, .0600), ('Maman va mieux.', -.0175, .052), ('Tu me manques.', -.0375, .049), ('Bonne nuit papa.', -.0575, .052))]; lum_ecran(c, n); vue(tuple(c+n*.40+Vector((-.09, 0, .02))), c+u*-.013, 68, c, 7)
     def pose(i): [setattr(v, 'scale', (pop(i, k*2-1),)*3) for k, v in enumerate(B)]
     return .4, pose, seq((0, 15, 1)), lambda: [o.matrix_world@Vector((x, -.006, z)) for x in (-.033, .036) for z in (-.070, .052)]
 def bien():
@@ -206,7 +206,7 @@ def vu():
     return .4, pose, [0, 36, 37, 38, 39], None
 def points_():
     """« trois petits points » : la bulle vide surgit sous le « Vu »."""
-    chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); fil_vu(o, '23:15'); b = vide('b', (0, -.0050, -.0420), o); message(b, '', 0, False, .0420, .0190, y=0, lueur=1.4); P = points(b, -.0105, 0, -.0016); lum_macro(c, n, u); cam_macro(c, n, u, -.022, 96)
+    chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); fil_vu(o, '23:15'); b = vide('b', (0, -.0050, -.0420), o); message(b, '', 0, False, .0420, .0190, y=0, lueur=1.4); P = points(b, -.0105, 0, -.0016); lum_macro(c, n, u); cam_macro(c, n, u, -.036, 92)
     def pose(i): b.scale = (pop(i, 2),)*3; saute(P, i, .0038, 0)
     return .4, pose, seq((0, 20, 1)), lambda: [o.matrix_world@Vector((x, y, z)) for x in (-.036, .014) for z in (-.060, -.026) for y in (-.008, 0)]
 def revien():

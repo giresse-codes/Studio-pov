@@ -1,4 +1,4 @@
-"""Série 2, partie 1 : montage. Usage : s2_1_montage.py fixes <dossier des images> | extrait"""
+"""Série 2, partie 1 : montage. Usage : s2_1_montage.py fixes <dossier des images> | extrait | film | image <instant> <sortie>. Le son du film vient de s2_1_son.py"""
 import sys, os, json; R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path[:0] = [os.path.join(R0, 'outils'), '/home/user/sons-a-ta-place']
 from montage import *
 R = os.path.join(R0, 'rendus', '2.1'); ET = os.path.join(R0, 'marque', 'serie-2'); OUT = os.path.join(R0, 'out'); os.makedirs(OUT, exist_ok=True)
@@ -42,4 +42,40 @@ def extrait():
     po(V, musique('musique_mystere_piano', 0, FIN, .05, .3), 0, .034); po(V, ambiance('horloge', 0, 6, FIN, .1), 0, .035)
     for s, t, k in ((son('choc_grave', 0, 6, fb=3), 0, .24), (son('tissu'), .45, .07), (son('coeur', 0, 2.4, fa=.1, fb=.3), 1.95, .13), (son('papier', .1, 1.3), 1.88, .10), (son('tissu', .3), 4.36, .09)): po(V, s, t, k)
     from scipy.io import wavfile; wavfile.write(f'{R}/son5.wav', S_, (np.clip(V, -1, 1)*32767).astype(np.int16)); encoder(images(), f'{R}/son5.wav', f'{OUT}/2.1-extrait-5s.mp4', 20); print('extrait', FIN)
-if __name__ == '__main__': fixes(sys.argv[2]) if sys.argv[1] == 'fixes' else extrait()
+# ---------- le film entier
+from s2_1_temps import PLANS, DUREE, VOIX
+import functools
+C = [(0, 'soir1', 'papa1'), (22.76, 'soir2', 'papa1'), (27.80, 'soir3', 'papa1')]
+Y_ = dict(ecran=.755, personne=.775, tape=.76, tape2=.76, vu=.76, points=.76, revien=.76, arrive=.755, saisons=.755, chevet=.755, fruit=.74, papa=.755, chut=.755, citron=.76, photo=.755, eteint=.755, pieds=.72, manteau=.755)
+N = round(DUREE*IPS); T_ = np.random.default_rng(3).normal(size=(N, 2)); SEC = dict(vu=.0007, manteau=.0008, chef=.0030)
+@functools.lru_cache(60)
+def liste(n): return json.load(open(f'{R}/{n}.json'))
+def boucle(n, i): return i % 9 if n == 'ecran' else (i if n != 'revien' else i)
+def pose(n, i): i = boucle(n, i); return f'{R}/{n}_{max(u for u in liste(n) if u <= i):03d}.png'
+def image(f):
+    t = f/IPS
+    if f >= N-3: return Image.new('RGB', (L, H))
+    t = min(t, VOIX); k = min(f, int(VOIX*IPS)); n, d, e, z0, z1, dx, dy, dec = [p for p in PLANS if p[1] <= t+1e-6][-1]; u = min(1, (t-d)/(e-d)); s = SEC.get(n, 0)
+    im = cadrer(Image.open(pose(n, dec+int((t-d)*12+1e-6))).convert('RGB'), z0+(z1-z0)*u, dx*(u-.5)+s*T_[k, 0], dy*(u-.5)+s*T_[k, 1]); g = [q for q in GR if q[0] <= t+1e-6 < q[1]]; im = etalonner(im, np.random.default_rng(k), bool(g) and n not in ('manteau',))
+    j = max(i for i, c in enumerate(C) if c[0] <= t+1e-6); c = C[j]; av = C[j-1] if j else (0, None, None); dt = t-c[0]
+    for q, (x, y, a, h, dr) in ((1, (48, 236, 3.0, 196, False)), (2, (912, 246, -2.4, 184, True))): etiquette(im, f'{ET}/{c[q]}.png', x, y, a, h, droite=dr, t=min(1, .35+t) if j == 0 else (min(1, dt) if av[q] != c[q] else 1))
+    if t < 2: partie(im, min(1, (2-t)*4))
+    if g: a, b, ms = g[0]; sous_titre(im, [m['m'] for m in ms], max(0, sum(m['d'] <= t+.03 for m in ms)-1) if a else 3, CLE, taille([m['m'] for m in ms]), Y_.get(n, .685), JAUNE)
+    return im.convert('RGB')
+mots = json.load(open(os.path.join(R0, 'videos', '2.1', 'mots.json'))); GR = groupes(mots, DUREE); GR[0] = (0, *GR[0][1:])
+def recouper(G, coupes):
+    """Coupes choisies à la main, sur le sens : (instant du premier mot, nombres de mots par écran)."""
+    for t0, ns in coupes:
+        i = next(k for k, m in enumerate(mots) if m['d'] >= t0-.06); fin = i+sum(ns); a, b = mots[i]['d'], (mots[fin]['d'] if fin < len(mots) else DUREE); av = [g for g in G if g[0] < a-1e-3]; ap = [g for g in G if g[0] >= b-1e-3]; assert G[len(av)][0] == a and (not ap or ap[0][0] == b), (t0, a, b, ap[0][0]); mi = []
+        for n in ns: ms = mots[i:i+n]; i += n; mi.append((ms[0]['d'], mots[i]['d'] if i < len(mots) else DUREE, ms))
+        mi[-1] = (mi[-1][0], G[len(G)-len(ap)-1][1], mi[-1][2]); G = av+mi+ap
+    return G
+GR = recouper(GR, [(11.82, (4, 5)), (14.82, (3, 2)), (26.22, (2, 3, 1)), (28.92, (3, 2)), (32.26, (5, 4, 3)), (35.10, (4, 3)), (52.34, (3, 2))])
+def film():
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as ex: encoder(ex.map(image, range(N), chunksize=6), f'{R}/son.wav', f'{OUT}/2.1.mp4', 23)
+    print('film', DUREE, N)
+if __name__ == '__main__':
+    if sys.argv[1] == 'film': film()
+    elif sys.argv[1] == 'image': image(int(float(sys.argv[2])*IPS)).save(sys.argv[3])
+    else: fixes(sys.argv[2]) if sys.argv[1] == 'fixes' else extrait()
