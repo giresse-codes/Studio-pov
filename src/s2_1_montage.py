@@ -46,11 +46,15 @@ def extrait():
 from s2_1_temps import PLANS, DUREE, VOIX
 import functools
 C = [(0, 'soir1', 'papa1'), (22.76, 'soir2', 'papa1'), (27.80, 'soir3', 'papa1')]
-Y_ = dict(ecran=.755, personne=.775, tape=.76, tape2=.76, vu=.76, points=.76, revien=.76, arrive=.755, saisons=.755, chevet=.755, fruit=.74, papa=.755, chut=.755, citron=.76, photo=.755, eteint=.755, pieds=.72, manteau=.755)
+Y_ = dict(ecran=.755, personne=.775, tape=.76, tape2=.76, vu=.76, points=.76, revien=.76, arrive=.755, saisons=.755, chevet=.755, fruit=.74, papa=.755, chut=.755, citron=.76, photo=.755, eteint=.755, pieds=.72, manteau=.755, fenetre=.765)
 N = round(DUREE*IPS); T_ = np.random.default_rng(3).normal(size=(N, 2)); SEC = dict(vu=.0007, manteau=.0008, chef=.0030)
 @functools.lru_cache(60)
 def liste(n): return json.load(open(f'{R}/{n}.json'))
-def boucle(n, i): return i % 9 if n == 'ecran' else (i if n != 'revien' else i)
+def boucle(n, i):
+    """Les points sautent en boucle de 9 poses : on réutilise les mêmes images."""
+    if n == 'ecran': return i % 9
+    if n == 'revien': i = i-30 if i >= 31 else (0 if i >= 18 else i); return i-9 if 14 <= i <= 16 else i
+    return i
 def pose(n, i): i = boucle(n, i); return f'{R}/{n}_{max(u for u in liste(n) if u <= i):03d}.png'
 def image(f):
     t = f/IPS

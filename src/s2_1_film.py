@@ -213,7 +213,7 @@ def revien():
     """« Les points reviennent. Ils s'arrêtent. Ils reviennent. »"""
     chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); entete_seule(o, '23:15'); message(o, 'Tu as oublié le citron.', .0330, False, .0620, .0145, .0056, y=-.0036); message(o, 'Qui êtes-vous ?', .0100, True, .0480, .0145, .0062, y=-.0036); b = vide('b', (0, -.0050, -.0185), o); message(b, '', 0, False, .0420, .0190, y=0, lueur=1.4); P = points(b, -.0105, 0, -.0016); lum_macro(c, n, u); vue(tuple(c+n*.36+Vector((-.10, 0, .02))), c+u*-.002, 80, c, 8)
     def pose(i): b.scale = (pop(i, 1) if i < 17 else ((.6 if i == 17 else .001) if i < 31 else pop(i, 31)),)*3; saute(P, i, .0038, 0)
-    return .4, pose, seq((0, 19, 1), (31, 44, 1)), lambda: [o.matrix_world@Vector((x, y, z)) for x in (-.038, .014) for z in (-.036, -.004) for y in (-.008, 0)]
+    return .4, pose, [*range(14), 17], lambda: [o.matrix_world@Vector((x, y, z)) for x in (-.060, .016) for z in (-.040, .000) for y in (-.008, 0)]
 def arrive():
     """« Le message arrive. »"""
     chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); entete_seule(o, '23:15'); message(o, 'Qui êtes-vous ?', .0330, True, .0480, .0145, .0062, y=-.0036); b = vide('b', (0, -.0050, .0065), o); message(b, '', 0, False, .0420, .0190, y=0, lueur=1.4); points(b, -.0105, 0, -.0016); v = vide('m', (0, -.0070, .0030), o); message(v, 'Ne préviens pas\nta mère.', 0, False, .0620, .0270, .0080, y=0, lueur=1.1); lum_macro(c, n, u); vue(tuple(c+n*.34+Vector((.10, 0, .01))), c+u*.000, 80, c, 8)
