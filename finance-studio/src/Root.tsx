@@ -32,12 +32,14 @@ import {NewFinance09, DUREE_NF09} from './newfinance/NewFinance09';
 import {NewFinance10, DUREE_NF10} from './newfinance/NewFinance10';
 import {NewFinance11, DUREE_NF11} from './newfinance/NewFinance11';
 import {NewFinance12, DUREE_NF12} from './newfinance/NewFinance12';
+import {Cash02, DUREE_CASH02} from './cash/Cash02';
 import {Finance500Ep01, DUREE_F500_01} from './serie-500/Finance500Ep01';
 import {Serie500Episode02, DUREE_S500_02} from './serie-500/Episode02';
 import {ClasseTest3D, DUREE_CLASSE_TEST} from './test-classe-3d/ClasseTest3D';
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="cash-02" component={Cash02} durationInFrames={Math.round(DUREE_CASH02 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="Calibrage" component={Calibrage} durationInFrames={Math.round(DUREE_CALIBRAGE * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="finance-01" component={Finance01} durationInFrames={Math.round(DUREE_F01 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="finance-02" component={Finance02} durationInFrames={Math.round(DUREE_F02 * FPS)} fps={FPS} width={W} height={H} />

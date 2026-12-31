@@ -45,3 +45,11 @@ Sons doux uniquement, pas de whoosh agressif. Mixage : musique 8-10 % avec ducki
 | effets/clic-doux.mp3 | soft ui click | Apparition d'un objet, d'une icône |
 | effets/piece.mp3 | coin drop single | Pièce qui tombe, argent |
 | effets/pop-leger.mp3 | soft pop bubble | Petite apparition, coche, mot-clé |
+
+## Série Cash (style « mur noir »), sons encore à trouver
+Les autres sons de la série viennent de la banque privée. Ces deux-là manquent.
+
+| Fichier | Mots-clés Pixabay | Usage |
+|---|---|---|
+| bombe_peinture | spray paint can | Montants tagués à la bombe |
+| aiguisage | knife sharpening grinder | Meule, couteaux (cash #2 ; remplacé par un crépitement de feu) |
