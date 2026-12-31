@@ -349,15 +349,20 @@ class Humain:
     def _normales(s, T, V): n = np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]); return n/np.linalg.norm(n, axis=1, keepdims=True).clip(1e-12)
     def _dir(s, v): return np.asarray(v)@(s.Rm@s.G[IO['head']]).T
     def _cils(s):
-        P = []; arr = np.arange(13380); from scipy.spatial import cKDTree; kd = cKDTree(s.Vn[:13380]); m = mat_cheveux('#0a0605', .3)
+        """Cils : un seul rang planté au bord de la paupière, longs et courbés en haut, rares et courts en bas."""
+        P = []; arr = np.arange(13380); from scipy.spatial import cKDTree; kd = cKDTree(s.Vn[:13380]); m = mat_cheveux('#0a0605', .3); up = s._dir([[0, 0, 1.]])[0]; av = s._dir([[0, -1., 0]])[0]
         for g in F:
             if 'eyelash' not in g: continue
             f = F[g]; d = kd.query(s.Vn[np.unique(f)])[0]; D = dict(zip(np.unique(f).tolist(), d))
             for q in f:
                 e = [(q[i], q[(i+1) % 4]) for i in range(4)]; k = min(range(4), key=lambda i: D[e[i][0]]+D[e[i][1]]); a, b = e[k]; c, dd = e[(k+2) % 4]
-                for t in s.rng.random(5): p0 = s.Vp[a]*(1-t)+s.Vp[b]*t; p1 = s.Vp[dd]*(1-t)+s.Vp[c]*t; P.append((p0, p1))
-        P = np.array(P); L = np.linalg.norm(P[:, 1]-P[:, 0], axis=1); P = P[(L > .0008)]; t = np.linspace(0, 1, 5)[None, :, None]; up = s._dir([[0, 0, 1.]])
-        s.objets.append(meches('cils', P[:, :1]*(1-t)+P[:, 1:]*t+up*0, np.full(len(P), .00013), m, .2))
+                if D[a]+D[b] > .0012: continue
+                bas = (.5*(s.Vp[c]+s.Vp[dd])-.5*(s.Vp[a]+s.Vp[b]))@up < 0
+                for t in s.rng.random(2 if bas else 7):
+                    p0 = s.Vp[a]*(1-t)+s.Vp[b]*t; w = s.Vp[dd]*(1-t)+s.Vp[c]*t-p0; l = np.linalg.norm(w)
+                    if l < .0004: continue
+                    w = w/l+av*.55+s.rng.normal(size=3)*.12; w /= np.linalg.norm(w); L = (.0034 if bas else .0078)*s.rng.uniform(.75, 1.1); P.append([p0+w*L*x+up*(-.10 if bas else .42)*L*x*x for x in np.linspace(0, 1, 6)])
+        if P: s.objets.append(meches('cils', np.array(P), np.full(len(P), .00010), m, .15))
     def _sourcils(s, coul, n=330):
         """Poil par poil : racines clairsemées, dressées près du nez, couchées vers la tempe, pointes fines."""
         g = np.random.default_rng(s.args_graine+7); ex = abs(s.jh[IO['eye.L']][0]); m = mat_cheveux(coul, .42); bv = BVHTree.FromPolygons(s.Vn.tolist(), F['body'].tolist()); T4 = F['body']; H = s.sexe > .5; n = int(n*(1 if H else .72)); roots = []; ag = max(0, (s.age-45)/40); br = s.__dict__.get('sourcil', {}); haut = br.get('haut', .0168); arc = br.get('arc', .0045 if H else .0062); ep0 = br.get('epais', .0052 if H else .0036)
@@ -387,6 +392,25 @@ class Humain:
                 c = p[:, None]+dd[:, None]*(L*e)[:, None, None]*(t[None, :, None])-up[:, None]*((L*.42)[:, None, None]*t[None, :, None]**2)+o[:, None]*np.clip(t*4, 0, 1)[None, :, None]
                 X.append(c+a1[:, None]*(np.cos(an)*rr)[..., None]+a2[:, None]*(np.sin(an)*rr)[..., None])
             P = np.concatenate(X); ra = np.full(len(P), .00012)
+        elif style == 'bob':   # carré raide : raie sur le côté, mèches qui suivent le crâne puis tombent jusqu'à la mâchoire
+            T, B = s._semer(w, n); pn = s._suivre(T, B, s.Vn); ct = np.array([0, s.cy+s.dp*.05, s.oe[2]+s.dh*.22]); M = 24
+            if getattr(s, '_crane_r', None) is None:
+                bv = BVHTree.FromPolygons(s.Vn.tolist(), F['body'].tolist()); th, ph = np.linspace(0, math.pi*.80, 40), np.linspace(-math.pi, math.pi, 73); s._crane_r = np.zeros((40, 73))
+                for i, a in enumerate(th):
+                    for j, b in enumerate(ph): d = Vector((math.sin(a)*math.sin(b), -math.sin(a)*math.cos(b), math.cos(a))); q = bv.ray_cast(Vector(ct)+d*.4, -d); s._crane_r[i, j] = min(.135, (q[0]-Vector(ct)).length) if q[0] is not None else .1
+            from scipy.ndimage import map_coordinates
+            ray = lambda a, b: map_coordinates(s._crane_r, [np.clip(a/(math.pi*.80)*39, 0, 39), ((b+math.pi) % (2*math.pi))/(2*math.pi)*72], order=1)
+            d0 = pn-ct; d0 /= np.linalg.norm(d0, axis=1, keepdims=True); t0 = np.arccos(np.clip(d0[:, 2], -1, 1)); f0 = np.arctan2(d0[:, 0], -d0[:, 1]); raie = k.get('raie', .018); cote_ = np.where(pn[:, 0] > raie, 1., -1.)
+            ga = r.normal(size=(300, 3)); gi = ((f0+math.pi)/(2*math.pi)*299).astype(int); ff = np.where(np.abs(f0) < 1.75, cote_*np.maximum(np.abs(f0), k.get('ouvert', 1.12)+.10*r.random(n)+.5*np.clip(np.abs(f0)-1., 0, 1)), f0); ff += .05*ga[gi, 0]; ff = np.where((np.abs(f0) < 1.75), cote_*np.abs(ff), ff)
+            ep = .0015+.017*k.get('volume', 1.)*r.random(n)**1.3; te = 1.62+.06*ga[gi, 1]; L = long*(1+.05*ga[gi, 2])*r.uniform(.93, 1.03, n); X = np.empty((n, M, 3)); bas_ = None; Mt = M*2//3
+            for j in range(M):
+                if j < Mt:
+                    u = j/(Mt-1); a = np.maximum(t0, t0+(te-t0)*u); b = f0+(ff-f0)*np.sin(u*math.pi/2)**.9; R = ray(a, b)+ep*np.sin(min(1, u*2.2)*math.pi/2)+.0008; X[:, j] = ct+R[:, None]*np.stack([np.sin(a)*np.sin(b), -np.sin(a)*np.cos(b), np.cos(a)], 1); bas_ = X[:, j].copy(); fb = b; Rb = np.hypot(*(bas_-ct)[:, :2].T)
+                else:
+                    u = (j-Mt+1)/(M-Mt); zz = bas_[:, 2]-(bas_[:, 2]-(ct[2]-L))*u; rr = Rb+.007*math.sin(u*2.2)-k.get('rentre', .020)*u**2.4; X[:, j] = ct+np.stack([np.sin(fb)*rr, -np.cos(fb)*rr, zz-ct[2]], 1)
+            for _ in range(2): X[:, 1:-1] = .5*X[:, 1:-1]+.25*(X[:, :-2]+X[:, 2:])
+            X += (r.normal(size=(n, 3))*.0016)[:, None]*np.linspace(0, 1, M)[None, :, None]
+            P = s.monde(np.einsum('ij,nj->ni', s.G[IO['head']], X.reshape(-1, 3)-s.jh[IO['head']])+s.T[IO['head']]).reshape(n, M, 3); ra = np.full(n, .00016)
         elif style in ('chignon', 'tresse', 'court', 'carre'):
             T, B = s._semer(w, n); pn = s._suivre(T, B, s.Vn); hb = s._suivre(T, B, np.stack(s.hb, 1)); ct = np.array([0, s.cy+s.dp*.05, s.oe[2]+s.dh*.22]); bv = BVHTree.FromPolygons(s.Vn.tolist(), F['body'].tolist()); M = 22; t = np.linspace(0, 1, M)
             pos = lambda X: s.monde(np.einsum('ij,nj->ni', s.G[IO['head']], X-s.jh[IO['head']])+s.T[IO['head']])

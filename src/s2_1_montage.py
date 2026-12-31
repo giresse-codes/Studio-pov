@@ -1,0 +1,39 @@
+"""Série 2, partie 1 : montage. Usage : s2_1_montage.py fixes <dossier des images> | extrait"""
+import sys, os, json; R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path[:0] = [os.path.join(R0, 'outils'), '/home/user/sons-a-ta-place']
+from montage import *
+R = os.path.join(R0, 'rendus', '2.1'); ET = os.path.join(R0, 'marque', 'serie-2'); OUT = os.path.join(R0, 'out'); os.makedirs(OUT, exist_ok=True)
+JAUNE = (255, 196, 74); CLE = {'mort', 'répondre', 'message', 'vu', 'citron', 'papa', 'père', 'enterré', 'manteau', 'bas'}
+def compteurs(im, g, d, t=1.):
+    if g: etiquette(im, f'{ET}/{g}.png', 48, 236, 3.0, 196, t=t)
+    if d: etiquette(im, f'{ET}/{d}.png', 912, 246, -2.4, 184, droite=True, t=max(0, t-.12) if t < 1 else 1)
+def partie(im, a=1.):
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((500, 1478), 'Partie 1/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(140*a))); im.alpha_composite(c)
+_y, _x = np.mgrid[0:H, 0:L]; _r = np.hypot((_x-L/2)/(L*.62), (_y-H*.45)/(H*.56)); VIG = np.clip(1.05-.45*np.clip(_r-.5, 0, 1), .55, 1)[..., None].astype(np.float32); BAS = (1-.42*np.exp(-((_y-H*.70)/190)**2))[..., None].astype(np.float32)
+def etalonner(im, g=None, st=True):
+    """Vignette douce, bande plus sombre derrière les sous-titres, grain de papier."""
+    A = np.asarray(im.convert('RGB'), np.float32)*VIG*(BAS if st else 1); A += (g or np.random.default_rng(3)).normal(size=(H//2, L//2, 1)).repeat(2, 0).repeat(2, 1).astype(np.float32)*2.2; return Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).convert('RGBA')
+def fixes(D):
+    for nom, src, g, d, mots, ta, y in (('1_premiere-image', 'visage', 'soir1', 'papa1', 'Ton père est mort', 124, .685), ('2_revelation', 'citron', 'soir3', 'papa1', '', 96, .68), ('3_derniere-image', 'fenetre', 'soir3', 'papa1', "Celui dans lequel vous l'avez enterré.", 88, .70)):
+        im = etalonner(Image.open(f'{D}/{src}.png').resize((L, H)), st=bool(mots)); compteurs(im, g, d)
+        if mots: sous_titre(im, mots.split(' '), 99, CLE, ta, y, JAUNE)
+        if nom[0] == '1': partie(im)
+        im.convert('RGB').save(f'{OUT}/2.1-image-{nom}.jpg', quality=93)
+# plan, début, fin, zoom début -> fin, glissement x, y
+P = [('visage', 0, 1.92, 1.0, 1.10, 0, .010), ('ecran', 1.92, 4.36, 1.02, 1.13, 0, -.02), ('large', 4.36, 5.92, 1.0, 1.05, 0, 0)]
+FIN = 5.92
+def extrait():
+    mots = json.load(open(os.path.join(R0, 'videos', '2.1', 'mots.json'))); mots = [m for m in mots if m['d'] < FIN-.1]; G = groupes(mots, FIN); G[0] = (0, *G[0][1:]); g = np.random.default_rng(1)
+    def images():
+        for f in range(round(FIN*IPS)):
+            t = f/IPS; n, d, e, z0, z1, dx, dy = [p for p in P if p[1] <= t+1e-6][-1]; i = int((t-d)*12+1e-6); i = i % 9 if n == 'ecran' else i; U = json.load(open(f'{R}/{n}.json')); u = min(1, (t-d)/(e-d)); im = cadrer(Image.open(f'{R}/{n}_{max(q for q in U if q <= i):03d}.png').convert('RGB'), z0+(z1-z0)*u, dx*(u-.5), dy*(u-.5)); im = etalonner(im, g)
+            compteurs(im, 'soir1', 'papa1', min(1, .35+t))
+            if t < 2: partie(im, min(1, (2-t)*4))
+            for a, b, ms in G:
+                if a <= t+1e-6 < b: sous_titre(im, [m['m'] for m in ms], max(0, sum(m['d'] <= t+.03 for m in ms)-1) if a else (2 if t < .4 else 3), CLE, 118 if a == 0 else 96, .685, JAUNE); break
+            yield im
+    from banque import lire, son, musique, ambiance, poser as po, fondu, SR as S_
+    n = int(FIN*S_); v = lire(os.path.join(R0, 'videos', '2.1', 'voix.mp3'))[:n]; a = np.abs(v).max(1); V = np.zeros((n, 2)); po(V, fondu(v, .001, .05), 0, .16/np.sqrt((v[a > .02]**2).mean()))
+    po(V, musique('musique_mystere_piano', 0, FIN, .05, .3), 0, .034); po(V, ambiance('horloge', 0, 6, FIN, .1), 0, .035)
+    for s, t, k in ((son('choc_grave', 0, 6, fb=3), 0, .24), (son('tissu'), .45, .07), (son('coeur', 0, 2.4, fa=.1, fb=.3), 1.95, .13), (son('papier', .1, 1.3), 1.88, .10), (son('tissu', .3), 4.36, .09)): po(V, s, t, k)
+    from scipy.io import wavfile; wavfile.write(f'{R}/son5.wav', S_, (np.clip(V, -1, 1)*32767).astype(np.int16)); encoder(images(), f'{R}/son5.wav', f'{OUT}/2.1-extrait-5s.mp4', 20); print('extrait', FIN)
+if __name__ == '__main__': fixes(sys.argv[2]) if sys.argv[1] == 'fixes' else extrait()
