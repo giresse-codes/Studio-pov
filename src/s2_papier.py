@@ -45,7 +45,7 @@ def bulle(l, h, r=.018, queue=-1, q=.020):
     P = rect(-l/2, -h/2, l/2, h/2, r, 8); i = 3*8 if queue > 0 else 2*8
     return P[:i+1]+[(queue*(l/2+q*.10), -h/2-q*.42)]+P[i+7:] if queue < 0 else P[:i+1]+[(l/2+q*.10, -h/2-q*.42)]+P[i+7:]
 def texte(tx, p, taille, mat, parent=None, rot=(math.pi/2, 0, 0), align='LEFT', ep=.0004, interligne=1.0):
-    c = bpy.data.curves.new('texte', 'FONT'); c.body = tx; c.font = next((f for f in bpy.data.fonts if f.filepath == POL), None) or bpy.data.fonts.load(POL); c.size = taille; c.align_x = align; c.align_y = 'CENTER'; c.extrude = ep; c.space_line = interligne; c.materials.append(mat)
+    c = bpy.data.curves.new('texte', 'FONT'); c.body = tx; c.font = next((f for f in bpy.data.fonts if f.filepath == POL), None) or bpy.data.fonts.load(POL); c.size = taille; c.align_x = align; c.align_y = 'CENTER'; c.extrude = ep; c.space_line = interligne; c.space_character = 1.06; c.materials.append(mat)
     o = bpy.data.objects.new('texte', c); bpy.context.collection.objects.link(o); o.location = p; o.rotation_euler = rot
     if parent: o.parent = parent
     return o

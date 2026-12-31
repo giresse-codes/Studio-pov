@@ -7,19 +7,25 @@ def compteurs(im, g, d, t=1.):
     if g: etiquette(im, f'{ET}/{g}.png', 48, 236, 3.0, 196, t=t)
     if d: etiquette(im, f'{ET}/{d}.png', 912, 246, -2.4, 184, droite=True, t=max(0, t-.12) if t < 1 else 1)
 def partie(im, a=1.):
-    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((500, 1478), 'Partie 1/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(140*a))); im.alpha_composite(c)
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(c).text((500, 1502), 'Partie 1/3', font=ImageFont.truetype(POL, 38), fill=(*CREME, int(225*a)), anchor='mm', stroke_width=2, stroke_fill=(0, 0, 0, int(140*a))); im.alpha_composite(c)
+def taille(ms, maxi=96, mini=78):
+    """La plus grande taille qui tient sur une ligne ; sinon deux lignes."""
+    for s in range(maxi, mini-1, -2):
+        f = ImageFont.truetype(POL, s)
+        if sum(f.getlength(m) for m in ms)+s*.27*(len(ms)-1) < 790: return s
+    return 90
 _y, _x = np.mgrid[0:H, 0:L]; _r = np.hypot((_x-L/2)/(L*.62), (_y-H*.45)/(H*.56)); VIG = np.clip(1.05-.45*np.clip(_r-.5, 0, 1), .55, 1)[..., None].astype(np.float32); BAS = (1-.42*np.exp(-((_y-H*.70)/190)**2))[..., None].astype(np.float32)
 def etalonner(im, g=None, st=True):
     """Vignette douce, bande plus sombre derrière les sous-titres, grain de papier."""
     A = np.asarray(im.convert('RGB'), np.float32)*VIG*(BAS if st else 1); A += (g or np.random.default_rng(3)).normal(size=(H//2, L//2, 1)).repeat(2, 0).repeat(2, 1).astype(np.float32)*2.2; return Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).convert('RGBA')
 def fixes(D):
-    for nom, src, g, d, mots, ta, y in (('1_premiere-image', 'visage', 'soir1', 'papa1', 'Ton père est mort', 124, .685), ('2_revelation', 'citron', 'soir3', 'papa1', '', 96, .68), ('3_derniere-image', 'fenetre', 'soir3', 'papa1', "Celui dans lequel vous l'avez enterré.", 88, .70)):
+    for nom, src, g, d, mots, ta, y in (('1_premiere-image', 'visage', 'soir1', 'papa1', 'Ton père est mort', 86, .69), ('2_revelation', 'citron', 'soir3', 'papa1', '', 96, .68), ('3_derniere-image', 'fenetre', 'soir3', 'papa1', "vous l'avez enterré.", 86, .70)):
         im = etalonner(Image.open(f'{D}/{src}.png').resize((L, H)), st=bool(mots)); compteurs(im, g, d)
         if mots: sous_titre(im, mots.split(' '), 99, CLE, ta, y, JAUNE)
         if nom[0] == '1': partie(im)
         im.convert('RGB').save(f'{OUT}/2.1-image-{nom}.jpg', quality=93)
 # plan, début, fin, zoom début -> fin, glissement x, y
-P = [('visage', 0, 1.92, 1.0, 1.10, 0, .010), ('ecran', 1.92, 4.36, 1.02, 1.13, 0, -.02), ('large', 4.36, 5.92, 1.0, 1.05, 0, 0)]
+P = [('visage', 0, 1.92, 1.0, 1.06, 0, .008), ('ecran', 1.92, 4.36, 1.02, 1.13, 0, -.02), ('large', 4.36, 5.92, 1.0, 1.05, 0, 0)]
 FIN = 5.92
 def extrait():
     mots = json.load(open(os.path.join(R0, 'videos', '2.1', 'mots.json'))); mots = [m for m in mots if m['d'] < FIN-.1]; G = groupes(mots, FIN); G[0] = (0, *G[0][1:]); g = np.random.default_rng(1)
@@ -29,7 +35,7 @@ def extrait():
             compteurs(im, 'soir1', 'papa1', min(1, .35+t))
             if t < 2: partie(im, min(1, (2-t)*4))
             for a, b, ms in G:
-                if a <= t+1e-6 < b: sous_titre(im, [m['m'] for m in ms], max(0, sum(m['d'] <= t+.03 for m in ms)-1) if a else (2 if t < .4 else 3), CLE, 118 if a == 0 else 96, .685, JAUNE); break
+                if a <= t+1e-6 < b: sous_titre(im, [m['m'] for m in ms], max(0, sum(m['d'] <= t+.03 for m in ms)-1) if a else 3, CLE, taille([m['m'] for m in ms]), .755 if n == 'ecran' else .685, JAUNE); break
             yield im
     from banque import lire, son, musique, ambiance, poser as po, fondu, SR as S_
     n = int(FIN*S_); v = lire(os.path.join(R0, 'videos', '2.1', 'voix.mp3'))[:n]; a = np.abs(v).max(1); V = np.zeros((n, 2)); po(V, fondu(v, .001, .05), 0, .16/np.sqrt((v[a > .02]**2).mean()))

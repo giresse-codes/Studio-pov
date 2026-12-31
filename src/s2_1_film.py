@@ -13,11 +13,12 @@ def au_lit(expr='peur', f=.8, sim=True):
     X = -.25; h = TOI((X, .52, 0), 0); h.asseoir(.50, .42, .10); h.tourner('buste', x=.02); c = Vector((X+.015, .13, .955)); n = Vector((0, .74, .67)).normalized(); u = Vector((0, -.67, .74)); x = Vector((1, 0, 0)); xt = Vector((-1, 0, 0))
     w = c-u*.112-x*.036-n*.040; h.bras('D', h.loc(w), h.vers(u*.92+x*.38), h.vers(n), ((-.04, .02, .04), (-.03, .04, .05), (.02, .10, .08), (.10, .22, .14)), (-.8, .35, -.6)); h.mains['pouceR'] = .15
     h.bras('G', h.loc((X+.045, .335, 1.045)), h.vers((-.80, .10, .45)), h.vers((-.10, .95, -.05)), 'crispee', (.35, .25, -1.)); h.expression(expr, force=f); habiller_toi(h, sim=sim); o = telephone_p(tuple(c), base(n, u, xt)); return h, o, c, n, u
-def fil_papa(o, pts=True, heure='23:12'):
+def fil_papa(o, pts=True, heure='23:12', court=False):
     """L'écran : tes messages du soir, sans réponse… puis trois petits points."""
     m = papier('entete', '#17606a', 0, .55, None); decoupe('entete', [rect(-.0352, .0530, .0352, .0762, .003)], (0, -.0016, 0), m, .0010, o); av = papier('avatar', '#f3e8cf', 0, .9, None); decoupe('avatar', [cercle(-.0235, .0632, .0072)], (0, -.0026, 0), av, .0008, o); br = papier('avatar_b', '#7a4c28', 0, .3, None); decoupe('casq', [[(-.0300, .0650), (-.0172, .0650), (-.0180, .0672), (-.0205, .0690), (-.0262, .0690), (-.0288, .0672)]], (0, -.0034, 0), br, .0008, o); decoupe('mous', [[(-.0268, .0598), (-.0235, .0612), (-.0202, .0598), (-.0212, .0588), (-.0235, .0594), (-.0258, .0588)]], (0, -.0034, 0), br, .0008, o)
     b = papier('blanc_t', '#fff3d6', 0, 1.0, None); texte('Papa', (-.0125, -.0026, .0640), .0092, b, o); texte(heure, (.0310, -.0026, .0634), .0068, b, o, align='RIGHT')
-    message(o, 'Bonne nuit papa.', .0410, l=.0560); message(o, 'Le bus était en retard.', .0215, l=.0620, taille=.0053); message(o, "J'ai refait ta soupe.\nElle est ratée.", -.0025, l=.0600, h=.0215, taille=.0061)
+    if not court: message(o, 'Bonne nuit papa.', .0410, l=.0560); message(o, 'Le bus était en retard.', .0215, l=.0620, taille=.0053)
+    message(o, "J'ai refait ta soupe.\nElle est ratée.", -.0025, l=.0600, h=.0215, taille=.0061)
     if not pts: return []
     message(o, '', -.0330, False, .0420, .0190, y=-.0042, lueur=1.5); return points(o, -.0105, -.0330, -.0056)
 def grande_bulle(p, k=1.):
@@ -26,9 +27,9 @@ def grande_bulle(p, k=1.):
 def lum_lit(c, ec=1.): lampe(tuple(c+Vector((0, .02, .03))), tuple(c+Vector((0, .30, .30))), 1.0*ec, '#e2f3dc', .09, reflet=True); lampe((-1.7, -1.3, 2.2), (-.25, .4, 1.1), 17, '#6fb4b8', .9); lampe((1.3, .3, 1.9), (-.25, .5, 1.2), 12, '#ffb545', .5)
 def visage():
     """Première image : ton visage, et la bulle qui n'aurait jamais dû apparaître."""
-    chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); lanterne((-1.22, .95, .92), .12, .26, 4); boite((-1.24, .92, .36), (.42, .40, .72), papier('chevet_p', '#a8683a', 0), None, .012); e = pt(h); b, P = grande_bulle((-.318, -.02, 1.062), .62); lampe((-.31, .02, 1.12), e, .30, '#ffd896', .10); lampe((-.75, -.9, 1.35), e, 3.4, '#ffc98a', .5); lum_lit(c); vue((-.225, -1.30, 1.20), (-.240, .3, 1.150), 90, e, 6); b0 = b.location.copy()
+    chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); lanterne((-1.22, .95, .92), .12, .26, 4); boite((-1.24, .92, .36), (.42, .40, .72), papier('chevet_p', '#a8683a', 0), None, .012); e = pt(h); b, P = grande_bulle((-.312, -.02, 1.118), .56); lampe((-.31, .02, 1.12), e, .30, '#ffd896', .10); lampe((-.75, -.9, 1.35), e, 3.4, '#ffc98a', .5); lum_lit(c); vue((-.225, -1.30, 1.20), (-.240, .3, 1.150), 90, e, 6); b0 = b.location.copy()
     def pose(i): b.location = b0+Vector((0, 0, .0035*math.sin(i*.5))); b.rotation_euler = (0, .02*math.sin(i*.37), .10); saute(P, i, .012, 0); x, z, tx, o_ = interp({0: (.10, -.32, .10, .45), 5: (.10, -.32, .10, .45), 8: (.14, -.18, .07, .75), 24: (.14, -.18, .06, .8)}, i); jeu(h, 'peur', .95, cl(i, 13), (tx, 0, -.03), (x, z), **yo(o_), mouth_open=.25, mouth_part_later=.12)
-    return .55, pose, seq((0, 24, 1)), lambda: [*tete(h, .165), Vector((-.43, -.02, 1.0)), Vector((-.21, -.02, 1.12))]
+    return .55, pose, seq((0, 24, 1)), lambda: [*tete(h, .165), Vector((-.44, -.02, 1.07)), Vector((-.22, -.02, 1.175))]
 def ecran():
     """Ce que tu vois : le fil « Papa », et les trois points."""
     chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); P = fil_papa(o); lum_lit(c, .3); lampe(tuple(c+n*.30+Vector((-.25, 0, .1))), c, 1.0, '#ffd9a0', .15); lampe(tuple(c+n*.2+Vector((.3, 0, .1))), c, .9, '#8fe0dc', .2); vue(tuple(c+n*.40+Vector((.05, 0, .03))), c+u*-.008, 66, c, 7)
@@ -64,9 +65,9 @@ def immeuble():
     return .45, pose, [0], None
 def fenetre():
     """Dernière image : sous le lampadaire, quelqu'un porte le manteau de ton père."""
-    rue_haut(); lampadaire((.62, 6.15, .03), 2.75, 700, .8); h = LOU((-.02, 5.55, .03), .10); h.appui('D', .5); h.bras('G', h.loc((.09, 5.28, 1.13)), h.vers((-.45, -.75, .45)), h.vers((-.1, .6, .75)), 'tient', (.6, .5, -.6)); h.bras('D', (-.27, -.05, .80), (0, -.12, -1), (.9, .35, 0), 'souple', (-.3, .6, -.3)); h.tourner('tete', x=-.42, z=-.05); h.expression('froid', force=.4); h.regard(0, .15); habiller_lou(h); capuche(h)
-    c = (h.point('wrist.L')+h.point('finger3-1.L'))/2+Vector((-.02, -.05, .06)); n = Vector((0, -.55, .83)).normalized(); u = Vector((0, .83, .55)); o = telephone_p(tuple(c), base(n, u, Vector((1, 0, 0))), True, '#bff2e6', 2.2); lampe(tuple(c+n*.06), pt(h), 1.2, '#a9f0e2', .06)
-    ca = Vector((-.1, -3.9, 9.6)); vue(tuple(ca), (.10, 5.75, 1.30), 100, pt(h), 34); lampe((-.3, 3.6, 3.4), pt(h, 0, 0, -.3), 26, '#ffc774', .3, reflet=False); lampe((-4, 1, 9), (0, 5.5, 0), 620, '#4fa8b0', 3., reflet=False)
+    rue_haut(); lampadaire((.62, 6.15, .03), 2.12, 480, .8); h = LOU((-.02, 5.55, .03), .10); h.appui('D', .5); h.bras('G', h.loc((.09, 5.28, 1.13)), h.vers((-.45, -.75, .45)), h.vers((-.1, .6, .75)), 'tient', (.6, .5, -.6)); h.bras('D', (-.27, -.05, .80), (0, -.12, -1), (.9, .35, 0), 'souple', (-.3, .6, -.3)); h.tourner('tete', x=-.42, z=-.05); h.expression('froid', force=.4); h.regard(0, .15); habiller_lou(h); capuche(h)
+    c = (h.point('wrist.L')+h.point('finger3-1.L'))/2+Vector((-.02, -.05, .06)); n = Vector((0, -.55, .83)).normalized(); u = Vector((0, .83, .55)); o = telephone_p(tuple(c), base(n, u, Vector((1, 0, 0))), True, '#bff2e6', 2.2); lampe(tuple(c+n*.06), pt(h), .30, '#a9f0e2', .06)
+    ca = Vector((-.1, -3.9, 9.6)); vue(tuple(ca), (.10, 5.75, 1.30), 100, pt(h), 34); lampe((.05, 4.75, 4.9), pt(h, 0, 0, -.55), 40, '#ffc262', .3, reflet=False); lampe((-.35, 3.3, 2.3), (-.02, 5.5, .88), 190, '#ffd08a', .10, 'SPOT', 17, reflet=False); lampe((-4, 1, 9), (0, 5.5, 0), 380, '#4fa8b0', 3., reflet=False)
     f = vide('cadre_v', tuple(ca), None, bpy.context.scene.camera.rotation_euler); R = papier('rideau_p', '#e2cf9f', .55); C = papier('creme_p', CREME, .25)
     # rideau et montant, tout près de l'objectif (repère de la caméra : x droite, y haut, -z devant)
     g = vide('rid', (0, 0, -1.9), f, (-math.pi/2, 0, 0)); accordeon('rideau', -.55, -.105, -.60, .60, 0, R, 7, .042, .0, g); accordeon('rideau2', .165, .40, -.60, .60, 0, R, 4, .042, .0, g); bpy.context.view_layer.update(); M = f.matrix_world
@@ -76,7 +77,7 @@ def fenetre():
     return .4, pose, [0], None
 def citron():
     """La révélation : sa réponse sort de l'écran, en relief."""
-    chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); fil_papa(o, False, '23:15'); m = papier('gris_t', '#a9d6cf', 0, .7, None); texte('Vu à 23:14', (.0290, -.0026, -.0195), .0050, m, o, align='RIGHT')
+    chambre_p(); h, o, c, n, u = au_lit('peur', .9); couette(); fil_papa(o, False, '23:15', True); m = papier('gris_t', '#a9d6cf', 0, .7, None); texte('Vu à 23:14', (.0290, -.0026, -.0195), .0050, m, o, align='RIGHT')
     message(o, 'Tu as oublié\nle citron.', -.0400, False, .0560, .0260, .0088, y=-.0085, lueur=1.1); lum_lit(c, .3); lampe(tuple(c+n*.16+Vector((.16, 0, .10))), c-u*.02, .30, '#ffc872', .05); lampe(tuple(c+n*.3+Vector((-.3, 0, .1))), c, .7, '#8fe0dc', .2); vue(tuple(c+n*.33+u*.01+Vector((.13, 0, 0))), c-u*.016, 84, c-u*.036, 9)
     return .4, lambda i: None, [0], None
 F = dict(visage=visage, ecran=ecran, large=large, immeuble=immeuble, fenetre=fenetre, citron=citron)

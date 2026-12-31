@@ -207,6 +207,7 @@ def rendre_plan(nom, D, l, h, e, lot=14):
     os.makedirs(D, exist_ok=True); n = poses(nom); base = f'{D}/{nom}_000.png'; vider(); ex, pose, U, zo = F[nom](); U = [u for u in U if u < n]; json.dump(U, open(f'{D}/{nom}.json', 'w')); M = [u for u in U if not os.path.exists(f'{D}/{nom}_{u:03d}.png')]
     if not M: print('PLAN', nom, 'complet', flush=True); return
     pose(0) if zo and 0 not in M else None; z0 = cadre_ecran(zo()) if zo and 0 not in M else None
+    if os.environ.get('PART'): k_, n_ = map(int, os.environ['PART'].split('/')); M = [u for u in M if u][k_::n_] if n_ > 1 else M[:1]      # plusieurs calculs en parallèle sur un même plan
     for u in M[:lot]:
         s = f'{D}/{nom}_{u:03d}.png'; t = time.time(); r = pose(u); R = bpy.context.scene.render; R.use_border = False; x = ex if ex is not None else r
         if zo and u: x0, y0, x1, y1 = zone_union([z0, cadre_ecran(zo())])
