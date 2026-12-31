@@ -56,7 +56,7 @@ const Four: React.FC<{nom: string; a: number; t: number; S: Zs; res: Tex6; cam: 
 		case 'congele': return <><MicroOnde sans={['porte', 'cadre', 'gauche']} tour={T * 0.5} /><group rotation-y={T * 0.5 % 0.5 - 0.2}><Assiette /><Bloc /></group><Fumee t={t} p={[0, 4, 3]} cam={cam} n={7} haut={5} dir={[0, -0.35, 0.8]} taille={5} force={0.32} etale={12} /></>;
 		case 'glace': return <><MicroOnde sans={['porte', 'cadre']} /><Assiette /><Bloc />{([[[15.6, 11, 2], [-15.6, 0.6, 1]], [[-15.6, 13, -2], [15.6, 1.4, 2]], [[-9, 18.3, 3], [8, -1.2, 3]], [[10, 18.3, 0], [-6, -1.2, 4]]] as V3[][]).map((p, i) => <Onde key={i} pts={p} t={t} u={borne(a * 0.8 - i * 0.1)} phase={i * 2} alpha={0.8} />)}</>;
 		case 'coin': { const f = 0.25 + 0.75 * doux(a / 1.3), k = doux((t - S.tout + 0.25) / 0.3); return <><MicroOnde sans={['porte', 'cadre', 'droite', 'toit']} /><Assiette /><Bloc fonte={f} />{([[15.4, 15, -4], [6, 18.2, -7], [-4, 18.2, 0], [-13, 17, 8]] as V3[]).map((d, i) => <Onde key={i} pts={[d, [COIN[0], 2.6, COIN[2]]]} t={t} u={k} phase={i} amp={1.2} lambda={9} fin={1.5} />)}<Fumee t={t} p={[COIN[0], 3, COIN[2]]} cam={cam} n={7} haut={9} taille={3.4} force={0.5 * f} vitesse={0.8} etale={2} /><pointLight color="#ff6a20" intensity={90 * f} position={[8, 7, 8]} distance={14} decay={2} /></>; }
-		case 'decong': { const on = !((t > S.arret1 && t < S.repart) || t > S.arret2), n = Math.max(0, Math.ceil(8 - a * 1.4)); return <><MicroOnde lum={on ? 1 : 0} heure={`0:0${n}`} tour={on ? T : 0} /><Assiette /><Bloc fonte={0.75} repand={0.25 * doux(a / 3)} />{on ? <pointLight color="#ffb050" intensity={300} position={[0, 10, 12]} distance={30} decay={2} /> : null}</>; }
+		case 'decong': { const on = !(t < S.marche || (t > S.arret1 && t < S.repart) || t > S.arret2), n = Math.max(0, Math.ceil(8 - a * 1.4)); return <><MicroOnde lum={on ? 1 : 0} heure={`0:0${n}`} tour={on ? T : 0} /><Assiette /><Bloc fonte={0.75} repand={0.25 * doux(a / 3)} />{on ? <pointLight color="#ffb050" intensity={300} position={[0, 10, 12]} distance={30} decay={2} /> : null}</>; }
 		case 'balade': return <><MicroOnde sans={['porte', 'cadre', 'droite', 'toit']} lum={0.15} /><Assiette /><Bloc fonte={0.8} repand={0.25 + 0.75 * doux(a / 1.3)} /><Fumee t={t} p={[1, 5, 0]} cam={cam} n={7} haut={9} taille={4.5} force={0.35} etale={10} /></>;
 		default: return <><MicroOnde /><Plat res={res} temp={() => 0} /></>;
 	}
@@ -99,7 +99,7 @@ export const Episode6: React.FC<{images?: number[]; langue?: keyof typeof VERSIO
 				<Cadrage c={cam} /><Scene res={res} t={t} S={S} P={P} cam={cam} /><Rendu nettete={v.nettete} flou={v.flou} mouvement={v.mouvement} dirMouvement={v.dir} /><Dessin attente={attente} largeur={width} />
 			</ThreeCanvas> : null}
 			{E.filter((q) => t >= q.debut && t < q.fin).map((q) => { const p = projeter(cam, q.vise); return <Etiquette key={q.texte} texte={q.texte} x={q.x} y={q.y} px={p.x} py={p.y} age={t - q.debut} taille={q.taille} />; })}
-			{t >= S.faim ? <SousTitres groupes={groupes} t={t} /> : null}
+			{t >= S.faim ? <SousTitres groupes={groupes} t={t} langue={langue} /> : null}
 			{t >= S.chance && t < S.alors - 0.05 ? <Croix age={t - S.chance} /> : null}
 			<Question lignes={V.question} t={t} fin={S.faim} haut={130} />
 		</AbsoluteFill>
