@@ -1,6 +1,12 @@
 # Studio POV — règles du studio
 
-## 🆕 PHASE ACTUELLE : New Finance, commande `#newfinance N` (ou `newfinance#N`)
+## 💰 PHASE ACTUELLE : série « Cash », commande `#cash N` (ou `cash#N`)
+
+Retour au but de la chaîne : chaque vidéo donne UNE idée concrète pour gagner de l'argent. **Règles, garde-fou, voix off, visuels et légendes : `finance/cash.md`. Lis ce fichier en entier avant chaque `#cash N`** ; il a la priorité sur tout le reste de ce fichier. Style « mur noir » : même fond sombre, mais tout est dessiné à la main, l'argent est tagué à la bombe dorée. Voix : `videos/cash-NN/voix.wav` (ou `.mp3`). Rendu : `out/cash-NN.mp4`.
+
+**Si une demande s'éloigne de ce but ou risque d'être une erreur, préviens Giresse avant de produire.**
+
+## ⏸️ EN PAUSE : New Finance, commande `#newfinance N` (ne plus produire sauf demande explicite)
 
 Nouvelle phase de la chaîne Finance (déc. 2026) : un plan de 45 vidéos qui repart de zéro. **Toutes les règles, le plan, les voix off, les visuels et les légendes sont dans `finance/new-finance.md` : lis ce fichier en entier avant chaque `#newfinance N` et applique-le.** Ne refais aucune ancienne vidéo (`#finance`, `#financechristmas`, `#finance500`) sauf demande explicite.
 
