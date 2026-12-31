@@ -1,6 +1,7 @@
 """Les personnages de « Papa est en bas ». Identiques sur les 3 parties. Vrais humains : la matière papier ne touche que le décor.
 L'air de famille (toi, ton père, Lou) : la même fossette au menton, le même nez un peu retroussé, les paupières rondes."""
 from s2_papier import *
+from figurines import _N, _teinte
 FAMILLE = {'chin/chin-cleft-incr': 1.5, 'nose/nose-point-up': .35, 'eyes/eye-eyefold-convex': .3, 'mouth/mouth-lowerlip-volume-incr': .25}
 def TOI(pos, rot): return H.Humain(pos, rot, sexe=0, age=24, taille=1.66, ethnie={'caucasian': 1.}, muscle=.4, poids=.42, visage={**FAMILLE, 'head/head-oval': .45, 'head/head-scale-vert-incr': .22, 'cheek/cheek-bones-incr': .45, 'eyes/eye-scale-incr': .22, 'nose/nose-scale-vert-decr': .2, 'mouth/mouth-upperlip-volume-incr': .25, 'mouth/mouth-scale-horiz-decr': .35, 'chin/chin-width-decr': .15})
 def LOU(pos, rot): return H.Humain(pos, rot, sexe=0, age=16, taille=1.62, ethnie={'caucasian': 1.}, muscle=.35, poids=.30, visage={**FAMILLE, 'head/head-invertedtriangular': .4, 'cheek/cheek-bones-incr': .35, 'eyes/eye-corner2-up': .3, 'nose/nose-width1-decr': .3, 'chin/chin-height-decr': .2})
@@ -41,3 +42,42 @@ def capuche(h, coul='#d6930f'):
     return o
 def habiller_lou(h, **k):
     h.sourcil = dict(haut=.0150, arc=.0036); return h.construire(dict(j=H.pantalon('#23323a', '#3a5058'), p=parka(), c=H.chaussures('#c9c2b0')), peau=('#e0ab90', '#c06a62'), iris=('#24404a', '#5f8a94'), cheveux=dict(sourcils='#7a3414', coul='#8e3310', melange='#c25a20', style='court', long=.085, n=15000, front=.52), graine=42, **k)
+
+def chaussettes(g='#d9962a', d='#2f8583'):
+    """Chaussettes dépareillées : une moutarde, une canard, bord côtelé."""
+    def f(s, sim=True):
+        Ft = H.F['helper-tights']; c = s.Vn[Ft].mean(1); k = s.taille/1.75
+        for sg, co in ((1, g), (-1, d)):
+            ok = (c[:, 0]*sg > 0) & (c[:, 2] < .125*k); Fg = Ft[ok]; o0 = len(s.objets)
+            H._tissu(s, 'chaussette%d' % sg, Fg, lambda P: np.full(len(P), .0042), H.mat_tissu('ch'+co, co, _teinte(co, 1.35), 'maille'), False, .003)
+    return dict(f=f, cache=lambda s: (s.Vn[:, 2] < .105*s.taille/1.75))
+def lisser_coude(h, cotes='L', rayon=.13, n=70):
+    """Le paquet de mailles au pli du coude : on détend le tissu autour de l'articulation."""
+    for o in h.objets:
+        if not o.name.startswith('pull'): continue
+        m = o.data; k = len(m.vertices); V = np.empty(k*3); m.vertices.foreach_get('co', V); V = V.reshape(-1, 3); E = np.empty(len(m.edges)*2, int); m.edges.foreach_get('vertices', E); E = E.reshape(-1, 2); w = np.zeros(k)
+        for c in cotes: w = np.maximum(w, np.clip((rayon-np.linalg.norm(V-np.array(h.point('lowerarm01.'+c)), axis=1))/.05, 0, 1))
+        dg = np.bincount(E.ravel(), minlength=k)[:, None]+1e-9; w = w[:, None]
+        for _ in range(n): S = np.stack([np.bincount(E[:, 0], V[E[:, 1], c], k)+np.bincount(E[:, 1], V[E[:, 0], c], k) for c in range(3)], 1)/dg; V = V+(S-V)*w*.5
+        m.vertices.foreach_set('co', V.ravel()); m.update()
+class Papa(H.Humain):
+    """Ton père : moustache poivre et sel et casquette de travers, refaites à chaque pose de tête."""
+    def construire(s, *a, **k):
+        super().construire(*a, **k); n0 = len(s.objets); V = s.Vn; lev = np.clip(sum(H.masque(f'mouth/mouth-{q}lip-volume-incr') for q in ('upper', 'lower'))*1.5, 0, 1); L = V[np.where(lev > .35)[0]]; zt, yf = L[:, 2].max(), L[:, 1].min()
+        x, y, z = V.T; w = np.clip(1-np.abs(x)/.036, 0, 1)**.5*np.clip((z-zt+.004)/.004, 0, 1)*np.clip((zt+.0125-z)/.004, 0, 1)*(y < yf+.028); w[13380:] = 0; w *= H.WW[:, 0] > 0; n = 3800; T, B = s._semer(w, n); p = s._suivre(T, B, s.Vp); N = s._normales(T, s.Vp); q0 = s._suivre(T, B, V)[:, 0]
+        g = s.rng; d = s._dir(np.stack([np.sign(q0)*(.45+22*np.abs(q0)), np.full(n, -.35), np.full(n, -.75)], 1))+N*.35+g.normal(size=(n, 3))*.14; d /= np.linalg.norm(d, axis=1, keepdims=True); lo = (.0125*g.uniform(.7, 1.15, n))[:, None]
+        s.objets.append(H.meches('moustache', np.stack([p+N*.0004+d*lo*u-s._dir([[0, 0, 1.]])*lo*.35*u*u for u in np.linspace(0, 1, 6)], 1), np.full(n, .00016), H.mat_cheveux('#3a2c22', .4, '#8a7f74'), .25)); s.chair += s.objets[len(s.chair):n0+1] if False else [s.objets[-1]]
+        e = (s.yeux[0].location+s.yeux[1].location)/2; M = Matrix((s.Rm@s.G[H.IO['head']]).tolist()).to_4x4(); M.translation = e
+        if getattr(s, 'casq', None) is None: s.casq = casquette()
+        s.casq.matrix_world = M@Matrix.Translation((0, .006, -.016))@Matrix.Rotation(.13, 4, 'Y')@Matrix.Rotation(.20, 4, 'Z'); return s
+def casquette(coul='#5a4632'):
+    o = vide('casquette', (0, 0, 0)); m = H.mat_tissu('casq', coul, '#7a6248', 'toile')
+    f = lambda P: smin(smax(ell(P, (0, .078, .062), (.097, .128, .082)), .040+.10*np.clip(P[:, 1]-.05, 0, 1)*0-P[:, 2], .010), ell(P, (0, .045, .100), (.108, .125, .036)), .030)+.0012*np.sin(P[:, 0]*60)*np.sin(P[:, 1]*45)
+    sculpter('casq', f, (-.14, -.12, .01), (.14, .24, .18), .005, m, o); sculpter('visiere', lambda P: smax(ell(P-np.stack([P[:, 0]*0, P[:, 1]*0, -.9*P[:, 0]**2-.25*np.clip(-P[:, 1]-.04, 0, 1)], 1), (0, -.030, .052), (.078, .068, .0065)), P[:, 1]-.02, .004), (-.10, -.12, .02), (.10, .04, .08), .0032, m, o); boule((0, .06, .137), .009, m, o, (1, 1, .5)); return o
+def PAPA(pos, rot): return Papa(pos, rot, sexe=1, age=54, taille=1.78, ethnie={'caucasian': 1.}, muscle=.42, poids=.44, visage={**FAMILLE, 'head/head-square': .35, 'cheek/cheek-volume-incr': .3, 'nose/nose-volume-incr': .45, 'nose/nose-scale-horiz-incr': .3, 'eyes/eye-bag-incr': .3, 'chin/chin-width-incr': .35, 'mouth/mouth-laugh-lines-in': .4})
+def chemise(coul='#6e2a20', coul2='#8a3c2c'):
+    ht = H.pull(coul, coul2, col=-.016, bas=.0, typ='toile', ample=.012, bords=False, nom='pull')
+    def f(s, sim=True): ht['f'](s, sim); H._col_chemise(s, s.pull, H.mat_tissu('col', coul, coul2, 'toile')); H._boutons(s, [s.pull], s.jh[H.IO['neck01']][2]-.075*s.taille/1.75, .58*s.taille)
+    return dict(f=f, cache=ht['cache'])
+def habiller_papa(h, **k):
+    h.sourcil = dict(haut=.0165, arc=.0030, epais=.0085); return h.construire(dict(j=H.pantalon('#4a3a2a', '#655240', 'chino'), p=chemise()), peau=('#c99274', '#a55f52'), iris=('#1c2416', '#4a5230'), cheveux=dict(sourcils='#4a3c30', coul='#6b6058', melange='#3a2e26', style='ras', long=.014, n=26000), barbe=dict(coul='#6a625a', ombre=.18), graine=43, **k)
