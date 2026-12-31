@@ -1,7 +1,7 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {ClesPose, Pose, poseA, POSES} from '../composants/Bonhomme';
-import {CRAIE, MUR, rond, useEncre} from './Craie';
+import {CRAIE, MUR, rond, useEncre} from './MurCraie';
 
 export type Humeur = 'neutre' | 'content' | 'surpris' | 'inquiet' | 'malin' | 'dort' | 'triste';
 const HUMEURS: Record<Humeur, {sG: string; sD: string; bouche: string; oeil: number; ferme?: boolean}> = {

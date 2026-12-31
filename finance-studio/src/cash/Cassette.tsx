@@ -1,6 +1,6 @@
 import React from 'react';
 import {useT} from '../composants/anim';
-import {boite, CRAIE, Dessin, Ecrit, MUR, rond, TraitMain} from './Craie';
+import {boite, CRAIE, Dessin, Ecrit, MUR, rond, TraitMain} from './MurCraie';
 
 /** Cassette VHS à la craie, centrée en (0, 0), 620 x 360. `tourne` : vitesse des bobines (tours/s). */
 export const Cassette: React.FC<{a?: number; dur?: number; etiquette?: string; tourne?: number; ep?: number; aEtiquette?: number; tailleEtiquette?: number; couleurEtiquette?: string}> = ({a = -9, dur = 0.6, etiquette, tourne = 0, ep = 9, aEtiquette, tailleEtiquette = 64, couleurEtiquette}) => {

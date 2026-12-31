@@ -1,7 +1,7 @@
 import React from 'react';
 import {interpolate} from 'remotion';
 import {useT} from '../composants/anim';
-import {borne, C, doux} from './Craie';
+import {borne, C, doux} from './MurCraie';
 
 export type Pt = [number, number];
 /** Courbe lisse (Catmull-Rom) passant par les points. */

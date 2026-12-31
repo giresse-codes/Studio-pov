@@ -1,5 +1,5 @@
 import React from 'react';
-import {C, Ecrit, rond, TraitMain} from './Craie';
+import {C, Ecrit, rond, TraitMain} from './MurCraie';
 import {TagBombe} from './TagBombe';
 
 export type LigneCalcul = {texte: string; a: number; x: number; y: number; taille?: number; couleur?: string; ancre?: 'start' | 'middle' | 'end'; dur?: number};

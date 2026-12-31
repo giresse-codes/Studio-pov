@@ -46,11 +46,11 @@ Sons doux uniquement, pas de whoosh agressif. Mixage : musique 8-10 % avec ducki
 | effets/piece.mp3 | coin drop single | Pièce qui tombe, argent |
 | effets/pop-leger.mp3 | soft pop bubble | Petite apparition, coche, mot-clé |
 
-## Série Cash (mur noir)
+## Série Cash (style « mur noir »), sons encore à trouver
+Les autres sons de la série viennent de la banque privée. Ceux-ci manquent.
 
-Les sons viennent de la banque privée `sons-a-ta-place` (craie, carton, rembobinage…), mixés par `finance-studio/outils/son_cashNN.py`. Il manque :
-
-| Nom dans la banque | À chercher sur Pixabay | Utilité |
+| Fichier | Mots-clés Pixabay | Usage |
 |---|---|---|
-| bombe_peinture | spray paint can | Montant tagué à la bombe (remplacé pour l'instant par un souffle filtré) |
-| marqueur | marker writing on whiteboard | Calcul écrit au marqueur |
+| bombe_peinture | spray paint can | Montants tagués à la bombe |
+| aiguisage | knife sharpening grinder | Meule, couteaux (cash #2 ; remplacé par un crépitement de feu) |
+| marqueur | marker writing on whiteboard | Calculs écrits au marqueur (remplacé par la craie) |

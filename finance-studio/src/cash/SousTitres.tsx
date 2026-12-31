@@ -3,7 +3,7 @@ import {interpolate} from 'remotion';
 import {Mot} from '../composants/TexteMotAMot';
 import {useT} from '../composants/anim';
 import {couleur as resoudre, H} from '../style';
-import {borne} from './Craie';
+import {borne} from './MurCraie';
 
 /** Une phrase : mots [de, a] inclus ; `c` colore des mots par indice ; `coupe` = indices qui commencent une nouvelle ligne. */
 export type SousTitre = {de: number; a: number; c?: Record<number, string>; coupe?: number[]};

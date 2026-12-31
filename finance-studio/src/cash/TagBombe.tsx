@@ -1,7 +1,7 @@
 import React from 'react';
 import {Easing, random} from 'remotion';
 import {useT} from '../composants/anim';
-import {C, chasse, largeurMarqueur, MARQUEUR, p01, rebond} from './Craie';
+import {C, chasse, largeurMarqueur, MARQUEUR, p01, rebond} from './MurCraie';
 
 /**
  * Montant tagué à la bombe : lettrage or, halo, éclaboussures et coulures.

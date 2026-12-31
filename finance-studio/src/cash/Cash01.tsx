@@ -8,7 +8,7 @@ import {BonhommeCraie, TeteCraie} from './BonhommeCraie';
 import {CalculMain} from './CalculMain';
 import {Cassette} from './Cassette';
 import {CourbeOr, Pt} from './CourbeOr';
-import {boite, borne, CleCam, coche, coeur, CRAIE, croix, Dessin, doux, Ecrit, Mur, MUR, p01, Panneau, rebond, rond, TraitMain, usePolices} from './Craie';
+import {boite, borne, CleCam, coche, coeur, CRAIE, croix, Dessin, doux, Ecrit, Mur, MUR, p01, Panneau, rebond, rond, TraitMain, usePolices} from './MurCraie';
 import {SousTitre, SousTitres} from './SousTitres';
 import {TagBombe} from './TagBombe';
 
