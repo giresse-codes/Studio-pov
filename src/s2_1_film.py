@@ -154,7 +154,7 @@ def personne():
     """« Personne ne lit. » : que tes messages, et aucune réponse."""
     chambre_p(); h, o, c, n, u = au_lit('triste', .5); couette(); entete_seule(o, '23:09'); B = [bulle_txt(o, t, z, True, l, .0145, .0056, lueur=.9) for t, z, l in (('Il neige, papa.', .0425, .048), ('Mon chef a encore crié.', .0225, .0615), ('Le bus était en retard.', .0025, .0600), ('Maman va mieux.', -.0175, .052), ('Tu me manques.', -.0375, .049), ('Bonne nuit papa.', -.0575, .052))]; lum_ecran(c, n); vue(tuple(c+n*.40+Vector((-.09, 0, .02))), c+u*-.013, 68, c, 7)
     def pose(i): [setattr(v, 'scale', (pop(i, k*2-1),)*3) for k, v in enumerate(B)]
-    return .4, pose, seq((0, 15, 1)), lambda: [o.matrix_world@Vector((x, -.006, z)) for x in (-.033, .036) for z in (-.070, .052)]
+    return .4, pose, seq((0, 15, 1)), lambda: [o.matrix_world@Vector((x, -.006, z)) for x in (-.050, .050) for z in (-.076, .058)]
 def bien():
     """« ça fait du bien » : un petit sourire, la lanterne tout près."""
     chambre_p(); h, o, c, n, u = au_lit('sourire', .7); couette(); lanterne((-1.22, .95, .92), .12, .26, 7); chevet_boite(); e = pt(h); lum_lit(c, .8); lampe((-1.0, -.25, 1.35), e, 5, '#ffc070', .35); lampe((.5, 1.0, 1.7), e, 5, '#5fb8ba', .3); vue((.62, -.95, 1.26), e+Vector((-.03, 0, -.065)), 88, e, 4)
@@ -249,15 +249,16 @@ def demi_citron(p, r=.05, rot=(0, 0, 0), parent=None):
     o = vide('demi', p, parent, rot); q = tour('ecorce', [(0, -.98*r), (.35*r, -.90*r), (.78*r, -.55*r), (r, 0)], (0, 0, 0), papier('citron', '#f2c21c', .25, .06, '#f7dc6a'), o, 14); q.data.shade_flat(); decoupe('blanc_c', [cercle(0, 0, r*.995, 40)], (0, 0, -.001), papier('blanc_c', '#fbf3d6', .3, .10, None), .002, o, (0, 0, 0)); m = papier('quartier', '#f8cf3a', .6, .45, None)
     for k in range(9): a = k*2*math.pi/9; b = a+2*math.pi/9; s_ = .10; decoupe('qu', [[(r*.10*math.cos((a+b)/2), r*.10*math.sin((a+b)/2))]+[(r*.86*math.cos(t), r*.86*math.sin(t)) for t in np.linspace(a+s_, b-s_, 7)]], (0, 0, .002), m, .003, o, (0, 0, 0))
     return o
+LEG = [(-.082, .020), (-.050, .058), (-.060, -.045), (-.022, .012), (.012, .070), (.030, -.066), (.062, .045), (.078, -.012), (-.018, -.080), (.045, .008), (-.095, -.015)]
 def fruit():
     """« Le citron. » : une goutte tombe dans la soupe."""
-    boite((0, 0, -.03), (3, 3, .06), papier('table_c', '#8a5530', 0), None, 0); tour('bol', [(.05, 0), (.06, .004), (.10, .035), (.132, .085), (.140, .105), (.132, .105), (.12, .08), (.05, .02)], (0, 0, 0), papier('bol', '#2f8583', .15), None, 64); s_ = decoupe('soupe', [cercle(0, 0, .127, 60)], (0, 0, .088), papier('soupe', '#d9822a', .2, .25, '#d9822a'), .004, None, (0, 0, 0)); r = random.Random(2); [decoupe('leg', [cercle(0, 0, r.uniform(.009, .015), 7)], (r.uniform(-.080, .080), r.uniform(-.080, .080), .0915+.0009*k), papier('lg%d' % (k % 3), ('#5a9a4a', '#e8c25a', '#c9481f')[k % 3], .2, 0, None), .003, None, (0, 0, 0)) for k in range(13)]
+    boite((0, 0, -.03), (3, 3, .06), papier('table_c', '#8a5530', 0), None, 0); tour('bol', [(.05, 0), (.06, .004), (.10, .035), (.132, .085), (.140, .105), (.132, .105), (.12, .08), (.05, .02)], (0, 0, 0), papier('bol', '#2f8583', .15), None, 64); s_ = decoupe('soupe', [cercle(0, 0, .127, 60)], (0, 0, .088), papier('soupe', '#d9822a', .2, .25, '#d9822a'), .004, None, (0, 0, 0)); r = random.Random(2); [decoupe('leg', [cercle(0, 0, r.uniform(.010, .015), 7)], (*LEG[k], .0908), papier('lg%d' % (k % 3), ('#5a9a4a', '#e8c25a', '#c9481f')[k % 3], .2, 0, None), .003, None, (0, 0, 0)) for k in range(len(LEG))]
     d = demi_citron((.0, .0, .245), .062, (2.05, 0, .1)); citron_p((-.17, .10, .045), .045, .6); g = boule((0, 0, .18), .0085, matiere('jus', '#ffd23a', .08, .3, emission=.5, vernis=1.), None, (.8, .8, 1.25)); R = [balayage('onde', [(math.cos(a), math.sin(a), 0) for a in np.linspace(0, 6.2832, 60)], .035, papier('onde', '#ffd58a', .3, .5, None)) for _ in range(2)]; fond_lumineux((0, 1.4, .5), 4, 3, '#c9701c', '#1f5a5e', .5)
     lampe((-.5, .55, .75), (0, 0, .2), 7, '#ffd27a', .12); lampe((.55, -.5, .55), (0, 0, .15), 3.2, '#ffe9b8', .2); lampe((-.7, -.6, .4), (0, 0, .12), 2., '#6fc0c4', .3); vue((.05, -.86, .47), (0, 0, .175), 72, (0, -.02, .22), 6)
     def pose(i):
         t = (i % 10); d.rotation_euler.x = 2.05+.05*math.sin(i*.9); z = .188-.0045*t if t < 4 else .17-.030*(t-3)**1.4*.55; g.location = (0, -.030, max(.10, z)); g.scale = (.0001,)*3 if t > 6 else (.8*(.5+.12*min(4, t)), .8*(.5+.12*min(4, t)), 1.25*(.5+.12*min(4, t)))
         for k, o in enumerate(R): q = (t-6-k*1.2); o.location = (0, -.030, .092); o.scale = ((.012+.017*q),)*2+(.03,) if t > 6 and q > 0 else (.0001,)*3
-    return .35, pose, seq((0, 21, 1)), None
+    return .35, pose, seq((0, 21, 1)), lambda: [Vector((x, y, z)) for x in (-.13, .13) for y in (-.10, .10) for z in (.085, .315)]
 def lum_cuisine(e): lampe((.9, -1.5, 2.2), e, 34, '#ffd08a', .5); lampe((-1.4, -.6, 1.9), e, 16, '#ffb35a', .4); lampe((-.9, .9, 2.1), e, 16, '#8fd0cc', .3)
 def papa():
     """Souvenir : ton père souffle sur la cuillère, la casquette de travers."""
@@ -294,7 +295,7 @@ def voleur():
     return .4, pose, seq((0, 16, 1)), None
 def photo():
     """« même à autre chose » : sa photo, sur la table de nuit."""
-    table_nuit(7); im = bpy.data.images.load(os.path.join(os.path.dirname(POL), '..', 'serie-2', 'photo_papa.jpg')); N = _N('photo'); t = N.n.new('ShaderNodeTexImage'); t.image = im; N.l.new(N.co.outputs['UV'], t.inputs['Vector']); N.l.new(t.outputs[0], N.b.inputs['Base Color']); N.b.inputs['Roughness'].default_value = .35; o = vide('cadre', (-1.115, .80, .815), None, (-.12, 0, .14)); l, h_ = .062, .088; maillage('ph', [(-l, 0, -h_), (l, 0, -h_), (l, 0, h_), (-l, 0, h_)], [[0, 1, 2, 3]], N.m, o, np.array([[0, 0], [1, 0], [1, 1], [0, 1]]), False)
+    table_nuit(7); im = bpy.data.images.load(os.path.join(os.path.dirname(POL), '..', 'serie-2', 'photo_papa.jpg')); N = _N('photo'); t = N.n.new('ShaderNodeTexImage'); t.image = im; N.l.new(N.co.outputs['UV'], t.inputs['Vector']); N.l.new(t.outputs[0], N.b.inputs['Base Color']); N.l.new(t.outputs[0], N.b.inputs['Emission Color']); N.b.inputs['Emission Strength'].default_value = .35; N.b.inputs['Roughness'].default_value = .35; o = vide('cadre', (-1.115, .80, .815), None, (-.12, 0, .14)); l, h_ = .062, .088; maillage('ph', [(-l, 0, -h_), (l, 0, -h_), (l, 0, h_), (-l, 0, h_)], [[0, 1, 2, 3]], N.m, o, np.array([[0, 0], [1, 0], [1, 1], [0, 1]]), False)
     for k, (e, co) in enumerate(((.020, '#8a5530'), (.008, '#efe4cb'))): decoupe('cad', [rect(-l-e, -h_-e, l+e, h_+e, .006), rect(-l+.004, -h_+.004, l-.004, h_-.004)], (0, -.004-.005*k, 0), papier('cad'+co, co, .05), .007, o)
     for q in list(bpy.data.objects):
         if q.name.startswith(('bol', 'soupe', 'leg', 'cu', 'vap')): q.hide_render = True

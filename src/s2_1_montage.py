@@ -60,7 +60,7 @@ def image(f):
     t = f/IPS
     if f >= N-3: return Image.new('RGB', (L, H))
     t = min(t, VOIX); k = min(f, int(VOIX*IPS)); n, d, e, z0, z1, dx, dy, dec = [p for p in PLANS if p[1] <= t+1e-6][-1]; u = min(1, (t-d)/(e-d)); s = SEC.get(n, 0)
-    im = cadrer(Image.open(pose(n, dec+int((t-d)*12+1e-6))).convert('RGB'), z0+(z1-z0)*u, dx*(u-.5)+s*T_[k, 0], dy*(u-.5)+s*T_[k, 1]); g = [q for q in GR if q[0] <= t+1e-6 < q[1]]; im = etalonner(im, np.random.default_rng(k), bool(g) and n not in ('manteau',))
+    im = cadrer(Image.open(pose(n, dec+int((t-d)*12+1e-6))).convert('RGB'), z0+(z1-z0)*u, dx*(u-.5)+s*T_[k, 0], dy*(u-.5)+s*T_[k, 1]); g = [q for q in GR if q[0] <= t+1e-6 < q[1]]; g = [] if n == 'citron' and g and g[0][0] > 28.9 else g; im = etalonner(im, np.random.default_rng(k), bool(g) and n not in ('manteau',))
     j = max(i for i, c in enumerate(C) if c[0] <= t+1e-6); c = C[j]; av = C[j-1] if j else (0, None, None); dt = t-c[0]
     for q, (x, y, a, h, dr) in ((1, (48, 236, 3.0, 196, False)), (2, (912, 246, -2.4, 184, True))): etiquette(im, f'{ET}/{c[q]}.png', x, y, a, h, droite=dr, t=min(1, .35+t) if j == 0 else (min(1, dt) if av[q] != c[q] else 1))
     if t < 2: partie(im, min(1, (2-t)*4))
@@ -77,7 +77,7 @@ def recouper(G, coupes):
 GR = recouper(GR, [(11.82, (4, 5)), (14.82, (3, 2)), (26.22, (2, 3, 1)), (28.92, (3, 2)), (32.26, (5, 4, 3)), (35.10, (4, 3)), (52.34, (3, 2))])
 def film():
     from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(4) as ex: encoder(ex.map(image, range(N), chunksize=6), f'{R}/son.wav', f'{OUT}/2.1.mp4', 23)
+    with ProcessPoolExecutor(4) as ex: encoder(ex.map(image, range(N), chunksize=6), f'{R}/son.wav', f'{OUT}/2.1.mp4', 26)
     print('film', DUREE, N)
 if __name__ == '__main__':
     if sys.argv[1] == 'film': film()
